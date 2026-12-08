@@ -3,19 +3,15 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { signIn, signUp, type AuthState } from "@/app/auth-actions";
+import { USERNAME_RULES } from "@/lib/username";
 import BeeMascot from "./BeeMascot";
 import Logo from "./Logo";
+import UniversityPicker from "./UniversityPicker";
 
 const input =
   "w-full rounded-2xl border-2 border-bee-100 bg-white px-4 py-3 outline-none transition focus:border-bee-500";
 
-export default function AuthForm({
-  mode,
-  notice,
-}: {
-  mode: "giris" | "kayit";
-  notice?: string;
-}) {
+export default function AuthForm({ mode }: { mode: "giris" | "kayit" }) {
   const isSignUp = mode === "kayit";
   const [state, action, pending] = useActionState<AuthState, FormData>(
     isSignUp ? signUp : signIn,
@@ -35,22 +31,42 @@ export default function AuthForm({
           </h1>
           <p className="mt-1 text-foreground/60">
             {isSignUp
-              ? "Ücretsiz hesabını oluştur, derslerini eklemeye başla."
+              ? "E-posta yok, sadece kullanıcı adı ve şifre. 🐝"
               : "Derslerin seni bekliyor 🐝"}
           </p>
         </div>
 
         <form action={action} className="mt-6 space-y-4">
-          {isSignUp && (
-            <label className="block">
-              <span className="mb-1 block text-sm font-bold text-bee-800">Ad Soyad</span>
-              <input name="name" required autoComplete="name" defaultValue={state.name} className={input} />
-            </label>
-          )}
           <label className="block">
-            <span className="mb-1 block text-sm font-bold text-bee-800">E-posta</span>
-            <input name="email" type="email" required autoComplete="email" defaultValue={state.email} className={input} />
+            <span className="mb-1 block text-sm font-bold text-bee-800">Kullanıcı adı</span>
+            <input
+              key={`u-${state.username ?? ""}`}
+              name="username"
+              required
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              autoComplete="username"
+              defaultValue={state.username}
+              placeholder={isSignUp ? "örn. berke.utku" : ""}
+              className={input}
+            />
+            {isSignUp && (
+              <span className="mt-1 block text-xs text-foreground/60">{USERNAME_RULES}</span>
+            )}
           </label>
+
+          {isSignUp && (
+            <div>
+              <span className="mb-1 block text-sm font-bold text-bee-800">Üniversite</span>
+              <UniversityPicker
+                key={`uni-${state.university ?? ""}`}
+                defaultValue={state.university}
+                inputClassName={input}
+              />
+            </div>
+          )}
+
           <label className="block">
             <span className="mb-1 block text-sm font-bold text-bee-800">Şifre</span>
             <input
@@ -63,19 +79,23 @@ export default function AuthForm({
             />
           </label>
 
-          {notice && !state.error && !state.info && (
-            <p className="rounded-2xl bg-honey-100 px-4 py-3 text-sm font-semibold text-honey-600">
-              {notice}
-            </p>
+          {isSignUp && (
+            <label className="block">
+              <span className="mb-1 block text-sm font-bold text-bee-800">Şifre (tekrar)</span>
+              <input
+                name="password2"
+                type="password"
+                required
+                minLength={6}
+                autoComplete="new-password"
+                className={input}
+              />
+            </label>
           )}
+
           {state.error && (
             <p className="rounded-2xl bg-miss/10 px-4 py-3 text-sm font-semibold text-miss">
               {state.error}
-            </p>
-          )}
-          {state.info && (
-            <p className="rounded-2xl bg-ok/10 px-4 py-3 text-sm font-semibold text-ok">
-              {state.info}
             </p>
           )}
 
@@ -87,6 +107,12 @@ export default function AuthForm({
             {pending ? "Bekle..." : isSignUp ? "Kayıt ol" : "Giriş yap"}
           </button>
         </form>
+
+        {isSignUp && (
+          <p className="mt-4 text-center text-xs text-foreground/50">
+            Şifreni unutursan sıfırlama e-postası gönderemeyiz, bu yüzden şifreni bir yere not et.
+          </p>
+        )}
 
         <p className="mt-6 text-center text-sm text-foreground/70">
           {isSignUp ? "Zaten hesabın var mı? " : "Hesabın yok mu? "}

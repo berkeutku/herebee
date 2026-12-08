@@ -11,7 +11,8 @@ export const metadata = { title: "Bugün" };
 
 export default async function TodayPage() {
   const { supabase, user } = await getUser();
-  const firstName = String(user?.user_metadata?.full_name ?? "").split(" ")[0];
+  const meta = user?.user_metadata ?? {};
+  const firstName = String(meta.username ?? String(meta.full_name ?? "").split(" ")[0] ?? "");
 
   let courses, attendance;
   try {

@@ -1,59 +1,73 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { isUniversity } from "@/lib/universities";
+import { loginEmail, normalizeUsername, USERNAME_DOMAIN, usernameError } from "@/lib/username";
 
-export type AuthState = { error?: string; info?: string; email?: string; name?: string };
+export type AuthState = {
+  error?: string;
+  username?: string;
+  university?: string;
+};
 
 function trError(message: string) {
   const m = message.toLowerCase();
-  if (m.includes("invalid login")) return "E-posta veya şifre hatalı.";
-  if (m.includes("email not confirmed"))
-    return "E-postanı henüz onaylamadın. Gelen kutunu kontrol et.";
-  if (m.includes("already registered")) return "Bu e-posta ile zaten bir hesap var.";
+  if (m.includes("invalid login") || m.includes("invalid credentials"))
+    return "Kullanıcı adı veya şifre hatalı.";
+  if (m.includes("already") || m.includes("exists")) return "Bu kullanıcı adı alınmış, başka bir tane dene.";
   if (m.includes("password")) return "Şifre en az 6 karakter olmalı.";
   if (m.includes("rate limit")) return "Çok fazla deneme yapıldı, biraz bekleyip tekrar dene.";
   return "Bir şeyler ters gitti: " + message;
 }
 
 export async function signIn(_prev: AuthState, formData: FormData): Promise<AuthState> {
-  const email = String(formData.get("email") ?? "").trim();
+  const raw = String(formData.get("username") ?? "");
   const password = String(formData.get("password") ?? "");
-  if (!email || !password) return { error: "E-posta ve şifre gerekli.", email };
+  const username = raw.trim();
+  if (!username || !password) return { error: "Kullanıcı adı ve şifre gerekli.", username };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return { error: trError(error.message), email };
+  const { error } = await supabase.auth.signInWithPassword({
+    email: loginEmail(username),
+    password,
+  });
+  if (error) return { error: trError(error.message), username };
   redirect("/panel");
 }
 
 export async function signUp(_prev: AuthState, formData: FormData): Promise<AuthState> {
-  const name = String(formData.get("name") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim();
+  const username = normalizeUsername(String(formData.get("username") ?? ""));
   const password = String(formData.get("password") ?? "");
-  if (!name || !email || !password) return { error: "Tüm alanları doldur.", email, name };
-  if (password.length < 6) return { error: "Şifre en az 6 karakter olmalı.", email, name };
+  const password2 = String(formData.get("password2") ?? "");
+  const university = String(formData.get("university") ?? "").trim();
+  const back = { username, university };
 
-  const origin = (await headers()).get("origin") ?? "http://localhost:3000";
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({
-    email,
+  const uErr = usernameError(username);
+  if (uErr) return { error: uErr, ...back };
+  if (!isUniversity(university)) return { error: "Listeden üniversiteni seç.", ...back };
+  if (password.length < 6) return { error: "Şifre en az 6 karakter olmalı.", ...back };
+  if (password !== password2) return { error: "Şifreler aynı değil.", ...back };
+
+  // Hesabı sunucuda, onaylı olarak oluştur (hiç e-posta gönderilmez)
+  const admin = createAdminClient();
+  const { error: createErr } = await admin.auth.admin.createUser({
+    email: `${username}@${USERNAME_DOMAIN}`,
     password,
-    options: {
-      data: { full_name: name },
-      emailRedirectTo: `${origin}/auth/callback`,
-    },
+    email_confirm: true,
+    user_metadata: { username, university },
   });
-  if (error) return { error: trError(error.message), email, name };
+  if (createErr) return { error: trError(createErr.message), ...back };
 
-  // E-posta onayı kapalıysa oturum hemen açılır
-  if (data.session) redirect("/panel");
-  return {
-    info: "Hesabın oluşturuldu! E-postana gelen onay bağlantısına tıkla, sonra giriş yap.",
-    email,
-    name,
-  };
+  // Hemen giriş yap
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({
+    email: `${username}@${USERNAME_DOMAIN}`,
+    password,
+  });
+  if (error) return { error: trError(error.message), ...back };
+  redirect("/panel");
 }
 
 export async function signOut() {
