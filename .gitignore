@@ -42,3 +42,6 @@ next-env.d.ts
 
 # yerel, gizli anahtar içeren SQL dosyaları
 *.local.sql
+
+# OCR varlıkları kurulumda node_modules içinden kopyalanır
+/public/ocr/

@@ -322,7 +322,12 @@ export function Onboarding({ profileDone }: { profileDone: boolean }) {
       text: "Üniversite, bölüm ve sınıf.",
       href: "/panel/profil",
     },
-    { done: false, title: "İlk dersini ekle", text: "Gün, saat ve devamsızlık hakkı yeterli.", href: "/panel/program/yeni" },
+    {
+      done: false,
+      title: "Programını ekle",
+      text: "Ekran görüntüsünü, PDF'ini veya Excel'ini yükle ya da elle gir.",
+      href: "/panel/program/aktar",
+    },
   ];
   return (
     <section className="card overflow-hidden">
@@ -352,7 +357,7 @@ export function Onboarding({ profileDone }: { profileDone: boolean }) {
                 {!s.done && s.href && (
                   <Link href={s.href} className={`btn btn-sm ${i === 2 ? "btn-primary" : "btn-secondary"}`}>
                     {i === 2 && <Plus size={14} {...ICON} />}
-                    {i === 2 ? "Ders ekle" : "Tamamla"}
+                    {i === 2 ? "Programı aktar" : "Tamamla"}
                   </Link>
                 )}
               </li>

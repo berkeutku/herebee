@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // node_modules içinden kopyalanan OCR / PDF dosyaları
+    "public/ocr/**",
   ]),
 ]);
 

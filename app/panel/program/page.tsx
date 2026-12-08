@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, Clock, MapPin, Plus } from "lucide-react";
+import { ChevronRight, Clock, MapPin, Plus, ScanLine } from "lucide-react";
 import BeeMascot from "@/components/BeeMascot";
 import PageHeader from "@/components/PageHeader";
 import SetupNotice from "@/components/SetupNotice";
@@ -30,10 +30,16 @@ export default async function ProgramPage() {
   const days = Array.from({ length: dayCount }, (_, i) => i + 1);
 
   const addButton = (
-    <Link href="/panel/program/yeni" className="btn btn-primary">
-      <Plus size={16} {...ICON} />
-      Ders ekle
-    </Link>
+    <>
+      <Link href="/panel/program/aktar" className="btn btn-secondary">
+        <ScanLine size={16} {...ICON} />
+        İçe aktar
+      </Link>
+      <Link href="/panel/program/yeni" className="btn btn-primary">
+        <Plus size={16} {...ICON} />
+        Ders ekle
+      </Link>
+    </>
   );
 
   if (courses.length === 0) {
@@ -43,8 +49,10 @@ export default async function ProgramPage() {
         <section className="card flex flex-col items-center px-6 py-12 text-center">
           <BeeMascot mood="sleepy" size={120} animated={false} />
           <h2 className="mt-4 font-display text-xl font-bold text-ink">Program şimdilik bomboş</h2>
-          <p className="mt-1 max-w-sm text-muted">İlk dersini ekle, haftalık takvimin kendiliğinden oluşsun.</p>
-          <div className="mt-6">{addButton}</div>
+          <p className="mt-1 max-w-sm text-muted">
+            Ders programının ekran görüntüsünü, PDF&apos;ini veya Excel dosyasını yükle ya da dersleri tek tek ekle.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-2">{addButton}</div>
         </section>
       </>
     );
