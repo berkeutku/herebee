@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import CourseForm from "@/components/CourseForm";
 import DeleteCourseButton from "@/components/DeleteCourseButton";
+import PageHeader from "@/components/PageHeader";
 import { getUser } from "@/lib/supabase/server";
 import type { Course } from "@/lib/types";
 
@@ -22,14 +22,13 @@ export default async function EditCoursePage({ params }: PageProps<"/panel/progr
   course.hb_slots.sort((a, b) => a.weekday - b.weekday || a.start_time.localeCompare(b.start_time));
 
   return (
-    <div className="space-y-6">
-      <Link href="/panel/program" className="text-sm font-bold text-bee-600 hover:underline">
-        ← Programa dön
-      </Link>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-3xl font-bold text-bee-800">{course.name}</h1>
-        <DeleteCourseButton id={course.id} />
-      </div>
+    <div className="mx-auto max-w-3xl">
+      <PageHeader
+        title={course.name}
+        description="Ders bilgilerini ve saatlerini düzenle."
+        back={{ href: "/panel/program", label: "Program" }}
+        actions={<DeleteCourseButton id={course.id} />}
+      />
       <CourseForm course={course} />
     </div>
   );

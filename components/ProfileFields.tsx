@@ -26,7 +26,7 @@ export default function ProfileFields({
   return (
     <>
       <div>
-        <span className="mb-1 block text-sm font-bold text-bee-800">Üniversite</span>
+        <span className="label">Üniversite</span>
         <ComboPicker
           key={`uni-${university ?? ""}`}
           name="university"
@@ -39,7 +39,7 @@ export default function ProfileFields({
       </div>
 
       <div>
-        <span className="mb-1 block text-sm font-bold text-bee-800">Bölüm</span>
+        <span className="label">Bölüm</span>
         <ComboPicker
           key={`dep-${department ?? ""}`}
           name="department"
@@ -52,7 +52,7 @@ export default function ProfileFields({
       </div>
 
       <label className="block">
-        <span className="mb-1 block text-sm font-bold text-bee-800">Sınıf</span>
+        <span className="label">Sınıf</span>
         <select
           key={`gr-${grade ?? ""}`}
           name="grade"

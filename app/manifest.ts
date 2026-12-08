@@ -5,11 +5,11 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "HEREBEE",
     short_name: "HEREBEE",
     description:
-      "Ders programını yükle, ders saatinde bildirim al, devamsızlığını takip et.",
+      "Ders programını ekle, ders saatinde yoklamanı işaretle, devamsızlığını HEREBEE takip etsin.",
     start_url: "/",
     display: "standalone",
-    background_color: "#FFFDF7",
-    theme_color: "#7C3AED",
+    background_color: "#F8F7F4",
+    theme_color: "#F8F7F4",
     lang: "tr",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },

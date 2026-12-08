@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useMemo, useRef, useState } from "react";
+import { Check } from "lucide-react";
 import { searchKey } from "@/lib/universities";
 
 export type ComboOption = { value: string; label: string; hint?: string };
@@ -104,19 +105,19 @@ export default function ComboPicker({
           closeTimer.current = setTimeout(() => setOpen(false), 150);
         }}
         onKeyDown={onKeyDown}
-        className={`${inputClassName} pr-10 ${selected ? "border-ok/60" : ""}`}
+        className={`${inputClassName} pr-10`}
       />
       {selected && (
-        <span className="pointer-events-none absolute right-4 top-3 font-bold text-ok">✓</span>
+        <Check size={16} strokeWidth={2.5} className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-ok" />
       )}
       {open && (
         <ul
           id={listId}
           role="listbox"
-          className="absolute z-30 mt-1 max-h-64 w-full overflow-y-auto rounded-2xl border-2 border-bee-100 bg-white py-1 shadow-xl"
+          className="animate-rise absolute z-30 mt-1.5 max-h-64 w-full overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-lift"
         >
           {results.length === 0 ? (
-            <li className="px-4 py-3 text-sm text-foreground/60">{emptyText}</li>
+            <li className="px-3 py-2.5 text-sm text-muted">{emptyText}</li>
           ) : (
             results.map((o, i) => (
               <li
@@ -128,15 +129,13 @@ export default function ComboPicker({
                   choose(o);
                 }}
                 onMouseEnter={() => setActive(i)}
-                className={`flex cursor-pointer items-center justify-between gap-2 px-4 py-2 text-sm ${
-                  i === active ? "bg-bee-50 font-semibold text-bee-800" : ""
+                className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm ${
+                  i === active ? "bg-bee-50 text-bee-800" : "text-ink"
                 }`}
               >
                 <span>{o.label}</span>
                 {o.hint && (
-                  <span className="shrink-0 rounded-full bg-honey-100 px-2 py-0.5 text-xs font-bold text-honey-600">
-                    {o.hint}
-                  </span>
+                  <span className="badge badge-neutral shrink-0">{o.hint}</span>
                 )}
               </li>
             ))

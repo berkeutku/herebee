@@ -133,7 +133,7 @@ export async function markAttendance(formData: FormData): Promise<AnswerToast> {
     { onConflict: "slot_id,class_date" },
   );
   revalidatePath("/panel", "layout");
-  if (error) return { title: "Bee, kaydedemedik. 😵", body: "Bir daha dener misin?", tone: "miss" };
+  if (error) return { title: "Bee, kaydedemedik.", body: "Bir daha dener misin?", tone: "miss" };
 
   if (status === "cancelled") {
     return { title: "Bee, ders yapılmadı olarak not ettik.", body: "Devamsızlığa sayılmaz.", tone: "info" };
@@ -143,7 +143,7 @@ export async function markAttendance(formData: FormData): Promise<AnswerToast> {
     return { title: reply.title, body: reply.body, tone: status === "attended" ? "ok" : "miss" };
   } catch {
     return status === "attended"
-      ? { title: "Bee, katılım kaydedildi. 🍯", body: "Bir ders daha cepte.", tone: "ok" }
+      ? { title: "Bee, katılım kaydedildi.", body: "Bir ders daha cepte.", tone: "ok" }
       : { title: "Bee, devamsızlık kaydedildi.", body: "Kalan hakkını Devamsızlık sekmesinde gör.", tone: "miss" };
   }
 }

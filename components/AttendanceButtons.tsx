@@ -1,14 +1,16 @@
 "use client";
 
 import { useTransition } from "react";
+import { Ban, Check, X } from "lucide-react";
 import { clearAttendance, markAttendance } from "@/app/panel/actions";
 import type { Attendance } from "@/lib/types";
+import { ICON } from "@/lib/ui";
 import { showToast } from "./Toast";
 
 const LABELS = {
-  attended: { text: "Gittim ✓", cls: "bg-ok/10 text-ok" },
-  missed: { text: "Gitmedim ✗", cls: "bg-miss/10 text-miss" },
-  cancelled: { text: "Ders yapılmadı", cls: "bg-foreground/10 text-foreground/70" },
+  attended: { text: "Gittin", cls: "badge-ok", Icon: Check },
+  missed: { text: "Gitmedin", cls: "badge-miss", Icon: X },
+  cancelled: { text: "Ders yapılmadı", cls: "badge-neutral", Icon: Ban },
 } as const;
 
 /** "Derse gittin mi?" cevap butonları ya da verilen cevabın rozeti. */
@@ -17,11 +19,13 @@ export default function AttendanceButtons({
   courseId,
   date,
   record,
+  compact = false,
 }: {
   slotId: string;
   courseId: string;
   date: string;
   record?: Attendance;
+  compact?: boolean;
 }) {
   const [pending, start] = useTransition();
 
@@ -49,11 +53,14 @@ export default function AttendanceButtons({
     const l = LABELS[record.status];
     return (
       <div className="flex items-center gap-2">
-        <span className={`rounded-full px-3 py-1.5 text-sm font-bold ${l.cls}`}>{l.text}</span>
+        <span className={`badge ${l.cls}`}>
+          <l.Icon size={13} strokeWidth={2.25} />
+          {l.text}
+        </span>
         <button
           onClick={() => undo(record.id)}
           disabled={pending}
-          className="text-xs font-bold text-foreground/50 underline hover:text-bee-700 disabled:opacity-50"
+          className="text-xs font-semibold text-subtle underline-offset-2 hover:text-ink hover:underline disabled:opacity-50"
         >
           Değiştir
         </button>
@@ -61,25 +68,35 @@ export default function AttendanceButtons({
     );
   }
 
+  const size = compact ? "btn-sm" : "";
   return (
     <div className={`flex flex-wrap gap-2 ${pending ? "pointer-events-none opacity-60" : ""}`}>
       <button
         onClick={() => answer("attended")}
-        className="rounded-full bg-ok px-4 py-2 text-sm font-bold text-white hover:opacity-90"
+        className={`btn ${compact ? "btn-secondary hover:border-ok/40 hover:bg-ok-soft" : "btn-ok"} ${size}`}
       >
-        Evet, oradayım
+        <Check size={16} {...ICON} className={compact ? "text-ok" : undefined} />
+        Gittim
       </button>
       <button
         onClick={() => answer("missed")}
-        className="rounded-full bg-miss px-4 py-2 text-sm font-bold text-white hover:opacity-90"
+        className={`btn btn-secondary ${compact ? "hover:border-miss/40 hover:bg-miss-soft" : ""} ${size}`}
       >
-        Hayır
+        <X size={16} {...ICON} className={compact ? "text-miss" : undefined} />
+        Gitmedim
       </button>
       <button
         onClick={() => answer("cancelled")}
-        className="rounded-full border-2 border-foreground/15 px-3 py-2 text-sm font-bold text-foreground/60 hover:bg-foreground/5"
+        className={`btn btn-ghost ${size} ${compact ? "w-8 px-0" : ""}`}
+        title="Ders yapılmadı (devamsızlığa sayılmaz)"
       >
-        Ders yapılmadı
+        <Ban size={16} {...ICON} />
+        {compact ? <span className="sr-only">Ders yapılmadı</span> : (
+          <>
+            <span className="sr-only sm:hidden">Ders yapılmadı</span>
+            <span className="hidden sm:inline">Ders yapılmadı</span>
+          </>
+        )}
       </button>
     </div>
   );

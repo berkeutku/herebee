@@ -43,7 +43,7 @@ export async function sendTestPush(endpoint: string) {
   if (!data) return { error: "Bu cihaz kayıtlı değil, bildirimleri kapatıp tekrar aç." };
 
   const r = await sendPush(data as PushSub, {
-    title: "Bzzz! Bee, sinyal güçlü. 📡",
+    title: "Bzzz! Bee, sinyal güçlü.",
     body: "Bildirimler çalışıyor. Ders saatinde dürtmeye hazırız.",
     tag: "herebee-test",
     url: "/panel",

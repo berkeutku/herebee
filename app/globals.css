@@ -1,92 +1,231 @@
 @import "tailwindcss";
 
-/* HEREBEE tasarım sistemi */
+/* =========================================================
+   HEREBEE tasarım sistemi
+   Primary  #6D45D9 · Bee Yellow #FFC943 · Ink #211D2B
+   Background #F8F7F4 · Surface #FFFFFF
+   ========================================================= */
+
 :root {
-  --background: #fffdf7;
-  --foreground: #1e1b2e;
-  --font-fredoka: "Fredoka Variable", ui-rounded, system-ui, sans-serif;
-  --font-nunito: "Nunito Variable", system-ui, sans-serif;
+  --background: #f8f7f4;
+  --foreground: #211d2b;
+  --surface: #ffffff;
+  --line: #e9e6ee;
+  --font-jakarta: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-inter: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-ink: #211d2b;
+  --color-muted: #6b6676;
+  --color-subtle: #9a95a5;
 
-  /* Ana renk: mor */
-  --color-bee-50: #f5f3ff;
-  --color-bee-100: #ede9fe;
-  --color-bee-200: #ddd6fe;
-  --color-bee-300: #c4b5fd;
-  --color-bee-400: #a78bfa;
-  --color-bee-500: #8b5cf6;
-  --color-bee-600: #7c3aed;
-  --color-bee-700: #6d28d9;
-  --color-bee-800: #5b21b6;
-  --color-bee-900: #4c1d95;
+  /* Primary (mor) */
+  --color-bee-50: #f4f0fd;
+  --color-bee-100: #e9e1fb;
+  --color-bee-200: #d4c5f7;
+  --color-bee-300: #b69ff0;
+  --color-bee-400: #9272e6;
+  --color-bee-500: #7c55de;
+  --color-bee-600: #6d45d9;
+  --color-bee-700: #5a33c4;
+  --color-bee-800: #4a2aa0;
+  --color-bee-900: #3b2480;
 
-  /* Vurgu: bal sarısı */
-  --color-honey-50: #fffbeb;
-  --color-honey-100: #fff3c4;
-  --color-honey-200: #ffe58f;
-  --color-honey-300: #fdd65b;
-  --color-honey-400: #fbc02d;
-  --color-honey-500: #f2a900;
-  --color-honey-600: #d48806;
+  /* Bee Yellow: yalnızca vurgu */
+  --color-honey-50: #fff9e8;
+  --color-honey-100: #fff1c7;
+  --color-honey-200: #ffe48f;
+  --color-honey-300: #ffd666;
+  --color-honey-400: #ffc943;
+  --color-honey-500: #f5b521;
+  --color-honey-600: #b7800a;
+  --color-honey-700: #8a5f06;
 
   /* Durum renkleri */
-  --color-ok: #16a34a;
-  --color-miss: #e11d48;
+  --color-ok: #1f9d61;
+  --color-ok-soft: #e7f6ee;
+  --color-miss: #d9434b;
+  --color-miss-soft: #fdecec;
 
-  --font-sans: var(--font-nunito);
-  --font-display: var(--font-fredoka);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-jakarta);
 
-  --radius-blob: 1.75rem;
+  --radius-card: 14px;
+  --radius-blob: 14px;
+
+  --shadow-soft: 0 1px 2px rgb(33 29 43 / 0.04), 0 1px 1px rgb(33 29 43 / 0.03);
+  --shadow-lift: 0 6px 24px -8px rgb(33 29 43 / 0.12), 0 2px 6px rgb(33 29 43 / 0.04);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+  font-feature-settings: "cv11", "ss01";
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* Bal peteği arka plan deseni */
-.honeycomb-bg {
-  background-color: var(--background);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 98' fill='none' stroke='%23FBC02D' stroke-opacity='0.18' stroke-width='2'/%3E%3C/svg%3E");
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
 }
 
+/* ---------- Temel bileşen sınıfları ---------- */
+@layer components {
+  .card {
+    @apply rounded-card border border-line bg-surface shadow-soft;
+  }
+  .card-pad {
+    @apply p-5 sm:p-6;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold tracking-wide text-muted uppercase;
+  }
+  .h-page {
+    @apply font-display text-2xl font-bold text-ink sm:text-[28px];
+  }
+  .h-card {
+    @apply font-display text-base font-bold text-ink;
+  }
+
+  .btn {
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-[10px] px-4 text-sm font-semibold whitespace-nowrap transition duration-150 select-none focus-visible:ring-2 focus-visible:ring-bee-300 focus-visible:outline-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-lg {
+    @apply h-12 rounded-xl px-5 text-[15px];
+  }
+  .btn-sm {
+    @apply h-8 rounded-lg px-3 text-[13px];
+  }
+  .btn-primary {
+    @apply bg-bee-600 text-white hover:bg-bee-700;
+  }
+  .btn-accent {
+    @apply bg-honey-400 text-ink hover:bg-honey-300;
+  }
+  .btn-secondary {
+    @apply border border-line bg-surface text-ink hover:border-bee-200 hover:bg-bee-50;
+  }
+  .btn-ghost {
+    @apply text-muted hover:bg-black/[0.04] hover:text-ink;
+  }
+  .btn-danger {
+    @apply bg-miss text-white hover:opacity-90;
+  }
+  .btn-ok {
+    @apply bg-ok text-white hover:opacity-90;
+  }
+
+  .input {
+    @apply h-11 w-full rounded-[10px] border border-line bg-surface px-3.5 text-[15px] text-ink transition outline-none placeholder:text-subtle hover:border-bee-200 focus:border-bee-500 focus:ring-4 focus:ring-bee-100;
+  }
+  .label {
+    @apply mb-1.5 block text-[13px] font-semibold text-ink;
+  }
+  .hint {
+    @apply mt-1.5 block text-xs text-muted;
+  }
+
+  .badge {
+    @apply inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-semibold whitespace-nowrap;
+  }
+  .badge-neutral {
+    @apply bg-black/[0.05] text-muted;
+  }
+  .badge-primary {
+    @apply bg-bee-50 text-bee-700;
+  }
+  .badge-ok {
+    @apply bg-ok-soft text-ok;
+  }
+  .badge-miss {
+    @apply bg-miss-soft text-miss;
+  }
+  .badge-warn {
+    @apply bg-honey-100 text-honey-700;
+  }
+
+  .alert {
+    @apply flex items-start gap-3 rounded-xl border px-4 py-3 text-sm;
+  }
+  .alert-ok {
+    @apply border-ok/20 bg-ok-soft text-ok;
+  }
+  .alert-miss {
+    @apply border-miss/20 bg-miss-soft text-miss;
+  }
+  .alert-warn {
+    @apply border-honey-300/60 bg-honey-50 text-honey-700;
+  }
+  .alert-info {
+    @apply border-bee-100 bg-bee-50 text-bee-800;
+  }
+}
+
+/* ---------- Mikro animasyonlar ---------- */
 @keyframes bee-float {
   0%,
   100% {
-    transform: translateY(0) rotate(-3deg);
+    transform: translateY(0) rotate(-2deg);
   }
   50% {
-    transform: translateY(-10px) rotate(3deg);
+    transform: translateY(-6px) rotate(2deg);
   }
 }
-
 @keyframes wing-flap {
   0%,
   100% {
     transform: scaleY(1);
   }
   50% {
-    transform: scaleY(0.75);
+    transform: scaleY(0.78);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pulse-dot {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(31 157 97 / 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgb(31 157 97 / 0);
   }
 }
 
 .animate-bee-float {
-  animation: bee-float 3.2s ease-in-out infinite;
+  animation: bee-float 4s ease-in-out infinite;
 }
-
 .animate-wing {
   transform-box: fill-box;
   transform-origin: bottom center;
-  animation: wing-flap 0.25s ease-in-out infinite;
+  animation: wing-flap 0.22s ease-in-out infinite;
+}
+.animate-rise {
+  animation: rise 0.35s ease-out both;
+}
+.live-dot {
+  animation: pulse-dot 1.8s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-bee-float,
-  .animate-wing {
+  .animate-wing,
+  .animate-rise,
+  .live-dot {
     animation: none;
   }
 }

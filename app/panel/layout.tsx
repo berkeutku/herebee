@@ -1,9 +1,11 @@
-import { redirect } from "next/navigation";
 import Link from "next/link";
-import Logo from "@/components/Logo";
+import { redirect } from "next/navigation";
+import { LogOut } from "lucide-react";
+import Logo, { LogoMark } from "@/components/Logo";
 import PanelNav from "@/components/PanelNav";
 import { ToastHost } from "@/components/Toast";
 import { getUser } from "@/lib/supabase/server";
+import { ICON } from "@/lib/ui";
 import { signOut } from "../auth-actions";
 
 export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
@@ -11,42 +13,64 @@ export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
   if (!user) redirect("/giris");
 
   const meta = user.user_metadata ?? {};
-  const name = (meta.username ?? meta.full_name ?? user.email ?? "") as string;
-  const university = (meta.university ?? "") as string;
-  const school = [meta.department, meta.grade].filter(Boolean).join(" · ") || university;
+  const name = String(meta.username ?? meta.full_name ?? user.email ?? "");
+  const school = [meta.department, meta.grade].filter(Boolean).join(" · ") || String(meta.university ?? "");
+  const initial = name.charAt(0).toLocaleUpperCase("tr-TR") || "B";
 
   return (
-    <div className="flex flex-1 flex-col bg-background">
-      <header className="sticky top-0 z-20 border-b border-bee-100 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-3">
+    <div className="flex min-h-dvh flex-1 bg-background">
+      {/* Masaüstü kenar menüsü */}
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line bg-surface px-4 py-5 lg:flex">
+        <div className="px-1.5">
           <Logo href="/panel" />
-          <div className="hidden items-center gap-4 md:flex">
-            <PanelNav />
-          </div>
-          <div className="flex items-center gap-3">
-            <Link
-              href="/panel/profil"
-              title={university}
-              className="hidden max-w-56 rounded-xl px-2 py-1 text-right leading-tight hover:bg-bee-50 sm:block"
-            >
-              <span className="block text-sm font-bold text-bee-800">@{name}</span>
-              {school && <span className="block truncate text-xs text-foreground/50">{school}</span>}
-            </Link>
-            <form action={signOut}>
-              <button className="rounded-full border-2 border-bee-200 px-3 py-1.5 text-sm font-bold text-bee-700 hover:bg-bee-50">
-                Çıkış
-              </button>
-            </form>
-          </div>
         </div>
-      </header>
+        <div className="mt-8 flex-1">
+          <PanelNav />
+        </div>
+        <div className="border-t border-line pt-4">
+          <Link href="/panel/profil" className="flex items-center gap-3 rounded-[10px] p-1.5 hover:bg-black/[0.04]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-bee-600 font-display text-sm font-bold text-white">
+              {initial}
+            </span>
+            <span className="min-w-0 leading-tight">
+              <span className="block truncate text-sm font-semibold text-ink">@{name}</span>
+              {school && <span className="block truncate text-xs text-muted">{school}</span>}
+            </span>
+          </Link>
+          <form action={signOut} className="mt-1">
+            <button className="btn btn-ghost btn-sm w-full justify-start px-2.5">
+              <LogOut size={16} {...ICON} />
+              Çıkış yap
+            </button>
+          </form>
+        </div>
+      </aside>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-28 pt-6 md:pb-10">{children}</main>
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Mobil üst çubuk */}
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-line bg-background/90 px-4 backdrop-blur lg:hidden">
+          <Link href="/panel" className="flex items-center gap-2" aria-label="HEREBEE">
+            <LogoMark size={28} />
+            <span className="font-display text-[15px] font-extrabold tracking-[0.02em] text-ink">HEREBEE</span>
+          </Link>
+          <Link
+            href="/panel/profil"
+            aria-label="Profil"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-bee-600 font-display text-[13px] font-bold text-white"
+          >
+            {initial}
+          </Link>
+        </header>
+
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-5 pb-28 sm:px-6 lg:px-10 lg:pt-9 lg:pb-12">
+          {children}
+        </main>
+      </div>
 
       <ToastHost />
 
-      {/* Telefonda alt menü */}
-      <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-bee-100 bg-white md:hidden">
+      {/* Mobil alt menü */}
+      <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
         <PanelNav mobile />
       </nav>
     </div>

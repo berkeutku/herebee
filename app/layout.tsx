@@ -1,15 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/fredoka";
-import "@fontsource-variable/nunito";
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/inter";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "HEREBEE — Show Up. Bee Awesome.",
+    default: "HEREBEE · Derse git, gerisini arıya bırak",
     template: "%s · HEREBEE",
   },
   description:
-    "Ders programını ekle, ders saatinde 'Bee, derse gittin mi?' bildirimi al, devamsızlığını HEREBEE saysın.",
+    "Ders programını ekle, ders saatinde tek dokunuşla yoklamanı işaretle. HEREBEE devamsızlığını senin yerine takip eder.",
   applicationName: "HEREBEE",
   appleWebApp: {
     capable: true,
@@ -19,16 +19,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#7C3AED",
+  themeColor: "#F8F7F4",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="tr"
-      className="h-full antialiased"
-    >
-      <body className="min-h-full flex flex-col font-sans">{children}</body>
+    <html lang="tr" className="h-full antialiased">
+      <body className="flex min-h-full flex-col font-sans text-[15px] leading-relaxed">{children}</body>
     </html>
   );
 }

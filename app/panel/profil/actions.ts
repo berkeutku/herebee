@@ -23,7 +23,7 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   if (upErr) return { error: "Kaydedemedik Bee: " + upErr.message };
 
   revalidatePath("/panel", "layout");
-  return { ok: "Bilgilerin güncellendi, Bee. 🐝" };
+  return { ok: "Bilgilerin güncellendi, Bee." };
 }
 
 export async function changePassword(_prev: ProfileState, formData: FormData): Promise<ProfileState> {
@@ -52,7 +52,7 @@ export async function changePassword(_prev: ProfileState, formData: FormData): P
     if (m.includes("different")) return { error: "Yeni şifre eskisinden farklı olmalı." };
     return { error: "Şifre değiştirilemedi: " + error.message };
   }
-  return { ok: "Şifren değişti. Bu sefer unutma, Bee. 🔐" };
+  return { ok: "Şifren değişti. Bu sefer unutma, Bee." };
 }
 
 export async function updateNotifyPrefs(_prev: ProfileState, formData: FormData): Promise<ProfileState> {
@@ -75,5 +75,5 @@ export async function updateNotifyPrefs(_prev: ProfileState, formData: FormData)
   const { error } = await supabase.auth.updateUser({ data: { notif, exam_until } });
   if (error) return { error: "Kaydedemedik Bee: " + error.message };
   revalidatePath("/panel", "layout");
-  return { ok: exam ? "Kaydedildi. Sınav modu açık, kolay gelsin Bee. 📚" : "Bildirim ayarların kaydedildi. 🐝" };
+  return { ok: exam ? "Kaydedildi. Sınav modu açık, kolay gelsin Bee." : "Bildirim ayarların kaydedildi." };
 }

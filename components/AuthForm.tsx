@@ -2,126 +2,140 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { BellRing, ChartColumn, CircleX, ShieldCheck } from "lucide-react";
 import { signIn, signUp, type AuthState } from "@/app/auth-actions";
+import { ICON, stripEmoji } from "@/lib/ui";
 import { USERNAME_RULES } from "@/lib/username";
 import BeeMascot from "./BeeMascot";
 import Logo from "./Logo";
 import ProfileFields from "./ProfileFields";
 
-const input =
-  "w-full rounded-2xl border-2 border-bee-100 bg-white px-4 py-3 outline-none transition focus:border-bee-500";
+const input = "input";
+
+const POINTS = [
+  { Icon: BellRing, text: "Ders saatinde tek dokunuşla yoklama" },
+  { Icon: ChartColumn, text: "Ders ders kalan devamsızlık hakkın" },
+  { Icon: ShieldCheck, text: "E-posta yok. Sadece kullanıcı adı ve şifre" },
+];
 
 export default function AuthForm({ mode }: { mode: "giris" | "kayit" }) {
   const isSignUp = mode === "kayit";
-  const [state, action, pending] = useActionState<AuthState, FormData>(
-    isSignUp ? signUp : signIn,
-    {},
-  );
+  const [state, action, pending] = useActionState<AuthState, FormData>(isSignUp ? signUp : signIn, {});
 
   return (
-    <div className="honeycomb-bg flex flex-1 flex-col items-center justify-center px-5 py-10">
-      <div className="mb-6">
-        <Logo />
-      </div>
-      <div className="w-full max-w-md rounded-blob border border-bee-100 bg-white p-7 shadow-xl">
-        <div className="flex flex-col items-center text-center">
-          <BeeMascot size={90} />
-          <h1 className="mt-2 font-display text-3xl font-bold text-bee-800">
-            {isSignUp ? "Kovana katıl" : "Tekrar hoş geldin, Bee"}
-          </h1>
-          <p className="mt-1 text-foreground/60">
-            {isSignUp
-              ? "E-posta yok, spam yok. Kullanıcı adı ve şifre yeter. 🐝"
-              : "Yoklamalar seni özledi. 🐝"}
-          </p>
+    <div className="grid min-h-dvh flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      {/* Marka paneli (masaüstü) */}
+      <aside className="relative hidden overflow-hidden bg-ink p-10 text-white lg:flex lg:flex-col">
+        <Logo light />
+        <div className="my-auto max-w-md">
+          <div className="inline-flex rounded-2xl bg-background p-4">
+            <BeeMascot mood={isSignUp ? "happy" : "cool"} size={120} />
+          </div>
+          <h2 className="mt-8 font-display text-[34px] leading-tight font-bold">
+            Derse git.
+            <br />
+            <span className="text-honey-400">Gerisini arıya bırak.</span>
+          </h2>
+          <ul className="mt-8 space-y-3.5">
+            {POINTS.map(({ Icon, text }) => (
+              <li key={text} className="flex items-center gap-3 text-white/80">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10">
+                  <Icon size={16} {...ICON} />
+                </span>
+                {text}
+              </li>
+            ))}
+          </ul>
         </div>
+        <p className="text-sm text-white/40">© {2026} HEREBEE</p>
+      </aside>
 
-        <form action={action} className="mt-6 space-y-4">
-          <label className="block">
-            <span className="mb-1 block text-sm font-bold text-bee-800">Kullanıcı adı</span>
-            <input
-              key={`u-${state.username ?? ""}`}
-              name="username"
-              required
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              autoComplete="username"
-              defaultValue={state.username}
-              placeholder={isSignUp ? "örn. berke.utku" : ""}
-              className={input}
-            />
-            {isSignUp && (
-              <span className="mt-1 block text-xs text-foreground/60">{USERNAME_RULES}</span>
-            )}
-          </label>
+      {/* Form */}
+      <main className="flex flex-col px-5 py-8 sm:px-10">
+        <div className="lg:hidden">
+          <Logo />
+        </div>
+        <div className="mx-auto my-auto w-full max-w-[400px] py-8">
+          <h1 className="font-display text-[28px] leading-tight font-bold text-ink">
+            {isSignUp ? "Hesabını oluştur" : "Tekrar hoş geldin"}
+          </h1>
+          <p className="mt-1.5 text-muted">
+            {isSignUp ? "Bir dakika sürer. E-posta istemiyoruz." : "Kullanıcı adın ve şifrenle giriş yap."}
+          </p>
 
-          {isSignUp && (
-            <ProfileFields
-              university={state.university}
-              department={state.department}
-              grade={state.grade}
-              inputClassName={input}
-            />
-          )}
-
-          <label className="block">
-            <span className="mb-1 block text-sm font-bold text-bee-800">Şifre</span>
-            <input
-              name="password"
-              type="password"
-              required
-              minLength={6}
-              autoComplete={isSignUp ? "new-password" : "current-password"}
-              className={input}
-            />
-          </label>
-
-          {isSignUp && (
+          <form action={action} className="mt-8 space-y-4">
             <label className="block">
-              <span className="mb-1 block text-sm font-bold text-bee-800">Şifre (tekrar)</span>
+              <span className="label">Kullanıcı adı</span>
               <input
-                name="password2"
-                type="password"
+                key={`u-${state.username ?? ""}`}
+                name="username"
                 required
-                minLength={6}
-                autoComplete="new-password"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                autoComplete="username"
+                defaultValue={state.username}
+                placeholder={isSignUp ? "örn. berke.utku" : ""}
                 className={input}
               />
+              {isSignUp && <span className="hint">{USERNAME_RULES}</span>}
             </label>
-          )}
 
-          {state.error && (
-            <p className="rounded-2xl bg-miss/10 px-4 py-3 text-sm font-semibold text-miss">
-              {state.error}
+            {isSignUp && (
+              <ProfileFields
+                university={state.university}
+                department={state.department}
+                grade={state.grade}
+                inputClassName={input}
+              />
+            )}
+
+            <div className={isSignUp ? "grid gap-4 sm:grid-cols-2" : ""}>
+              <label className="block">
+                <span className="label">Şifre</span>
+                <input
+                  name="password"
+                  type="password"
+                  required
+                  minLength={6}
+                  autoComplete={isSignUp ? "new-password" : "current-password"}
+                  className={input}
+                />
+              </label>
+              {isSignUp && (
+                <label className="block">
+                  <span className="label">Şifre (tekrar)</span>
+                  <input name="password2" type="password" required minLength={6} autoComplete="new-password" className={input} />
+                </label>
+              )}
+            </div>
+
+            {state.error && (
+              <p className="alert alert-miss" role="alert">
+                <CircleX size={16} {...ICON} className="mt-0.5 shrink-0" />
+                {stripEmoji(state.error)}
+              </p>
+            )}
+
+            <button type="submit" disabled={pending} className="btn btn-primary btn-lg w-full">
+              {pending ? "Bekle..." : isSignUp ? "Hesap oluştur" : "Giriş yap"}
+            </button>
+          </form>
+
+          {isSignUp && (
+            <p className="mt-4 text-xs text-muted">
+              Şifreni unutursan sıfırlama e-postası gönderemeyiz. Güvenli bir yere not etmeyi unutma.
             </p>
           )}
 
-          <button
-            type="submit"
-            disabled={pending}
-            className="w-full rounded-full bg-bee-600 py-3 font-display text-lg font-semibold text-white shadow-[0_4px_0_#5B21B6] transition hover:bg-bee-700 disabled:opacity-60"
-          >
-            {pending ? "Bzzz..." : isSignUp ? "Kovana gir" : "Giriş yap"}
-          </button>
-        </form>
-
-        {isSignUp && (
-          <p className="mt-4 text-center text-xs text-foreground/50">
-            E-posta tutmadığımız için şifreni unutursan sıfırlayamayız. Bir yere not et, Bee.
+          <p className="mt-8 text-sm text-muted">
+            {isSignUp ? "Zaten hesabın var mı? " : "Hesabın yok mu? "}
+            <Link href={isSignUp ? "/giris" : "/kayit"} className="font-semibold text-bee-700 hover:text-bee-800">
+              {isSignUp ? "Giriş yap" : "Hesap oluştur"}
+            </Link>
           </p>
-        )}
-
-        <p className="mt-6 text-center text-sm text-foreground/70">
-          {isSignUp ? "Zaten kovandasın? " : "Henüz kovada değil misin? "}
-          <Link
-            href={isSignUp ? "/giris" : "/kayit"}
-            className="font-bold text-bee-600 hover:underline"
-          >
-            {isSignUp ? "Giriş yap" : "Kayıt ol"}
-          </Link>
-        </p>
-      </div>
+        </div>
+      </main>
     </div>
   );
 }

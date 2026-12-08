@@ -1,6 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Bell, BellOff, BellRing, Send, Settings2, Smartphone } from "lucide-react";
+import { ICON } from "@/lib/ui";
 import {
   removePushSubscription,
   savePushSubscription,
@@ -21,7 +24,7 @@ async function getRegistration() {
   return navigator.serviceWorker.register("/sw.js", { scope: "/" });
 }
 
-export default function PushToggle() {
+export default function PushToggle({ reminders }: { reminders?: { label: string; on: boolean }[] }) {
   const [status, setStatus] = useState<Status>("loading");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -74,7 +77,7 @@ export default function PushToggle() {
         return;
       }
       setStatus("on");
-      setMsg({ ok: true, text: "Bildirimler açık, Bee! Bir deneme bildirimi at istersen." });
+      setMsg({ ok: true, text: "Bildirimler açık. İstersen bir deneme gönder." });
     } catch (e) {
       setMsg({ ok: false, text: "Açılamadı: " + (e as Error).message });
     } finally {
@@ -109,65 +112,72 @@ export default function PushToggle() {
         return;
       }
       const r = await sendTestPush(sub.endpoint);
-      setMsg(r.error ? { ok: false, text: r.error } : { ok: true, text: "Gönderildi! Birkaç saniyeye telefonunda. 📲" });
+      setMsg(r.error ? { ok: false, text: r.error } : { ok: true, text: "Gönderildi. Birkaç saniye içinde gelir." });
     } finally {
       setBusy(false);
     }
   }
 
-  if (status === "loading") return null;
+  if (status === "loading") {
+    return <div className="card card-pad h-[188px] animate-pulse bg-surface" aria-hidden="true" />;
+  }
+
+  const head = {
+    on: { Icon: BellRing, tone: "bg-ok-soft text-ok", title: "Bildirimler açık", text: "Ders öncesi hatırlatırız, ders başlayınca yoklamanı sorarız." },
+    off: { Icon: Bell, tone: "bg-bee-50 text-bee-700", title: "Bildirimleri aç", text: "Ders saatinde tek dokunuşla “gittim” de. Hatırlatmayı HEREBEE yapsın." },
+    denied: { Icon: BellOff, tone: "bg-miss-soft text-miss", title: "Bildirimler engelli", text: "Tarayıcı ayarlarından bu site için bildirime izin ver, sonra sayfayı yenile." },
+    "ios-install": { Icon: Smartphone, tone: "bg-bee-50 text-bee-700", title: "Önce ana ekrana ekle", text: "iPhone'da bildirim için Safari'de Paylaş > Ana Ekrana Ekle'ye dokun, HEREBEE'yi oradan aç." },
+    unsupported: { Icon: BellOff, tone: "bg-black/[0.05] text-muted", title: "Bu tarayıcı desteklemiyor", text: "Bildirimler için Chrome, Edge veya Safari kullan." },
+  }[status];
 
   return (
-    <section className="rounded-blob border-2 border-honey-200 bg-honey-50 p-5">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="font-display text-lg font-bold text-bee-800">
-            🔔 Ders bildirimleri {status === "on" && <span className="text-ok">açık</span>}
-          </h2>
-          <p className="text-sm text-foreground/70">
-            {status === "on" &&
-              "Ders öncesi dürteriz, ders başlayınca “Bee, derse gittin mi?” diye sorarız. Ayarlar Profil'de."}
-            {status === "off" &&
-              "Bildirimleri aç Bee, ders saatinde seni biz dürtelim. Yoklamayı kaçırma derdi biter."}
-            {status === "denied" &&
-              "Bee, bildirimleri engellemişsin. Tarayıcı ayarlarından bu site için bildirime izin ver, sonra sayfayı yenile."}
-            {status === "ios-install" &&
-              "iPhone'da bildirim için HEREBEE'yi ana ekrana eklemelisin: Safari'de Paylaş → Ana Ekrana Ekle, sonra uygulamayı oradan aç."}
-            {status === "unsupported" && "Bu tarayıcı bildirimleri desteklemiyor. Chrome, Edge veya Safari kullan."}
-          </p>
-        </div>
-        <div className="flex shrink-0 flex-wrap gap-2">
-          {status === "off" && (
-            <button
-              onClick={enable}
-              disabled={busy}
-              className="rounded-full bg-bee-600 px-5 py-2.5 font-bold text-white shadow-[0_3px_0_#5B21B6] hover:bg-bee-700 disabled:opacity-60"
-            >
-              {busy ? "Bzzz..." : "Bildirimleri aç 🔔"}
-            </button>
-          )}
-          {status === "on" && (
-            <>
-              <button
-                onClick={test}
-                disabled={busy}
-                className="rounded-full bg-honey-400 px-4 py-2 text-sm font-bold shadow-[0_3px_0_#D48806] disabled:opacity-60"
-              >
-                Deneme bildirimi at
-              </button>
-              <button
-                onClick={disable}
-                disabled={busy}
-                className="rounded-full border-2 border-foreground/15 px-4 py-2 text-sm font-bold text-foreground/60 hover:bg-white disabled:opacity-60"
-              >
-                Kapat
-              </button>
-            </>
-          )}
+    <section className="card card-pad">
+      <div className="flex items-start gap-3">
+        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${head.tone}`}>
+          <head.Icon size={20} {...ICON} />
+        </span>
+        <div className="min-w-0">
+          <h2 className="h-card">{head.title}</h2>
+          <p className="mt-0.5 text-sm text-muted">{head.text}</p>
         </div>
       </div>
+
+      {status === "on" && reminders && reminders.length > 0 && (
+        <ul className="mt-4 space-y-2 border-t border-line pt-4 text-sm">
+          {reminders.map((r) => (
+            <li key={r.label} className="flex items-center justify-between gap-3">
+              <span className="text-muted">{r.label}</span>
+              <span className={`badge ${r.on ? "badge-primary" : "badge-neutral"}`}>{r.on ? "Açık" : "Kapalı"}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        {status === "off" && (
+          <button onClick={enable} disabled={busy} className="btn btn-primary w-full sm:w-auto">
+            <Bell size={16} {...ICON} />
+            {busy ? "Açılıyor..." : "Bildirimleri aç"}
+          </button>
+        )}
+        {status === "on" && (
+          <>
+            <button onClick={test} disabled={busy} className="btn btn-secondary btn-sm">
+              <Send size={14} {...ICON} />
+              Deneme gönder
+            </button>
+            <Link href="/panel/profil#bildirimler" className="btn btn-ghost btn-sm">
+              <Settings2 size={14} {...ICON} />
+              Ayarlar
+            </Link>
+            <button onClick={disable} disabled={busy} className="btn btn-ghost btn-sm">
+              Kapat
+            </button>
+          </>
+        )}
+      </div>
       {msg && (
-        <p className={`mt-3 text-sm font-semibold ${msg.ok ? "text-ok" : "text-miss"}`}>{msg.text}</p>
+        <p className={`mt-3 text-sm font-medium ${msg.ok ? "text-ok" : "text-miss"}`}>{msg.text}</p>
       )}
     </section>
   );

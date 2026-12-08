@@ -1,33 +1,28 @@
 "use client";
 
 import { useState } from "react";
+import { Trash2 } from "lucide-react";
 import { deleteCourse } from "@/app/panel/actions";
+import { ICON } from "@/lib/ui";
 
 export default function DeleteCourseButton({ id }: { id: string }) {
   const [confirming, setConfirming] = useState(false);
 
   if (!confirming) {
     return (
-      <button
-        type="button"
-        onClick={() => setConfirming(true)}
-        className="rounded-full border-2 border-miss/30 px-4 py-2 text-sm font-bold text-miss hover:bg-miss/10"
-      >
+      <button type="button" onClick={() => setConfirming(true)} className="btn btn-secondary text-miss hover:border-miss/30 hover:bg-miss-soft">
+        <Trash2 size={16} {...ICON} />
         Dersi sil
       </button>
     );
   }
 
   return (
-    <form action={deleteCourse} className="flex items-center gap-2 rounded-full bg-miss/10 py-1 pl-4 pr-1">
+    <form action={deleteCourse} className="animate-rise flex flex-wrap items-center gap-2 rounded-xl border border-miss/20 bg-miss-soft p-2 pl-3">
       <input type="hidden" name="id" value={id} />
-      <span className="text-sm font-bold text-miss">Bee, ders ve tüm yoklama geçmişi silinecek. Emin misin?</span>
-      <button className="rounded-full bg-miss px-3 py-1.5 text-sm font-bold text-white">Evet, sil gitsin</button>
-      <button
-        type="button"
-        onClick={() => setConfirming(false)}
-        className="rounded-full px-3 py-1.5 text-sm font-bold text-foreground/60"
-      >
+      <span className="text-sm font-medium text-miss">Ders ve tüm yoklama geçmişi silinecek.</span>
+      <button className="btn btn-danger btn-sm">Evet, sil</button>
+      <button type="button" onClick={() => setConfirming(false)} className="btn btn-ghost btn-sm">
         Vazgeç
       </button>
     </form>

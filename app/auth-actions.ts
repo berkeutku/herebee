@@ -21,7 +21,7 @@ function trError(message: string) {
   if (m.includes("already") || m.includes("exists")) return "Bu kullanıcı adı kapılmış, Bee. Başka bir tane dene.";
   if (m.includes("password")) return "Şifre en az 6 karakter olmalı.";
   if (m.includes("rate limit")) return "Çok hızlısın Bee. Biraz bekle, sonra tekrar dene.";
-  return "Bir şeyler ters gitti 😵 " + message;
+  return "Bir şeyler ters gitti " + message;
 }
 
 export async function signIn(_prev: AuthState, formData: FormData): Promise<AuthState> {
