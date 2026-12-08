@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import Logo from "@/components/Logo";
 import PanelNav from "@/components/PanelNav";
 import { getUser } from "@/lib/supabase/server";
@@ -11,6 +12,7 @@ export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
   const meta = user.user_metadata ?? {};
   const name = (meta.username ?? meta.full_name ?? user.email ?? "") as string;
   const university = (meta.university ?? "") as string;
+  const school = [meta.department, meta.grade].filter(Boolean).join(" · ") || university;
 
   return (
     <div className="flex flex-1 flex-col bg-background">
@@ -21,12 +23,14 @@ export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
             <PanelNav />
           </div>
           <div className="flex items-center gap-3">
-            <span className="hidden max-w-56 text-right leading-tight sm:block">
+            <Link
+              href="/panel/profil"
+              title={university}
+              className="hidden max-w-56 rounded-xl px-2 py-1 text-right leading-tight hover:bg-bee-50 sm:block"
+            >
               <span className="block text-sm font-bold text-bee-800">@{name}</span>
-              {university && (
-                <span className="block truncate text-xs text-foreground/50">{university}</span>
-              )}
-            </span>
+              {school && <span className="block truncate text-xs text-foreground/50">{school}</span>}
+            </Link>
             <form action={signOut}>
               <button className="rounded-full border-2 border-bee-200 px-3 py-1.5 text-sm font-bold text-bee-700 hover:bg-bee-50">
                 Çıkış

@@ -6,7 +6,7 @@ import { signIn, signUp, type AuthState } from "@/app/auth-actions";
 import { USERNAME_RULES } from "@/lib/username";
 import BeeMascot from "./BeeMascot";
 import Logo from "./Logo";
-import UniversityPicker from "./UniversityPicker";
+import ProfileFields from "./ProfileFields";
 
 const input =
   "w-full rounded-2xl border-2 border-bee-100 bg-white px-4 py-3 outline-none transition focus:border-bee-500";
@@ -57,14 +57,12 @@ export default function AuthForm({ mode }: { mode: "giris" | "kayit" }) {
           </label>
 
           {isSignUp && (
-            <div>
-              <span className="mb-1 block text-sm font-bold text-bee-800">Üniversite</span>
-              <UniversityPicker
-                key={`uni-${state.university ?? ""}`}
-                defaultValue={state.university}
-                inputClassName={input}
-              />
-            </div>
+            <ProfileFields
+              university={state.university}
+              department={state.department}
+              grade={state.grade}
+              inputClassName={input}
+            />
           )}
 
           <label className="block">

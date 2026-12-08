@@ -7,6 +7,7 @@ const items = [
   { href: "/panel", label: "Bugün", icon: "🐝" },
   { href: "/panel/program", label: "Program", icon: "📅" },
   { href: "/panel/devamsizlik", label: "Devamsızlık", icon: "📊" },
+  { href: "/panel/profil", label: "Profil", icon: "👤" },
 ];
 
 export default function PanelNav({ mobile = false }: { mobile?: boolean }) {
@@ -16,7 +17,7 @@ export default function PanelNav({ mobile = false }: { mobile?: boolean }) {
 
   if (mobile) {
     return (
-      <ul className="grid grid-cols-3">
+      <ul className="grid grid-cols-4">
         {items.map((it) => (
           <li key={it.href}>
             <Link

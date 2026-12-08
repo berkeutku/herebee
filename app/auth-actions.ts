@@ -1,15 +1,17 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { readProfile } from "@/lib/profile";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { isUniversity } from "@/lib/universities";
 import { loginEmail, normalizeUsername, USERNAME_DOMAIN, usernameError } from "@/lib/username";
 
 export type AuthState = {
   error?: string;
   username?: string;
   university?: string;
+  department?: string;
+  grade?: string;
 };
 
 function trError(message: string) {
@@ -23,9 +25,8 @@ function trError(message: string) {
 }
 
 export async function signIn(_prev: AuthState, formData: FormData): Promise<AuthState> {
-  const raw = String(formData.get("username") ?? "");
+  const username = String(formData.get("username") ?? "").trim();
   const password = String(formData.get("password") ?? "");
-  const username = raw.trim();
   if (!username || !password) return { error: "Kullanıcı adı ve şifre gerekli.", username };
 
   const supabase = await createClient();
@@ -41,12 +42,12 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   const username = normalizeUsername(String(formData.get("username") ?? ""));
   const password = String(formData.get("password") ?? "");
   const password2 = String(formData.get("password2") ?? "");
-  const university = String(formData.get("university") ?? "").trim();
-  const back = { username, university };
+  const profile = readProfile(formData);
+  const back = { username, ...profile.value };
 
   const uErr = usernameError(username);
   if (uErr) return { error: uErr, ...back };
-  if (!isUniversity(university)) return { error: "Listeden üniversiteni seç.", ...back };
+  if (profile.error) return { error: profile.error, ...back };
   if (password.length < 6) return { error: "Şifre en az 6 karakter olmalı.", ...back };
   if (password !== password2) return { error: "Şifreler aynı değil.", ...back };
 
@@ -56,7 +57,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
     email: `${username}@${USERNAME_DOMAIN}`,
     password,
     email_confirm: true,
-    user_metadata: { username, university },
+    user_metadata: { username, ...profile.value },
   });
   if (createErr) return { error: trError(createErr.message), ...back };
 

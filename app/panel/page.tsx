@@ -39,6 +39,15 @@ export default async function TodayPage() {
         </div>
       </section>
 
+      {(!meta.department || !meta.grade) && (
+        <Link
+          href="/panel/profil"
+          className="block rounded-blob border-2 border-bee-200 bg-bee-50 p-4 font-semibold text-bee-800 hover:bg-bee-100"
+        >
+          🎓 Bölüm ve sınıf bilgini ekle → <span className="underline">Profil</span>
+        </Link>
+      )}
+
       <PushToggle />
 
       {courses.length === 0 ? (
