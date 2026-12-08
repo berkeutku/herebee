@@ -541,7 +541,7 @@ export function isGrade(v: string) {
 /** Bölüm adı kontrolü: listeden ya da elle yazılmış makul bir ad. */
 export function departmentError(v: string): string | null {
   const t = v.trim();
-  if (t.length < 2) return "Bölümünü seç ya da yaz.";
+  if (t.length < 2) return "Bee, bölümünü seç ya da yaz.";
   if (t.length > 100) return "Bölüm adı çok uzun.";
   if (!/^[\p{L}0-9 .,'()&/-]+$/u.test(t)) return "Bölüm adında geçersiz karakter var.";
   return null;

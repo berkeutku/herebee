@@ -5,25 +5,25 @@ import Logo from "@/components/Logo";
 const features = [
   {
     icon: "📅",
-    title: "Programını yükle",
-    text: "Derslerini gün ve saatleriyle bir kez gir, HEREBEE haftalık takvimini hazırlasın.",
+    title: "Programını bir kez gir",
+    text: "Derslerini gün ve saatiyle ekle. Haftalık takvimin hazır, sen de hazırsın.",
   },
   {
     icon: "🔔",
-    title: "Ders saatinde bildirim",
-    text: "Her ders başladığında telefonuna gelir: “Derse gittin mi?” Tek dokunuşla cevapla.",
+    title: "Ders saatinde dürtme",
+    text: "Ders başlayınca telefonuna düşer: “Bee, derse gittin mi?” Tek dokunuş, cevap verildi.",
   },
   {
     icon: "📊",
-    title: "Devamsızlık takibi",
-    text: "Cevaplarına göre her dersin devamsızlığı sayılır, sınıra yaklaşınca seni uyarır.",
+    title: "Devamsızlık radarı",
+    text: "Her dersin devamsızlığı kendiliğinden sayılır. Sınıra yaklaşınca jumpscare değil, uyarı gelir.",
   },
 ];
 
 const steps = [
-  "Ücretsiz hesabını oluştur",
-  "Ders programını ekle ve devamsızlık sınırlarını gir",
-  "Bildirimlere izin ver, gerisini arıya bırak",
+  "Kullanıcı adı ve şifreyle kovana katıl (e-posta yok)",
+  "Derslerini ve devamsızlık sınırlarını ekle",
+  "Bildirimlere izin ver, gerisini arıya bırak 🐝",
 ];
 
 export default function Home() {
@@ -52,7 +52,7 @@ export default function Home() {
         <section className="mx-auto grid w-full max-w-6xl items-center gap-10 px-5 pb-16 pt-8 md:grid-cols-2 md:pt-16">
           <div>
             <span className="inline-block rounded-full bg-honey-100 px-3 py-1 text-sm font-bold text-honey-600">
-              Öğrenciler için devamsızlık asistanı
+              Devamsızlık asistanı, ama eğlenceli olanı
             </span>
             <h1 className="mt-4 font-display text-5xl font-bold leading-tight text-bee-800 md:text-6xl">
               Show Up.
@@ -63,8 +63,8 @@ export default function Home() {
               Derse git, bal gibi başar.
             </p>
             <p className="mt-5 max-w-md text-lg text-foreground/75">
-              Ders programını yükle, ders saatinde “Derse gittin mi?” bildirimini
-              cevapla. HEREBEE devamsızlığını senin yerine saysın.
+              Programını ekle, ders saatinde “Bee, derse gittin mi?” bildirimini
+              cevapla. Devamsızlığını HEREBEE saysın, sen derse yetiş.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
@@ -90,8 +90,8 @@ export default function Home() {
               <p className="text-xs font-bold uppercase tracking-wide text-bee-500">
                 HEREBEE · şimdi
               </p>
-              <p className="mt-1 font-display text-lg font-semibold">Derse gittin mi? 🐝</p>
-              <p className="text-sm text-foreground/70">Veri Tabanı Yönetimi · 09:00</p>
+              <p className="mt-1 font-display text-lg font-semibold">Bee, ders başladı. Sen neredesin? 👀</p>
+              <p className="text-sm text-foreground/70">Veri Tabanı Yönetimi · 09:00 · Derse gittin mi?</p>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <span className="rounded-full bg-ok/10 py-1.5 text-center text-sm font-bold text-ok">
                   Evet ✓
@@ -127,7 +127,7 @@ export default function Home() {
         {/* Nasıl çalışır */}
         <section id="nasil" className="mx-auto w-full max-w-3xl px-5 py-12">
           <h2 className="text-center font-display text-3xl font-bold text-bee-800">
-            3 adımda hazırsın
+            3 adımda hazırsın, Bee
           </h2>
           <ol className="mt-8 space-y-4">
             {steps.map((s, i) => (

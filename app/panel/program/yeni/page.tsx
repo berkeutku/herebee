@@ -13,7 +13,7 @@ export default async function NewCoursePage() {
       <Link href="/panel/program" className="text-sm font-bold text-bee-600 hover:underline">
         ← Programa dön
       </Link>
-      <h1 className="font-display text-3xl font-bold text-bee-800">Yeni ders</h1>
+      <h1 className="font-display text-3xl font-bold text-bee-800">Yeni ders ekle 🐝</h1>
       <CourseForm index={count ?? 0} />
     </div>
   );

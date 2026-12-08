@@ -61,7 +61,7 @@ export default function CourseForm({ course, index = 0 }: { course?: Course; ind
             className={input}
           />
           <span className="mt-1 block text-xs text-foreground/60">
-            En fazla kaç kez gelmeyebilirsin? Haftada 1 kez olan 14 haftalık bir derste %30 sınır ≈ 4.
+            En fazla kaç kez gelmeyebilirsin? İpucu: haftada 1 kez olan 14 haftalık derste %30 sınır ≈ 4.
           </span>
         </label>
         <div className="sm:col-span-2">
@@ -96,7 +96,7 @@ export default function CourseForm({ course, index = 0 }: { course?: Course; ind
           </button>
         </div>
         <p className="text-sm text-foreground/60">
-          Ders haftada birden fazla gün varsa her biri için ayrı satır ekle.
+          Ders haftada birden fazla günse her biri için ayrı satır ekle, Bee.
         </p>
 
         <ul className="mt-4 space-y-3">
@@ -150,7 +150,7 @@ export default function CourseForm({ course, index = 0 }: { course?: Course; ind
         disabled={pending}
         className="w-full rounded-full bg-bee-600 py-3 font-display text-lg font-semibold text-white shadow-[0_4px_0_#5B21B6] hover:bg-bee-700 disabled:opacity-60 sm:w-auto sm:px-10"
       >
-        {pending ? "Kaydediliyor..." : course ? "Değişiklikleri kaydet" : "Dersi ekle"}
+        {pending ? "Bzzz, kaydediliyor..." : course ? "Değişiklikleri kaydet" : "Dersi ekle"}
       </button>
     </form>
   );

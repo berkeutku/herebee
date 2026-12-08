@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { verifyAnswerToken } from "@/lib/answer-token";
+import { answerReply } from "@/lib/notify";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // Bildirimdeki "Evet, gittim" / "Hayır" butonlarına basılınca telefon buraya cevap gönderir.
@@ -43,5 +44,17 @@ export async function POST(request: NextRequest) {
   );
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  return NextResponse.json({ ok: true });
+  // Cevaba göre HEREBEE mesajı (katılım / başarı serisi / devamsızlık)
+  try {
+    const reply = await answerReply(db, {
+      userId: p.u,
+      courseId: p.c,
+      slotId: p.s,
+      date: p.d,
+      status,
+    });
+    return NextResponse.json({ ok: true, title: reply.title, body: reply.body });
+  } catch {
+    return NextResponse.json({ ok: true });
+  }
 }

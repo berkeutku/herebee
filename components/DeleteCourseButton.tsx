@@ -21,8 +21,8 @@ export default function DeleteCourseButton({ id }: { id: string }) {
   return (
     <form action={deleteCourse} className="flex items-center gap-2 rounded-full bg-miss/10 py-1 pl-4 pr-1">
       <input type="hidden" name="id" value={id} />
-      <span className="text-sm font-bold text-miss">Ders ve tüm yoklamaları silinsin mi?</span>
-      <button className="rounded-full bg-miss px-3 py-1.5 text-sm font-bold text-white">Evet, sil</button>
+      <span className="text-sm font-bold text-miss">Bee, ders ve tüm yoklama geçmişi silinecek. Emin misin?</span>
+      <button className="rounded-full bg-miss px-3 py-1.5 text-sm font-bold text-white">Evet, sil gitsin</button>
       <button
         type="button"
         onClick={() => setConfirming(false)}

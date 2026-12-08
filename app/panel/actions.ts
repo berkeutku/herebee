@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { answerReply } from "@/lib/notify";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getUser } from "@/lib/supabase/server";
 import type { AttendanceStatus } from "@/lib/types";
 
@@ -24,17 +26,17 @@ export async function saveCourse(
   const color = String(formData.get("color") ?? "#7C3AED");
   const limit = Number(formData.get("absence_limit"));
 
-  if (!name) return { error: "Ders adını yaz." };
+  if (!name) return { error: "Bee, dersin bir adı olmalı." };
   if (!COLOR_RE.test(color)) return { error: "Geçersiz renk." };
   if (!Number.isInteger(limit) || limit < 0 || limit > 200)
-    return { error: "Devamsızlık sınırı 0 ile 200 arasında bir sayı olmalı." };
+    return { error: "Devamsızlık hakkı 0 ile 200 arasında bir sayı olmalı." };
 
   const days = formData.getAll("slot_day").map(Number);
   const starts = formData.getAll("slot_start").map(String);
   const ends = formData.getAll("slot_end").map(String);
   const rooms = formData.getAll("slot_room").map((r) => String(r).trim() || null);
 
-  if (days.length === 0) return { error: "En az bir ders saati ekle." };
+  if (days.length === 0) return { error: "Bee, en az bir ders saati ekle." };
 
   const slots = [];
   for (let i = 0; i < days.length; i++) {
@@ -105,8 +107,10 @@ export async function deleteCourse(formData: FormData) {
   redirect("/panel/program");
 }
 
-/** "Derse gittin mi?" cevabını kaydeder. */
-export async function markAttendance(formData: FormData) {
+export type AnswerToast = { title: string; body: string; tone: "ok" | "miss" | "info" } | null;
+
+/** "Derse gittin mi?" cevabını kaydeder ve HEREBEE mesajını döndürür. */
+export async function markAttendance(formData: FormData): Promise<AnswerToast> {
   const { supabase, user } = await getUser();
   if (!user) redirect("/giris");
 
@@ -115,10 +119,10 @@ export async function markAttendance(formData: FormData) {
   const date = String(formData.get("date") ?? "");
   const status = String(formData.get("status") ?? "") as AttendanceStatus;
 
-  if (!slotId || !courseId || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
-  if (!["attended", "missed", "cancelled"].includes(status)) return;
+  if (!slotId || !courseId || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  if (!["attended", "missed", "cancelled"].includes(status)) return null;
 
-  await supabase.from("hb_attendance").upsert(
+  const { error } = await supabase.from("hb_attendance").upsert(
     {
       slot_id: slotId,
       course_id: courseId,
@@ -129,6 +133,19 @@ export async function markAttendance(formData: FormData) {
     { onConflict: "slot_id,class_date" },
   );
   revalidatePath("/panel", "layout");
+  if (error) return { title: "Bee, kaydedemedik. 😵", body: "Bir daha dener misin?", tone: "miss" };
+
+  if (status === "cancelled") {
+    return { title: "Bee, ders yapılmadı olarak not ettik.", body: "Devamsızlığa sayılmaz.", tone: "info" };
+  }
+  try {
+    const reply = await answerReply(createAdminClient(), { userId: user.id, courseId, slotId, date, status });
+    return { title: reply.title, body: reply.body, tone: status === "attended" ? "ok" : "miss" };
+  } catch {
+    return status === "attended"
+      ? { title: "Bee, katılım kaydedildi. 🍯", body: "Bir ders daha cepte.", tone: "ok" }
+      : { title: "Bee, devamsızlık kaydedildi.", body: "Kalan hakkını Devamsızlık sekmesinde gör.", tone: "miss" };
+  }
 }
 
 /** Verilen cevabı geri alır. */

@@ -24,7 +24,7 @@ export default async function ProgramPage() {
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-3xl font-bold text-bee-800">Ders programım</h1>
+        <h1 className="font-display text-3xl font-bold text-bee-800">Haftalık program 📅</h1>
         <Link
           href="/panel/program/yeni"
           className="rounded-full bg-honey-400 px-5 py-2.5 font-display font-semibold shadow-[0_4px_0_#D48806]"
@@ -35,7 +35,7 @@ export default async function ProgramPage() {
 
       {courses.length === 0 ? (
         <p className="rounded-blob border-2 border-dashed border-bee-200 bg-white p-8 text-center text-foreground/70">
-          Henüz ders eklemedin. Sağ üstteki <b>+ Ders ekle</b> ile başla.
+          Program bomboş, Bee. Sağ üstteki <b>+ Ders ekle</b> ile başla. 🐝
         </p>
       ) : (
         <>
@@ -76,7 +76,7 @@ export default async function ProgramPage() {
 
           {/* Ders listesi */}
           <section>
-            <h2 className="font-display text-2xl font-bold text-bee-800">Derslerim</h2>
+            <h2 className="font-display text-2xl font-bold text-bee-800">Derslerin</h2>
             <ul className="mt-3 grid gap-3 sm:grid-cols-2">
               {courses.map((c) => (
                 <li key={c.id}>
@@ -95,7 +95,7 @@ export default async function ProgramPage() {
                         .join(" · ")}
                     </p>
                     <p className="mt-1 text-xs font-bold text-bee-600">
-                      Devamsızlık sınırı: {c.absence_limit} ders
+                      Devamsızlık hakkı: {c.absence_limit} ders
                     </p>
                   </Link>
                 </li>

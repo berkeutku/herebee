@@ -43,8 +43,8 @@ export async function sendTestPush(endpoint: string) {
   if (!data) return { error: "Bu cihaz kayıtlı değil, bildirimleri kapatıp tekrar aç." };
 
   const r = await sendPush(data as PushSub, {
-    title: "Bzzz! Bildirimler çalışıyor 🐝",
-    body: "Ders saatlerinde sana “Derse gittin mi?” diye soracağım.",
+    title: "Bzzz! Bee, sinyal güçlü. 📡",
+    body: "Bildirimler çalışıyor. Ders saatinde dürtmeye hazırız.",
     tag: "herebee-test",
     url: "/panel",
   });
@@ -52,6 +52,6 @@ export async function sendTestPush(endpoint: string) {
     await supabase.from("hb_push_subscriptions").delete().eq("id", data.id);
     return { error: "Bu cihazın aboneliği geçersiz olmuş. Bildirimleri tekrar aç." };
   }
-  if (r === "error") return { error: "Bildirim gönderilemedi. Terminaldeki hata mesajına bak." };
+  if (r === "error") return { error: "Bildirim gönderilemedi. Biraz sonra tekrar dene." };
   return { ok: true };
 }

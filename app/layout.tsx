@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     template: "%s · HEREBEE",
   },
   description:
-    "Ders programını yükle, ders saatinde 'Derse gittin mi?' bildirimi al, devamsızlığını otomatik takip et.",
+    "Ders programını ekle, ders saatinde 'Bee, derse gittin mi?' bildirimi al, devamsızlığını HEREBEE saysın.",
   applicationName: "HEREBEE",
   appleWebApp: {
     capable: true,

@@ -17,17 +17,17 @@ export type AuthState = {
 function trError(message: string) {
   const m = message.toLowerCase();
   if (m.includes("invalid login") || m.includes("invalid credentials"))
-    return "Kullanıcı adı veya şifre hatalı.";
-  if (m.includes("already") || m.includes("exists")) return "Bu kullanıcı adı alınmış, başka bir tane dene.";
+    return "Kullanıcı adı veya şifre hatalı, Bee. Bir daha dene.";
+  if (m.includes("already") || m.includes("exists")) return "Bu kullanıcı adı kapılmış, Bee. Başka bir tane dene.";
   if (m.includes("password")) return "Şifre en az 6 karakter olmalı.";
-  if (m.includes("rate limit")) return "Çok fazla deneme yapıldı, biraz bekleyip tekrar dene.";
-  return "Bir şeyler ters gitti: " + message;
+  if (m.includes("rate limit")) return "Çok hızlısın Bee. Biraz bekle, sonra tekrar dene.";
+  return "Bir şeyler ters gitti 😵 " + message;
 }
 
 export async function signIn(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const username = String(formData.get("username") ?? "").trim();
   const password = String(formData.get("password") ?? "");
-  if (!username || !password) return { error: "Kullanıcı adı ve şifre gerekli.", username };
+  if (!username || !password) return { error: "Kullanıcı adı ve şifre lazım, Bee.", username };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({
@@ -49,7 +49,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   if (uErr) return { error: uErr, ...back };
   if (profile.error) return { error: profile.error, ...back };
   if (password.length < 6) return { error: "Şifre en az 6 karakter olmalı.", ...back };
-  if (password !== password2) return { error: "Şifreler aynı değil.", ...back };
+  if (password !== password2) return { error: "Şifreler birbirini tutmuyor, Bee.", ...back };
 
   // Hesabı sunucuda, onaylı olarak oluştur (hiç e-posta gönderilmez)
   const admin = createAdminClient();

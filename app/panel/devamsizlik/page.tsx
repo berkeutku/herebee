@@ -8,9 +8,9 @@ import { formatDateTr, hhmm } from "@/lib/time";
 export const metadata = { title: "Devamsızlık" };
 
 const LEVEL = {
-  safe: { bar: "bg-ok", text: "text-ok", label: "Güvendesin" },
-  warning: { bar: "bg-honey-400", text: "text-honey-600", label: "Dikkat" },
-  danger: { bar: "bg-miss", text: "text-miss", label: "Sınırda" },
+  safe: { bar: "bg-ok", text: "text-ok", label: "Rahatsın 😎" },
+  warning: { bar: "bg-honey-400", text: "text-honey-600", label: "Dikkat 👀" },
+  danger: { bar: "bg-miss", text: "text-miss", label: "Kırmızı alarm 🚨" },
 } as const;
 
 export default async function AbsencePage() {
@@ -28,12 +28,12 @@ export default async function AbsencePage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="font-display text-3xl font-bold text-bee-800">Devamsızlık durumum</h1>
+      <h1 className="font-display text-3xl font-bold text-bee-800">Devamsızlık radarı 📡</h1>
 
       {stats.length === 0 ? (
         <p className="rounded-blob border-2 border-dashed border-bee-200 bg-white p-8 text-center text-foreground/70">
-          Önce <Link href="/panel/program/yeni" className="font-bold text-bee-600 underline">ders ekle</Link>,
-          sonra cevapların burada sayılır.
+          Radar boş, Bee. Önce <Link href="/panel/program/yeni" className="font-bold text-bee-600 underline">ders ekle</Link>,
+          cevapların burada sayılsın.
         </p>
       ) : (
         <ul className="grid gap-4 md:grid-cols-2">
@@ -65,7 +65,7 @@ export default async function AbsencePage() {
                   {s.remaining >= 0
                     ? `${s.remaining} hakkın kaldı`
                     : `Sınırı ${-s.remaining} ders aştın`}{" "}
-                  · {s.attended} kez gittin
+                  · {s.attended} kez oradaydın
                   {s.cancelled > 0 ? ` · ${s.cancelled} ders yapılmadı` : ""}
                 </p>
 

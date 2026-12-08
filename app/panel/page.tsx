@@ -4,6 +4,7 @@ import BeeMascot from "@/components/BeeMascot";
 import PushToggle from "@/components/PushToggle";
 import SetupNotice from "@/components/SetupNotice";
 import { courseStats, loadAttendance, loadCourses, occurrences } from "@/lib/data";
+import { dailyTagline, greeting } from "@/lib/copy";
 import { getUser } from "@/lib/supabase/server";
 import { formatDateTr, hhmm, istanbulParts } from "@/lib/time";
 
@@ -12,7 +13,6 @@ export const metadata = { title: "Bugün" };
 export default async function TodayPage() {
   const { supabase, user } = await getUser();
   const meta = user?.user_metadata ?? {};
-  const firstName = String(meta.username ?? String(meta.full_name ?? "").split(" ")[0] ?? "");
 
   let courses, attendance;
   try {
@@ -21,7 +21,8 @@ export default async function TodayPage() {
     return <SetupNotice message={(e as Error).message} />;
   }
 
-  const today = istanbulParts().date;
+  const nowParts = istanbulParts();
+  const today = nowParts.date;
   const occ = occurrences(courses, attendance, 7);
   const todays = occ.filter((o) => o.date === today);
   const pending = occ.filter((o) => o.date !== today && !o.record);
@@ -33,9 +34,8 @@ export default async function TodayPage() {
         <BeeMascot size={72} />
         <div>
           <p className="text-sm font-semibold text-bee-100">{formatDateTr(today)}</p>
-          <h1 className="font-display text-2xl font-bold">
-            Merhaba{firstName ? ` ${firstName}` : ""}! Show up, bee awesome. 🐝
-          </h1>
+          <h1 className="font-display text-2xl font-bold">{greeting(nowParts.minutes)}</h1>
+          <p className="mt-0.5 font-semibold text-bee-100">{dailyTagline(today)}</p>
         </div>
       </section>
 
@@ -44,7 +44,7 @@ export default async function TodayPage() {
           href="/panel/profil"
           className="block rounded-blob border-2 border-bee-200 bg-bee-50 p-4 font-semibold text-bee-800 hover:bg-bee-100"
         >
-          🎓 Bölüm ve sınıf bilgini ekle → <span className="underline">Profil</span>
+          🎓 Bee, bölümün ve sınıfın eksik. Profilini tamamla → <span className="underline">Profil</span>
         </Link>
       )}
 
@@ -52,15 +52,15 @@ export default async function TodayPage() {
 
       {courses.length === 0 ? (
         <section className="rounded-blob border-2 border-dashed border-bee-200 bg-white p-8 text-center">
-          <h2 className="font-display text-2xl font-bold text-bee-800">Henüz dersin yok</h2>
+          <h2 className="font-display text-2xl font-bold text-bee-800">Burası fazla sessiz, Bee 🦗</h2>
           <p className="mt-2 text-foreground/70">
-            Ders programını ekle, ders saatlerinde sana “Derse gittin mi?” diye soralım.
+            Ders programını ekle. Ders saatinde “Derse gittin mi?” diye biz dürteriz.
           </p>
           <Link
             href="/panel/program/yeni"
             className="mt-5 inline-block rounded-full bg-honey-400 px-6 py-3 font-display text-lg font-semibold shadow-[0_4px_0_#D48806]"
           >
-            İlk dersini ekle
+            İlk dersi ekle 🐝
           </Link>
         </section>
       ) : (
@@ -76,19 +76,19 @@ export default async function TodayPage() {
                 >
                   {s.level === "danger"
                     ? s.remaining < 0
-                      ? `⚠️ ${s.course.name}: devamsızlık sınırını ${-s.remaining} ders aştın!`
-                      : `⚠️ ${s.course.name}: devamsızlık hakkın bitti, bir daha gitmezsen kalırsın!`
-                    : `🐝 ${s.course.name}: sadece ${s.remaining} devamsızlık hakkın kaldı.`}
+                      ? `🚨 ${s.course.name}: devamsızlık sınırını ${-s.remaining} ders aştın. Hocayla konuşma vakti.`
+                      : `🚨 ${s.course.name}: devamsızlık hakkın bitti. Bir daha gitmezsen kalırsın, Bee.`
+                    : `👀 ${s.course.name}: sadece ${s.remaining} devamsızlık hakkın kaldı. Dikkatli ol, Bee.`}
                 </div>
               ))}
             </section>
           )}
 
           <section>
-            <h2 className="font-display text-2xl font-bold text-bee-800">Bugünkü dersler</h2>
+            <h2 className="font-display text-2xl font-bold text-bee-800">Bugünün görevleri</h2>
             {todays.length === 0 ? (
               <p className="mt-3 rounded-blob bg-white p-5 text-foreground/70 shadow-sm">
-                Bugün dersin yok, bal gibi dinlen! 🍯
+                Bugün ders yok. Resmî olarak dinlenme günü, Bee. 🍯
               </p>
             ) : (
               <ul className="mt-3 space-y-3">
@@ -108,7 +108,7 @@ export default async function TodayPage() {
                     {o.started ? (
                       <div className="flex flex-col gap-1 sm:items-end">
                         {!o.record && (
-                          <span className="text-sm font-bold text-bee-700">Derse gittin mi?</span>
+                          <span className="text-sm font-bold text-bee-700">Bee, derse gittin mi?</span>
                         )}
                         <AttendanceButtons
                           slotId={o.slot.id}
@@ -119,7 +119,7 @@ export default async function TodayPage() {
                       </div>
                     ) : (
                       <span className="self-start rounded-full bg-bee-50 px-3 py-1.5 text-sm font-bold text-bee-600 sm:self-auto">
-                        {hhmm(o.slot.start_time)}&apos;da başlayacak
+                        ⏳ {hhmm(o.slot.start_time)}&apos;da başlıyor
                       </span>
                     )}
                   </li>
@@ -130,8 +130,8 @@ export default async function TodayPage() {
 
           {pending.length > 0 && (
             <section>
-              <h2 className="font-display text-2xl font-bold text-bee-800">Cevaplanmamış dersler</h2>
-              <p className="text-sm text-foreground/60">Son 7 günde cevap vermediğin dersler.</p>
+              <h2 className="font-display text-2xl font-bold text-bee-800">Cevapsız kalanlar 👻</h2>
+              <p className="text-sm text-foreground/60">Son 7 günde cevaplamadığın dersler. Sayılması için cevapla.</p>
               <ul className="mt-3 space-y-3">
                 {pending.map((o) => (
                   <li

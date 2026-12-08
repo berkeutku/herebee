@@ -55,20 +55,19 @@ self.addEventListener("notificationclick", (event) => {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ token, status: action }),
       })
-        .then((res) => {
+        .then(async (res) => {
           if (!res.ok) throw new Error("cevap kaydedilemedi");
-          return self.registration.showNotification(
-            action === "attended" ? "Bal gibi! 🍯" : "Kaydettim 🐝",
-            {
-              body:
-                action === "attended"
-                  ? "Derse gittiğini kaydettim. Show up, bee awesome!"
-                  : "Devamsızlığını kaydettim. Hakkını HEREBEE'den takip edebilirsin.",
-              icon: "/icon-192.png",
-              badge: "/badge-96.png",
-              tag: "herebee-onay",
-            },
-          );
+          const reply = await res.json().catch(() => ({}));
+          const fallback =
+            action === "attended"
+              ? { title: "Bee, katılım kaydedildi. 🍯", body: "Bir ders daha cepte." }
+              : { title: "Bee, devamsızlık kaydedildi.", body: "Kalan hakkını HEREBEE'den takip et." };
+          return self.registration.showNotification(reply.title || fallback.title, {
+            body: reply.body || fallback.body,
+            icon: "/icon-192.png",
+            badge: "/badge-96.png",
+            tag: "herebee-onay",
+          });
         })
         .catch(() => openApp(url || "/panel")),
     );

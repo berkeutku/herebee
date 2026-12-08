@@ -27,12 +27,12 @@ export default function AuthForm({ mode }: { mode: "giris" | "kayit" }) {
         <div className="flex flex-col items-center text-center">
           <BeeMascot size={90} />
           <h1 className="mt-2 font-display text-3xl font-bold text-bee-800">
-            {isSignUp ? "Kovana katıl" : "Tekrar hoş geldin"}
+            {isSignUp ? "Kovana katıl" : "Tekrar hoş geldin, Bee"}
           </h1>
           <p className="mt-1 text-foreground/60">
             {isSignUp
-              ? "E-posta yok, sadece kullanıcı adı ve şifre. 🐝"
-              : "Derslerin seni bekliyor 🐝"}
+              ? "E-posta yok, spam yok. Kullanıcı adı ve şifre yeter. 🐝"
+              : "Yoklamalar seni özledi. 🐝"}
           </p>
         </div>
 
@@ -102,18 +102,18 @@ export default function AuthForm({ mode }: { mode: "giris" | "kayit" }) {
             disabled={pending}
             className="w-full rounded-full bg-bee-600 py-3 font-display text-lg font-semibold text-white shadow-[0_4px_0_#5B21B6] transition hover:bg-bee-700 disabled:opacity-60"
           >
-            {pending ? "Bekle..." : isSignUp ? "Kayıt ol" : "Giriş yap"}
+            {pending ? "Bzzz..." : isSignUp ? "Kovana gir" : "Giriş yap"}
           </button>
         </form>
 
         {isSignUp && (
           <p className="mt-4 text-center text-xs text-foreground/50">
-            Şifreni unutursan sıfırlama e-postası gönderemeyiz, bu yüzden şifreni bir yere not et.
+            E-posta tutmadığımız için şifreni unutursan sıfırlayamayız. Bir yere not et, Bee.
           </p>
         )}
 
         <p className="mt-6 text-center text-sm text-foreground/70">
-          {isSignUp ? "Zaten hesabın var mı? " : "Hesabın yok mu? "}
+          {isSignUp ? "Zaten kovandasın? " : "Henüz kovada değil misin? "}
           <Link
             href={isSignUp ? "/giris" : "/kayit"}
             className="font-bold text-bee-600 hover:underline"

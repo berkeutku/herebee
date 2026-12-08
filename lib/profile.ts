@@ -11,8 +11,8 @@ export function readProfile(formData: FormData): { value: ProfileInput; error: s
     grade: String(formData.get("grade") ?? "").trim(),
   };
   let error: string | null = null;
-  if (!isUniversity(value.university)) error = "Listeden üniversiteni seç.";
+  if (!isUniversity(value.university)) error = "Bee, listeden üniversiteni seç.";
   else if (departmentError(value.department)) error = departmentError(value.department);
-  else if (!isGrade(value.grade)) error = "Sınıfını seç.";
+  else if (!isGrade(value.grade)) error = "Bee, kaçıncı sınıfsın? Seç.";
   return { value, error };
 }

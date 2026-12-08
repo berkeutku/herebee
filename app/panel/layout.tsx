@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import Logo from "@/components/Logo";
 import PanelNav from "@/components/PanelNav";
+import { ToastHost } from "@/components/Toast";
 import { getUser } from "@/lib/supabase/server";
 import { signOut } from "../auth-actions";
 
@@ -41,6 +42,8 @@ export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
       </header>
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-28 pt-6 md:pb-10">{children}</main>
+
+      <ToastHost />
 
       {/* Telefonda alt menü */}
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-bee-100 bg-white md:hidden">

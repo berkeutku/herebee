@@ -1,5 +1,7 @@
 import BeeMascot from "@/components/BeeMascot";
-import { PasswordForm, SchoolForm } from "@/components/ProfileForms";
+import { NotifyForm, PasswordForm, SchoolForm } from "@/components/ProfileForms";
+import { inExamMode, readPrefs } from "@/lib/notify-prefs";
+import { istanbulParts } from "@/lib/time";
 import { getUser } from "@/lib/supabase/server";
 
 export const metadata = { title: "Profil" };
@@ -26,6 +28,11 @@ export default async function ProfilePage() {
         university={String(meta.university ?? "")}
         department={String(meta.department ?? "")}
         grade={String(meta.grade ?? "")}
+      />
+
+      <NotifyForm
+        prefs={readPrefs(meta)}
+        examUntil={inExamMode(meta, istanbulParts().date) ? String(meta.exam_until) : null}
       />
 
       <PasswordForm />

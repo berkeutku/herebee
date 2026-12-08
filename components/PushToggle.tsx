@@ -74,7 +74,7 @@ export default function PushToggle() {
         return;
       }
       setStatus("on");
-      setMsg({ ok: true, text: "Bildirimler açıldı! Deneme bildirimi gönderebilirsin." });
+      setMsg({ ok: true, text: "Bildirimler açık, Bee! Bir deneme bildirimi at istersen." });
     } catch (e) {
       setMsg({ ok: false, text: "Açılamadı: " + (e as Error).message });
     } finally {
@@ -109,7 +109,7 @@ export default function PushToggle() {
         return;
       }
       const r = await sendTestPush(sub.endpoint);
-      setMsg(r.error ? { ok: false, text: r.error } : { ok: true, text: "Gönderildi! Birkaç saniye içinde gelmeli." });
+      setMsg(r.error ? { ok: false, text: r.error } : { ok: true, text: "Gönderildi! Birkaç saniyeye telefonunda. 📲" });
     } finally {
       setBusy(false);
     }
@@ -126,11 +126,11 @@ export default function PushToggle() {
           </h2>
           <p className="text-sm text-foreground/70">
             {status === "on" &&
-              "Her ders başladıktan 10 dakika sonra bu cihaza “Derse gittin mi?” diye soracağım."}
+              "Ders öncesi dürteriz, ders başlayınca “Bee, derse gittin mi?” diye sorarız. Ayarlar Profil'de."}
             {status === "off" &&
-              "Bildirimleri aç, ders saatinde “Derse gittin mi?” sorusu telefonuna gelsin."}
+              "Bildirimleri aç Bee, ders saatinde seni biz dürtelim. Yoklamayı kaçırma derdi biter."}
             {status === "denied" &&
-              "Bildirimlere izin verilmemiş. Tarayıcı ayarlarından bu site için bildirime izin ver, sonra sayfayı yenile."}
+              "Bee, bildirimleri engellemişsin. Tarayıcı ayarlarından bu site için bildirime izin ver, sonra sayfayı yenile."}
             {status === "ios-install" &&
               "iPhone'da bildirim için HEREBEE'yi ana ekrana eklemelisin: Safari'de Paylaş → Ana Ekrana Ekle, sonra uygulamayı oradan aç."}
             {status === "unsupported" && "Bu tarayıcı bildirimleri desteklemiyor. Chrome, Edge veya Safari kullan."}
@@ -143,7 +143,7 @@ export default function PushToggle() {
               disabled={busy}
               className="rounded-full bg-bee-600 px-5 py-2.5 font-bold text-white shadow-[0_3px_0_#5B21B6] hover:bg-bee-700 disabled:opacity-60"
             >
-              {busy ? "Açılıyor..." : "Bildirimleri aç"}
+              {busy ? "Bzzz..." : "Bildirimleri aç 🔔"}
             </button>
           )}
           {status === "on" && (
@@ -153,7 +153,7 @@ export default function PushToggle() {
                 disabled={busy}
                 className="rounded-full bg-honey-400 px-4 py-2 text-sm font-bold shadow-[0_3px_0_#D48806] disabled:opacity-60"
               >
-                Deneme bildirimi
+                Deneme bildirimi at
               </button>
               <button
                 onClick={disable}
