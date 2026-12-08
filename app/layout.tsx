@@ -1,35 +1,34 @@
 import type { Metadata, Viewport } from "next";
-import { Fredoka, Nunito } from "next/font/google";
+import "@fontsource-variable/fredoka";
+import "@fontsource-variable/nunito";
 import "./globals.css";
 
-const fredoka = Fredoka({
-  subsets: ["latin", "latin-ext"],
-  variable: "--font-fredoka",
-});
-
-const nunito = Nunito({
-  subsets: ["latin", "latin-ext"],
-  variable: "--font-nunito",
-});
-
 export const metadata: Metadata = {
-  title: "HEREBEE | Show Up. Bee Awesome.",
+  title: {
+    default: "HEREBEE — Show Up. Bee Awesome.",
+    template: "%s · HEREBEE",
+  },
   description:
-    "Ders programını ekle, HEREBEE derse gittin mi diye sorsun, devamsızlık hakkını sen takip etme.",
+    "Ders programını yükle, ders saatinde 'Derse gittin mi?' bildirimi al, devamsızlığını otomatik takip et.",
+  applicationName: "HEREBEE",
+  appleWebApp: {
+    capable: true,
+    title: "HEREBEE",
+    statusBarStyle: "default",
+  },
 };
 
 export const viewport: Viewport = {
   themeColor: "#7C3AED",
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="tr" className={`${fredoka.variable} ${nunito.variable}`}>
-      <body>{children}</body>
+    <html
+      lang="tr"
+      className="h-full antialiased"
+    >
+      <body className="min-h-full flex flex-col font-sans">{children}</body>
     </html>
   );
 }

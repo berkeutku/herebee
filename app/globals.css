@@ -1,38 +1,92 @@
 @import "tailwindcss";
 
+/* HEREBEE tasarım sistemi */
+:root {
+  --background: #fffdf7;
+  --foreground: #1e1b2e;
+  --font-fredoka: "Fredoka Variable", ui-rounded, system-ui, sans-serif;
+  --font-nunito: "Nunito Variable", system-ui, sans-serif;
+}
+
 @theme inline {
-  --color-buzz: #7c3aed;
-  --color-honey: #fbc02d;
-  --color-navy: #1e1b4b;
-  --color-lavender: #f5f3ff;
-  --color-cream: #fffdf7;
-  --color-success: #22c55e;
-  --font-heading: var(--font-fredoka);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  /* Ana renk: mor */
+  --color-bee-50: #f5f3ff;
+  --color-bee-100: #ede9fe;
+  --color-bee-200: #ddd6fe;
+  --color-bee-300: #c4b5fd;
+  --color-bee-400: #a78bfa;
+  --color-bee-500: #8b5cf6;
+  --color-bee-600: #7c3aed;
+  --color-bee-700: #6d28d9;
+  --color-bee-800: #5b21b6;
+  --color-bee-900: #4c1d95;
+
+  /* Vurgu: bal sarısı */
+  --color-honey-50: #fffbeb;
+  --color-honey-100: #fff3c4;
+  --color-honey-200: #ffe58f;
+  --color-honey-300: #fdd65b;
+  --color-honey-400: #fbc02d;
+  --color-honey-500: #f2a900;
+  --color-honey-600: #d48806;
+
+  /* Durum renkleri */
+  --color-ok: #16a34a;
+  --color-miss: #e11d48;
+
   --font-sans: var(--font-nunito);
+  --font-display: var(--font-fredoka);
+
+  --radius-blob: 1.75rem;
 }
 
 body {
-  background: #f5f3ff;
-  color: #1e1b4b;
-  font-family: var(--font-nunito), system-ui, sans-serif;
+  background: var(--background);
+  color: var(--foreground);
 }
 
-h1,
-h2,
-h3 {
-  font-family: var(--font-fredoka), system-ui, sans-serif;
+/* Bal peteği arka plan deseni */
+.honeycomb-bg {
+  background-color: var(--background);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 98' fill='none' stroke='%23FBC02D' stroke-opacity='0.18' stroke-width='2'/%3E%3C/svg%3E");
 }
 
-@keyframes float {
+@keyframes bee-float {
   0%,
   100% {
-    transform: translateY(0);
+    transform: translateY(0) rotate(-3deg);
   }
   50% {
-    transform: translateY(-12px);
+    transform: translateY(-10px) rotate(3deg);
   }
 }
 
-.float {
-  animation: float 3s ease-in-out infinite;
+@keyframes wing-flap {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.75);
+  }
+}
+
+.animate-bee-float {
+  animation: bee-float 3.2s ease-in-out infinite;
+}
+
+.animate-wing {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: wing-flap 0.25s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-bee-float,
+  .animate-wing {
+    animation: none;
+  }
 }

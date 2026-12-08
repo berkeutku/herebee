@@ -1,32 +1,35 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { deleteCourse } from "@/app/panel/actions";
 
-export default function DeleteCourseButton({ id, name }: { id: string; name: string }) {
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
+export default function DeleteCourseButton({ id }: { id: string }) {
+  const [confirming, setConfirming] = useState(false);
 
-  async function remove() {
-    if (!window.confirm(`"${name}" dersi silinsin mi?`)) return;
-    setBusy(true);
-    const { error } = await createClient().from("courses").delete().eq("id", id);
-    if (error) {
-      window.alert("Silinemedi: " + error.message);
-      setBusy(false);
-      return;
-    }
-    router.refresh();
+  if (!confirming) {
+    return (
+      <button
+        type="button"
+        onClick={() => setConfirming(true)}
+        className="rounded-full border-2 border-miss/30 px-4 py-2 text-sm font-bold text-miss hover:bg-miss/10"
+      >
+        Dersi sil
+      </button>
+    );
   }
 
   return (
-    <button
-      onClick={remove}
-      disabled={busy}
-      className="rounded-full px-3 py-1 text-sm font-bold text-red-500 transition hover:bg-red-50 disabled:opacity-50"
-    >
-      {busy ? "Siliniyor..." : "Sil"}
-    </button>
+    <form action={deleteCourse} className="flex items-center gap-2 rounded-full bg-miss/10 py-1 pl-4 pr-1">
+      <input type="hidden" name="id" value={id} />
+      <span className="text-sm font-bold text-miss">Ders ve tüm yoklamaları silinsin mi?</span>
+      <button className="rounded-full bg-miss px-3 py-1.5 text-sm font-bold text-white">Evet, sil</button>
+      <button
+        type="button"
+        onClick={() => setConfirming(false)}
+        className="rounded-full px-3 py-1.5 text-sm font-bold text-foreground/60"
+      >
+        Vazgeç
+      </button>
+    </form>
   );
 }

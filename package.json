@@ -6,13 +6,15 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "zamanlayici": "node --env-file=.env.local scripts/zamanlayici.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/fredoka": "^5.3.1",
+    "@fontsource-variable/nunito": "^5.3.1",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
-    "@tailwindcss/postcss": "^4.3.5",
-    "next": "16.5.0",
+    "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "web-push": "^4.0.0"
@@ -24,8 +26,8 @@
     "@types/react-dom": "^19",
     "@types/web-push": "^3.6.4",
     "eslint": "^10",
-    "eslint-config-next": "16.5.0",
-    "tailwindcss": "^4.3.3",
+    "eslint-config-next": "16.5.1",
+    "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
 }

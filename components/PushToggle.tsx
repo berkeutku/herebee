@@ -1,180 +1,174 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  removePushSubscription,
+  savePushSubscription,
+  sendTestPush,
+} from "@/app/panel/push-actions";
 
-type Status = "loading" | "unsupported" | "denied" | "off" | "on";
+type Status = "loading" | "unsupported" | "ios-install" | "denied" | "off" | "on";
 
-function urlBase64ToUint8Array(base64String: string) {
-  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-  const raw = atob(base64);
-  const buffer = new ArrayBuffer(raw.length);
-  const out = new Uint8Array(buffer);
-  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
-  return out;
+const VAPID = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
+
+function urlBase64ToUint8Array(base64: string) {
+  const padding = "=".repeat((4 - (base64.length % 4)) % 4);
+  const raw = atob((base64 + padding).replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(raw, (c) => c.charCodeAt(0));
 }
 
-async function saveToServer(sub: PushSubscription) {
-  const res = await fetch("/api/push/subscribe", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(sub.toJSON()),
-  });
-  if (!res.ok) {
-    const j = await res.json().catch(() => ({}));
-    throw new Error(
-      "Sunucuya kaydedilemedi (" + res.status + "): " + (j.error ?? "bilinmeyen hata")
-    );
-  }
+async function getRegistration() {
+  return navigator.serviceWorker.register("/sw.js", { scope: "/" });
 }
 
 export default function PushToggle() {
   const [status, setStatus] = useState<Status>("loading");
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => {
-    async function check() {
+    (async () => {
+      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const standalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        (navigator as unknown as { standalone?: boolean }).standalone === true;
+
       if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
-        setStatus("unsupported");
+        setStatus(isIOS && !standalone ? "ios-install" : "unsupported");
+        return;
+      }
+      if (isIOS && !standalone) {
+        setStatus("ios-install");
         return;
       }
       if (Notification.permission === "denied") {
         setStatus("denied");
         return;
       }
-      const reg = await navigator.serviceWorker.getRegistration();
-      const sub = await reg?.pushManager.getSubscription();
-      if (sub) {
-        setStatus("on");
-        try {
-          // Tarayıcıda abonelik varsa sunucuda da olduğundan emin ol
-          await saveToServer(sub);
-        } catch (e) {
-          setMessage(e instanceof Error ? e.message : "Abonelik sunucuya kaydedilemedi");
-        }
-      } else {
-        setStatus("off");
-      }
-    }
-    check();
+      const reg = await getRegistration();
+      const sub = await reg.pushManager.getSubscription();
+      setStatus(sub ? "on" : "off");
+    })().catch(() => setStatus("unsupported"));
   }, []);
 
   async function enable() {
     setBusy(true);
-    setMessage("");
+    setMsg(null);
     try {
       const permission = await Notification.requestPermission();
       if (permission !== "granted") {
         setStatus(permission === "denied" ? "denied" : "off");
-        setBusy(false);
         return;
       }
-
-      const reg = await navigator.serviceWorker.register("/sw.js");
+      const reg = await getRegistration();
       await navigator.serviceWorker.ready;
-
-      let sub = await reg.pushManager.getSubscription();
-      if (!sub) {
-        sub = await reg.pushManager.subscribe({
+      const sub =
+        (await reg.pushManager.getSubscription()) ??
+        (await reg.pushManager.subscribe({
           userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!),
-        });
+          applicationServerKey: urlBase64ToUint8Array(VAPID),
+        }));
+      const r = await savePushSubscription(sub.toJSON(), navigator.userAgent);
+      if (r.error) {
+        setMsg({ ok: false, text: r.error });
+        return;
       }
-
-      await saveToServer(sub);
-
       setStatus("on");
-      setMessage("Bildirimler açıldı! Aşağıdaki düğmeyle test edebilirsin.");
+      setMsg({ ok: true, text: "Bildirimler açıldı! Deneme bildirimi gönderebilirsin." });
     } catch (e) {
-      setMessage("Bildirim açılamadı: " + (e instanceof Error ? e.message : "bilinmeyen hata"));
+      setMsg({ ok: false, text: "Açılamadı: " + (e as Error).message });
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   }
 
   async function disable() {
     setBusy(true);
-    setMessage("");
+    setMsg(null);
     try {
-      const reg = await navigator.serviceWorker.getRegistration();
-      const sub = await reg?.pushManager.getSubscription();
+      const reg = await getRegistration();
+      const sub = await reg.pushManager.getSubscription();
       if (sub) {
-        await fetch("/api/push/subscribe", {
-          method: "DELETE",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ endpoint: sub.endpoint }),
-        });
+        await removePushSubscription(sub.endpoint);
         await sub.unsubscribe();
       }
       setStatus("off");
-      setMessage("Bildirimler bu cihazda kapatıldı.");
-    } catch (e) {
-      setMessage("Kapatılamadı: " + (e instanceof Error ? e.message : "bilinmeyen hata"));
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   }
 
-  async function sendTest() {
+  async function test() {
     setBusy(true);
-    setMessage("");
+    setMsg(null);
     try {
-      const res = await fetch("/api/push/test", { method: "POST" });
-      const json = await res.json();
-      setMessage(json.message ?? "");
-    } catch {
-      setMessage("Test gönderilemedi.");
+      const reg = await getRegistration();
+      const sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        setStatus("off");
+        return;
+      }
+      const r = await sendTestPush(sub.endpoint);
+      setMsg(r.error ? { ok: false, text: r.error } : { ok: true, text: "Gönderildi! Birkaç saniye içinde gelmeli." });
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   }
 
-  const btn = "rounded-full px-5 py-2 text-sm font-bold transition disabled:opacity-50";
+  if (status === "loading") return null;
 
   return (
-    <div className="rounded-3xl bg-cream p-6 shadow-sm">
-      <h2 className="font-heading text-xl font-semibold text-navy">Telefon / bilgisayar bildirimleri</h2>
-
-      {status === "loading" && <p className="mt-2 text-sm text-navy/60">Kontrol ediliyor...</p>}
-
-      {status === "unsupported" && (
-        <p className="mt-2 text-sm text-navy/70">
-          Bu tarayıcı push bildirimlerini desteklemiyor. Chrome, Edge veya Firefox dene. iPhone&apos;da önce
-          uygulamayı ana ekrana eklemen gerekir.
-        </p>
-      )}
-
-      {status === "denied" && (
-        <p className="mt-2 text-sm text-navy/70">
-          Tarayıcıda bu site için bildirimler engellenmiş. Adres çubuğundaki kilit simgesine tıklayıp
-          Bildirimler iznini &quot;İzin ver&quot; yap ve sayfayı yenile.
-        </p>
-      )}
-
-      {status === "off" && (
-        <div className="mt-3">
-          <p className="mb-3 text-sm text-navy/70">
-            Ders saatlerinde seni uyarabilmem için bu cihazda bildirimleri açmalısın.
+    <section className="rounded-blob border-2 border-honey-200 bg-honey-50 p-5">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="font-display text-lg font-bold text-bee-800">
+            🔔 Ders bildirimleri {status === "on" && <span className="text-ok">açık</span>}
+          </h2>
+          <p className="text-sm text-foreground/70">
+            {status === "on" &&
+              "Her ders başladıktan 10 dakika sonra bu cihaza “Derse gittin mi?” diye soracağım."}
+            {status === "off" &&
+              "Bildirimleri aç, ders saatinde “Derse gittin mi?” sorusu telefonuna gelsin."}
+            {status === "denied" &&
+              "Bildirimlere izin verilmemiş. Tarayıcı ayarlarından bu site için bildirime izin ver, sonra sayfayı yenile."}
+            {status === "ios-install" &&
+              "iPhone'da bildirim için HEREBEE'yi ana ekrana eklemelisin: Safari'de Paylaş → Ana Ekrana Ekle, sonra uygulamayı oradan aç."}
+            {status === "unsupported" && "Bu tarayıcı bildirimleri desteklemiyor. Chrome, Edge veya Safari kullan."}
           </p>
-          <button onClick={enable} disabled={busy} className={btn + " bg-buzz text-white hover:brightness-110"}>
-            {busy ? "Bir saniye..." : "Bildirimleri aç"}
-          </button>
         </div>
-      )}
-
-      {status === "on" && (
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <span className="rounded-full bg-success/20 px-3 py-1 text-sm font-bold text-green-700">
-            Bu cihazda açık ✓
-          </span>
-          <button onClick={sendTest} disabled={busy} className={btn + " bg-honey text-navy hover:scale-105"}>
-            Test bildirimi gönder
-          </button>
-          <button onClick={disable} disabled={busy} className={btn + " text-navy/60 underline"}>
-            Kapat
-          </button>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          {status === "off" && (
+            <button
+              onClick={enable}
+              disabled={busy}
+              className="rounded-full bg-bee-600 px-5 py-2.5 font-bold text-white shadow-[0_3px_0_#5B21B6] hover:bg-bee-700 disabled:opacity-60"
+            >
+              {busy ? "Açılıyor..." : "Bildirimleri aç"}
+            </button>
+          )}
+          {status === "on" && (
+            <>
+              <button
+                onClick={test}
+                disabled={busy}
+                className="rounded-full bg-honey-400 px-4 py-2 text-sm font-bold shadow-[0_3px_0_#D48806] disabled:opacity-60"
+              >
+                Deneme bildirimi
+              </button>
+              <button
+                onClick={disable}
+                disabled={busy}
+                className="rounded-full border-2 border-foreground/15 px-4 py-2 text-sm font-bold text-foreground/60 hover:bg-white disabled:opacity-60"
+              >
+                Kapat
+              </button>
+            </>
+          )}
         </div>
+      </div>
+      {msg && (
+        <p className={`mt-3 text-sm font-semibold ${msg.ok ? "text-ok" : "text-miss"}`}>{msg.text}</p>
       )}
-
-      {message && <p className="mt-3 text-sm font-bold text-buzz">{message}</p>}
-    </div>
+    </section>
   );
 }

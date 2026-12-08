@@ -1,178 +1,156 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
-import { DAY_NAMES } from "@/lib/time";
+import { useActionState, useState } from "react";
+import { saveCourse, type CourseFormState } from "@/app/panel/actions";
+import { WEEKDAYS } from "@/lib/time";
+import type { Course } from "@/lib/types";
 
-type Slot = { day: number; start: string; end: string };
+const COLORS = ["#7C3AED", "#FBC02D", "#EC4899", "#0EA5E9", "#10B981", "#F97316", "#6366F1", "#EF4444"];
 
-const inputCls =
-  "w-full rounded-xl border border-navy/15 bg-white px-3 py-2 text-navy outline-none focus:border-buzz focus:ring-2 focus:ring-buzz/20";
+const input =
+  "w-full rounded-2xl border-2 border-bee-100 bg-white px-3 py-2.5 outline-none transition focus:border-bee-500";
 
-export default function CourseForm() {
-  const router = useRouter();
-  const [name, setName] = useState("");
-  const [instructor, setInstructor] = useState("");
-  const [classroom, setClassroom] = useState("");
-  const [courseType, setCourseType] = useState("teorik");
-  const [absenceLimit, setAbsenceLimit] = useState("4");
-  const [slots, setSlots] = useState<Slot[]>([{ day: 1, start: "09:00", end: "09:50" }]);
-  const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
+type SlotRow = { key: number; weekday: number; start: string; end: string; room: string };
 
-  function updateSlot(index: number, patch: Partial<Slot>) {
-    setSlots(slots.map((s, i) => (i === index ? { ...s, ...patch } : s)));
-  }
+export default function CourseForm({ course, index = 0 }: { course?: Course; index?: number }) {
+  const [state, action, pending] = useActionState<CourseFormState, FormData>(saveCourse, {});
+  const [color, setColor] = useState(course?.color ?? COLORS[index % COLORS.length]);
+  const [rows, setRows] = useState<SlotRow[]>(
+    course?.hb_slots.length
+      ? course.hb_slots.map((s, i) => ({
+          key: i,
+          weekday: s.weekday,
+          start: s.start_time.slice(0, 5),
+          end: s.end_time.slice(0, 5),
+          room: s.room ?? "",
+        }))
+      : [{ key: 0, weekday: 1, start: "09:00", end: "10:50", room: "" }],
+  );
 
-  function addSlot() {
-    setSlots([...slots, { day: 1, start: "09:00", end: "09:50" }]);
-  }
-
-  function removeSlot(index: number) {
-    setSlots(slots.filter((_, i) => i !== index));
-  }
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError("");
-
-    if (!name.trim()) {
-      setError("Ders adını yaz.");
-      return;
-    }
-    if (slots.length === 0) {
-      setError("En az bir ders saati ekle.");
-      return;
-    }
-    if (slots.some((s) => !s.start || !s.end || s.end <= s.start)) {
-      setError("Her ders saatinde bitiş, başlangıçtan sonra olmalı.");
-      return;
-    }
-    const limit = parseInt(absenceLimit, 10);
-    if (Number.isNaN(limit) || limit < 0) {
-      setError("Devamsızlık hakkı 0 veya daha büyük bir sayı olmalı.");
-      return;
-    }
-
-    setSaving(true);
-    const supabase = createClient();
-
-    const { data: course, error: courseError } = await supabase
-      .from("courses")
-      .insert({
-        name: name.trim(),
-        instructor: instructor.trim() || null,
-        classroom: classroom.trim() || null,
-        course_type: courseType,
-        absence_limit: limit,
-      })
-      .select("id")
-      .single();
-
-    if (courseError || !course) {
-      setError("Ders kaydedilemedi: " + (courseError?.message ?? "bilinmeyen hata"));
-      setSaving(false);
-      return;
-    }
-
-    const { error: slotError } = await supabase.from("schedules").insert(
-      slots.map((s) => ({
-        course_id: course.id,
-        day_of_week: s.day,
-        start_time: s.start,
-        end_time: s.end,
-      }))
-    );
-
-    if (slotError) {
-      await supabase.from("courses").delete().eq("id", course.id);
-      setError("Ders saatleri kaydedilemedi: " + slotError.message);
-      setSaving(false);
-      return;
-    }
-
-    router.push("/dersler");
-    router.refresh();
-  }
+  const update = (key: number, patch: Partial<SlotRow>) =>
+    setRows((r) => r.map((row) => (row.key === key ? { ...row, ...patch } : row)));
+  const addRow = () =>
+    setRows((r) => [
+      ...r,
+      { ...(r[r.length - 1] ?? { weekday: 1, start: "09:00", end: "10:50", room: "" }), key: Date.now() },
+    ]);
+  const removeRow = (key: number) => setRows((r) => r.filter((row) => row.key !== key));
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5 rounded-3xl bg-cream p-6 shadow-lg md:p-8">
-      <div>
-        <label className="mb-1 block text-sm font-bold text-navy">Ders adı *</label>
-        <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Örn: Veri Tabanı Yönetimi" />
-      </div>
+    <form action={action} className="space-y-6">
+      {course && <input type="hidden" name="id" value={course.id} />}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className="mb-1 block text-sm font-bold text-navy">Öğretim görevlisi</label>
-          <input className={inputCls} value={instructor} onChange={(e) => setInstructor(e.target.value)} placeholder="İsteğe bağlı" />
-        </div>
-        <div>
-          <label className="mb-1 block text-sm font-bold text-navy">Derslik</label>
-          <input className={inputCls} value={classroom} onChange={(e) => setClassroom(e.target.value)} placeholder="Örn: B-204" />
-        </div>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className="mb-1 block text-sm font-bold text-navy">Ders türü</label>
-          <select className={inputCls} value={courseType} onChange={(e) => setCourseType(e.target.value)}>
-            <option value="teorik">Teorik</option>
-            <option value="uygulama">Uygulama</option>
-          </select>
-        </div>
-        <div>
-          <label className="mb-1 block text-sm font-bold text-navy">Devamsızlık hakkı (ders sayısı)</label>
+      <div className="grid gap-4 rounded-blob bg-white p-5 shadow-sm sm:grid-cols-2">
+        <label className="block sm:col-span-2">
+          <span className="mb-1 block text-sm font-bold text-bee-800">Ders adı *</span>
+          <input name="name" required defaultValue={course?.name} placeholder="Örn. Veri Tabanı Yönetimi" className={input} />
+        </label>
+        <label className="block">
+          <span className="mb-1 block text-sm font-bold text-bee-800">Ders kodu</span>
+          <input name="code" defaultValue={course?.code ?? ""} placeholder="Örn. YBS301" className={input} />
+        </label>
+        <label className="block">
+          <span className="mb-1 block text-sm font-bold text-bee-800">Devamsızlık sınırı (ders sayısı) *</span>
           <input
+            name="absence_limit"
             type="number"
             min={0}
-            className={inputCls}
-            value={absenceLimit}
-            onChange={(e) => setAbsenceLimit(e.target.value)}
+            max={200}
+            required
+            defaultValue={course?.absence_limit ?? 4}
+            className={input}
           />
-          <p className="mt-1 text-xs text-navy/50">Okulunun yönetmeliğine göre kendin gir.</p>
+          <span className="mt-1 block text-xs text-foreground/60">
+            En fazla kaç kez gelmeyebilirsin? Haftada 1 kez olan 14 haftalık bir derste %30 sınır ≈ 4.
+          </span>
+        </label>
+        <div className="sm:col-span-2">
+          <span className="mb-2 block text-sm font-bold text-bee-800">Renk</span>
+          <input type="hidden" name="color" value={color} />
+          <div className="flex flex-wrap gap-2">
+            {COLORS.map((c) => (
+              <button
+                key={c}
+                type="button"
+                aria-label={`Renk ${c}`}
+                onClick={() => setColor(c)}
+                className={`h-9 w-9 rounded-full border-4 transition ${
+                  color === c ? "scale-110 border-foreground" : "border-white shadow"
+                }`}
+                style={{ backgroundColor: c }}
+              />
+            ))}
+          </div>
         </div>
       </div>
 
-      <div>
-        <label className="mb-2 block text-sm font-bold text-navy">Haftalık ders saatleri</label>
-        <div className="space-y-3">
-          {slots.map((slot, i) => (
-            <div key={i} className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-2">
-              <select className={inputCls} value={slot.day} onChange={(e) => updateSlot(i, { day: parseInt(e.target.value, 10) })}>
-                {[1, 2, 3, 4, 5, 6, 7].map((d) => (
-                  <option key={d} value={d}>
-                    {DAY_NAMES[d]}
-                  </option>
-                ))}
-              </select>
-              <input type="time" className={inputCls} value={slot.start} onChange={(e) => updateSlot(i, { start: e.target.value })} />
-              <input type="time" className={inputCls} value={slot.end} onChange={(e) => updateSlot(i, { end: e.target.value })} />
+      <div className="rounded-blob bg-white p-5 shadow-sm">
+        <div className="flex items-center justify-between">
+          <h2 className="font-display text-xl font-semibold text-bee-800">Ders saatleri</h2>
+          <button
+            type="button"
+            onClick={addRow}
+            className="rounded-full bg-bee-50 px-4 py-2 text-sm font-bold text-bee-700 hover:bg-bee-100"
+          >
+            + Saat ekle
+          </button>
+        </div>
+        <p className="text-sm text-foreground/60">
+          Ders haftada birden fazla gün varsa her biri için ayrı satır ekle.
+        </p>
+
+        <ul className="mt-4 space-y-3">
+          {rows.map((row, i) => (
+            <li key={row.key} className="grid grid-cols-2 gap-2 rounded-2xl bg-bee-50/60 p-3 sm:grid-cols-[1.3fr_1fr_1fr_1.3fr_auto] sm:items-end">
+              <label className="col-span-2 block sm:col-span-1">
+                <span className="mb-1 block text-xs font-bold text-bee-800">Gün</span>
+                <select
+                  name="slot_day"
+                  value={row.weekday}
+                  onChange={(e) => update(row.key, { weekday: Number(e.target.value) })}
+                  className={input}
+                >
+                  {WEEKDAYS.map((d, idx) => (
+                    <option key={d} value={idx + 1}>{d}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-xs font-bold text-bee-800">Başlangıç</span>
+                <input type="time" name="slot_start" required value={row.start} onChange={(e) => update(row.key, { start: e.target.value })} className={input} />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-xs font-bold text-bee-800">Bitiş</span>
+                <input type="time" name="slot_end" required value={row.end} onChange={(e) => update(row.key, { end: e.target.value })} className={input} />
+              </label>
+              <label className="col-span-2 block sm:col-span-1">
+                <span className="mb-1 block text-xs font-bold text-bee-800">Derslik</span>
+                <input name="slot_room" value={row.room} placeholder="Örn. B-204" onChange={(e) => update(row.key, { room: e.target.value })} className={input} />
+              </label>
               <button
                 type="button"
-                onClick={() => removeSlot(i)}
-                className="rounded-full px-2 py-1 text-lg font-bold text-red-500 hover:bg-red-50"
-                aria-label="Bu saati kaldır"
+                onClick={() => removeRow(row.key)}
+                disabled={rows.length === 1}
+                aria-label={`${i + 1}. saati sil`}
+                className="col-span-2 rounded-2xl px-3 py-2.5 text-sm font-bold text-miss hover:bg-miss/10 disabled:opacity-30 sm:col-span-1"
               >
-                ×
+                Sil
               </button>
-            </div>
+            </li>
           ))}
-        </div>
-        <button type="button" onClick={addSlot} className="mt-3 text-sm font-bold text-buzz hover:underline">
-          + Bir ders saati daha ekle
-        </button>
+        </ul>
       </div>
 
-      {error && <p className="rounded-xl bg-red-50 px-4 py-2 text-sm font-bold text-red-600">{error}</p>}
+      {state.error && (
+        <p className="rounded-2xl bg-miss/10 px-4 py-3 font-semibold text-miss">{state.error}</p>
+      )}
 
       <button
         type="submit"
-        disabled={saving}
-        className="w-full rounded-full bg-buzz py-3 font-heading text-lg font-semibold text-white shadow-md transition hover:brightness-110 disabled:opacity-60"
+        disabled={pending}
+        className="w-full rounded-full bg-bee-600 py-3 font-display text-lg font-semibold text-white shadow-[0_4px_0_#5B21B6] hover:bg-bee-700 disabled:opacity-60 sm:w-auto sm:px-10"
       >
-        {saving ? "Kaydediliyor..." : "Dersi kaydet"}
+        {pending ? "Kaydediliyor..." : course ? "Değişiklikleri kaydet" : "Dersi ekle"}
       </button>
     </form>
   );

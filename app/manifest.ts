@@ -4,16 +4,18 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "HEREBEE",
     short_name: "HEREBEE",
-    description: "Akıllı öğrenci asistanı ve devam takip platformu",
-    start_url: "/dashboard",
+    description:
+      "Ders programını yükle, ders saatinde bildirim al, devamsızlığını takip et.",
+    start_url: "/",
     display: "standalone",
-    background_color: "#F5F3FF",
+    background_color: "#FFFDF7",
     theme_color: "#7C3AED",
     lang: "tr",
     icons: [
-      { src: "/icons?s=192", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/icons?s=512", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/icons?s=512", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
+      { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },
     ],
   };
 }
