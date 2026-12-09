@@ -6,7 +6,9 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "HEREBEE",
     description:
       "Ders programını ekle, ders saatinde yoklamanı işaretle, devamsızlığını HEREBEE takip etsin.",
-    start_url: "/",
+    // Ana ekrandan açılınca doğrudan panel; oturum yoksa proxy giriş sayfasına yönlendirir
+    start_url: "/panel",
+    scope: "/",
     display: "standalone",
     background_color: "#F8F7F4",
     theme_color: "#F8F7F4",

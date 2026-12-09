@@ -37,8 +37,8 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // Giriş yapmış kullanıcı giriş/kayıt sayfasında kalmasın
-  if (user && (path === "/giris" || path === "/kayit")) {
+  // Giriş yapmış kullanıcı tanıtım, giriş ve kayıt sayfalarında kalmasın: doğrudan paneli açar
+  if (user && (path === "/" || path === "/giris" || path === "/kayit")) {
     const url = request.nextUrl.clone();
     url.pathname = "/panel";
     return NextResponse.redirect(url);
@@ -48,5 +48,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/panel/:path*", "/giris", "/kayit"],
+  matcher: ["/", "/panel/:path*", "/giris", "/kayit"],
 };
