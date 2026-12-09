@@ -83,11 +83,7 @@ export default function Home() {
         {/* Hero */}
         <section className="mx-auto grid w-full max-w-6xl items-center gap-14 px-5 pt-12 pb-20 lg:grid-cols-[1fr_1.05fr] lg:pt-20">
           <div className="animate-rise">
-            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-[13px] font-medium text-muted">
-              <span className="h-1.5 w-1.5 rounded-full bg-honey-500" />
-              Üniversite öğrencileri için devamsızlık asistanı
-            </span>
-            <h1 className="mt-6 font-display text-[44px] leading-[1.05] font-extrabold tracking-[-0.035em] text-ink sm:text-[58px]">
+            <h1 className="font-display text-[44px] leading-[1.05] font-extrabold tracking-[-0.035em] text-ink sm:text-[58px]">
               Derse git,
               <br />
               gerisini{" "}
