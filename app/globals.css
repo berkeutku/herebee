@@ -221,6 +221,22 @@ h3 {
   animation: pulse-dot 1.8s ease-in-out infinite;
 }
 
+/* Giriş tanıtımındaki 8 saniyelik geri sayım çubuğu */
+@keyframes intro-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+.intro-bar {
+  transform-origin: left center;
+  animation-name: intro-countdown;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-bee-float,
   .animate-wing,
