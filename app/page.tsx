@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import BeeMascot from "@/components/BeeMascot";
 import { DashboardMock, NotificationMock, PhoneMock } from "@/components/landing";
+import InstallIntro from "@/components/InstallIntro";
 import Logo from "@/components/Logo";
 import { ICON } from "@/lib/ui";
 
@@ -56,6 +57,8 @@ const STEPS = [
 export default function Home() {
   return (
     <div className="flex flex-1 flex-col bg-background">
+      {/* Siteye webden gelen herkes önce ana ekrana ekleme tarifini görür (8 sn, "Geç" ile kapanır) */}
+      <InstallIntro />
       {/* Üst menü */}
       <header className="sticky top-0 z-30 border-b border-transparent bg-background/85 backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5">
