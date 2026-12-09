@@ -403,7 +403,7 @@ export default function ImportReview({
                   {c.slots.map((s) => {
                     const conf = conflicts.get(s.id);
                     return (
-                      <li key={s.id} className={`p-4 ${s.include ? "" : "bg-black/[0.02]"}`}>
+                      <li key={s.id} className={`p-4 ${s.include ? "" : "bg-tint/[0.02]"}`}>
                         <div className="grid grid-cols-2 items-end gap-2 sm:grid-cols-[auto_1.3fr_1fr_1fr_1.2fr_auto]">
                           <label className="col-span-2 flex items-center gap-2 text-xs font-medium text-muted sm:col-span-1 sm:mb-3">
                             <input

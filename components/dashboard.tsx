@@ -66,7 +66,7 @@ export function NextClassCard({ next, record }: { next: NextClass; record?: Occu
 
         {next.kind === "now" && (
           <>
-            <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-black/[0.06]">
+            <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-tint/[0.06]">
               <div className="h-full rounded-full bg-bee-600 transition-all" style={{ width: `${next.progress}%` }} />
             </div>
             <div className="mt-5 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
@@ -84,9 +84,9 @@ export function NextClassCard({ next, record }: { next: NextClass; record?: Occu
 const DOT: Record<WeekDay["items"][number]["status"], string> = {
   attended: "bg-ok",
   missed: "bg-miss",
-  cancelled: "bg-black/25",
+  cancelled: "bg-tint/25",
   open: "border-2 border-honey-500 bg-transparent",
-  upcoming: "bg-black/[0.08]",
+  upcoming: "bg-tint/[0.08]",
 };
 
 export function WeekStatsCard({
@@ -131,7 +131,7 @@ export function WeekStatsCard({
             </span>
             <div className="flex min-h-4 flex-wrap justify-center gap-0.5">
               {d.items.length === 0 ? (
-                <span className="h-1 w-3 rounded-full bg-black/[0.06]" />
+                <span className="h-1 w-3 rounded-full bg-tint/[0.06]" />
               ) : (
                 d.items.map((it, i) => <span key={i} className={`h-2 w-2 rounded-full ${DOT[it.status]}`} />)
               )}
@@ -247,7 +247,7 @@ export function AbsenceCard({ stats }: { stats: CourseStats[] }) {
                 <span className={`badge ${LEVEL[s.level].badge}`}>{remainingText(s)}</span>
               </div>
               <div className="mt-2 flex items-center gap-3">
-                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-black/[0.06]">
+                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-tint/[0.06]">
                   <div className={`h-full rounded-full ${LEVEL[s.level].bar}`} style={{ width: `${pct}%` }} />
                 </div>
                 <span className="w-10 text-right text-xs font-medium text-muted tabular-nums">

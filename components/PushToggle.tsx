@@ -127,7 +127,7 @@ export default function PushToggle({ reminders }: { reminders?: { label: string;
     off: { Icon: Bell, tone: "bg-bee-50 text-bee-700", title: "Bildirimleri aç", text: "Ders saatinde tek dokunuşla “gittim” de. Hatırlatmayı HEREBEE yapsın." },
     denied: { Icon: BellOff, tone: "bg-miss-soft text-miss", title: "Bildirimler engelli", text: "Tarayıcı ayarlarından bu site için bildirime izin ver, sonra sayfayı yenile." },
     "ios-install": { Icon: Smartphone, tone: "bg-bee-50 text-bee-700", title: "Önce ana ekrana ekle", text: "iPhone'da bildirim için Safari'de Paylaş > Ana Ekrana Ekle'ye dokun, HEREBEE'yi oradan aç." },
-    unsupported: { Icon: BellOff, tone: "bg-black/[0.05] text-muted", title: "Bu tarayıcı desteklemiyor", text: "Bildirimler için Chrome, Edge veya Safari kullan." },
+    unsupported: { Icon: BellOff, tone: "bg-tint/[0.05] text-muted", title: "Bu tarayıcı desteklemiyor", text: "Bildirimler için Chrome, Edge veya Safari kullan." },
   }[status];
 
   return (

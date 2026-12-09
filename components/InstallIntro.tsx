@@ -102,7 +102,7 @@ export default function InstallIntro() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="intro-title"
-      className="fixed inset-0 z-50 overflow-y-auto bg-ink text-white animate-rise"
+      className="fixed inset-0 z-50 overflow-y-auto bg-night text-white animate-rise"
     >
       {/* Geri sayım çubuğu */}
       <div className="fixed inset-x-0 top-0 h-1 bg-white/10">
@@ -155,13 +155,13 @@ function Guide({
 }) {
   return (
     <section
-      className={`rounded-2xl p-4 ${mine ? "bg-white text-ink" : "bg-white/[0.06] text-white ring-1 ring-white/10"}`}
+      className={`rounded-2xl p-4 ${mine ? "bg-white text-night" : "bg-white/[0.06] text-white ring-1 ring-white/10"}`}
     >
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-display text-lg font-bold">
-          {title} <span className={`text-sm font-medium ${mine ? "text-muted" : "text-white/60"}`}>· {browser}</span>
+          {title} <span className={`text-sm font-medium ${mine ? "text-night/60" : "text-white/60"}`}>· {browser}</span>
         </h2>
-        {mine && <span className="rounded-full bg-honey-400 px-2.5 py-0.5 text-xs font-bold text-ink">Senin telefonun</span>}
+        {mine && <span className="rounded-full bg-honey-400 px-2.5 py-0.5 text-xs font-bold text-night">Senin telefonun</span>}
       </div>
       <ol className="mt-3 flex flex-col gap-2">
         {steps.map((s, i) => (
@@ -173,7 +173,7 @@ function Guide({
             >
               {i + 1}
             </span>
-            <span className={mine ? "text-ink" : "text-white/85"}>{s}</span>
+            <span className={mine ? "text-night" : "text-white/85"}>{s}</span>
           </li>
         ))}
       </ol>

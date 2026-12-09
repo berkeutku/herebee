@@ -113,7 +113,7 @@ function Switch({ name, title, hint, defaultChecked }: { name: string; title: st
         <span className="block text-xs text-muted">{hint}</span>
       </span>
       <input type="checkbox" name={name} defaultChecked={defaultChecked} className="peer sr-only" />
-      <span className="relative h-6 w-11 shrink-0 rounded-full bg-black/15 transition after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition peer-checked:bg-bee-600 peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-bee-300" />
+      <span className="relative h-6 w-11 shrink-0 rounded-full bg-tint/15 transition after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition peer-checked:bg-bee-600 peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-bee-300" />
     </label>
   );
 }

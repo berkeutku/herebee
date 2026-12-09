@@ -87,14 +87,14 @@ export default async function AbsencePage() {
         </section>
       )}
 
-      <ul className="grid gap-4 md:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {sorted.map((s) => {
           const l = LEVEL[s.level];
           const pct =
             s.course.absence_limit > 0 ? Math.min(100, Math.round((s.missed / s.course.absence_limit) * 100)) : s.missed > 0 ? 100 : 0;
           const history = attendance.filter((a) => a.course_id === s.course.id);
           return (
-            <li key={s.course.id} className="card card-pad">
+            <li key={s.course.id} className="card card-pad min-w-0">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: s.course.color }} />
@@ -110,7 +110,7 @@ export default async function AbsencePage() {
                 </p>
                 <p className="text-sm font-semibold text-muted">{remainingText(s)}</p>
               </div>
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-black/[0.06]">
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-tint/[0.06]">
                 <div className={`h-full rounded-full ${l.bar}`} style={{ width: `${pct}%` }} />
               </div>
               <p className="mt-3 text-sm text-muted">

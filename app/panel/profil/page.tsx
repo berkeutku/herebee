@@ -1,6 +1,7 @@
 import { LogOut } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import { NotifyForm, PasswordForm, SchoolForm } from "@/components/ProfileForms";
+import { ThemeSection } from "@/components/ThemeToggle";
 import { inExamMode, readPrefs } from "@/lib/notify-prefs";
 import { getUser } from "@/lib/supabase/server";
 import { istanbulParts } from "@/lib/time";
@@ -47,6 +48,8 @@ export default async function ProfilePage() {
         prefs={readPrefs(meta)}
         examUntil={inExamMode(meta, istanbulParts().date) ? String(meta.exam_until) : null}
       />
+
+      <ThemeSection />
 
       <PasswordForm />
 

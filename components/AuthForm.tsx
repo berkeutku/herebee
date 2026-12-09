@@ -25,7 +25,7 @@ export default function AuthForm({ mode }: { mode: "giris" | "kayit" }) {
   return (
     <div className="grid min-h-dvh flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       {/* Marka paneli (masaüstü) */}
-      <aside className="relative hidden overflow-hidden bg-ink p-10 text-white lg:flex lg:flex-col">
+      <aside className="relative hidden overflow-hidden bg-night p-10 text-white lg:flex lg:flex-col">
         <Logo light />
         <div className="my-auto max-w-md">
           <div className="inline-flex rounded-2xl bg-background p-4">

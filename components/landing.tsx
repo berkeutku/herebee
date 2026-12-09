@@ -18,7 +18,7 @@ export function NotificationMock({
   actions?: boolean;
 }) {
   return (
-    <div className={`rounded-2xl border border-black/5 bg-white/95 p-3.5 shadow-lift backdrop-blur ${className}`}>
+    <div className={`rounded-2xl border border-tint/5 bg-surface/95 p-3.5 shadow-lift backdrop-blur ${className}`}>
       <div className="flex items-center gap-2 text-[11px] font-semibold text-muted">
         <LogoMark size={18} />
         HEREBEE
@@ -28,10 +28,10 @@ export function NotificationMock({
       <p className="mt-0.5 text-[13px] text-muted">{body}</p>
       {actions && (
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <span className="flex h-8 items-center justify-center gap-1.5 rounded-lg bg-black/[0.05] text-[13px] font-semibold text-ink">
+        <span className="flex h-8 items-center justify-center gap-1.5 rounded-lg bg-tint/[0.05] text-[13px] font-semibold text-ink">
           <Check size={14} {...ICON} className="text-ok" /> Evet, gittim
         </span>
-        <span className="flex h-8 items-center justify-center gap-1.5 rounded-lg bg-black/[0.05] text-[13px] font-semibold text-ink">
+        <span className="flex h-8 items-center justify-center gap-1.5 rounded-lg bg-tint/[0.05] text-[13px] font-semibold text-ink">
           <X size={14} {...ICON} className="text-miss" /> Hayır
         </span>
       </div>
@@ -51,10 +51,10 @@ export function DashboardMock() {
   return (
     <div className="overflow-hidden rounded-2xl border border-line bg-background shadow-lift">
       <div className="flex items-center gap-1.5 border-b border-line bg-surface px-4 py-2.5">
-        <span className="h-2.5 w-2.5 rounded-full bg-black/10" />
-        <span className="h-2.5 w-2.5 rounded-full bg-black/10" />
-        <span className="h-2.5 w-2.5 rounded-full bg-black/10" />
-        <span className="mx-auto rounded-md bg-black/[0.04] px-3 py-0.5 text-[11px] font-medium text-subtle">herebee.vercel.app/panel</span>
+        <span className="h-2.5 w-2.5 rounded-full bg-tint/10" />
+        <span className="h-2.5 w-2.5 rounded-full bg-tint/10" />
+        <span className="h-2.5 w-2.5 rounded-full bg-tint/10" />
+        <span className="mx-auto rounded-md bg-tint/[0.04] px-3 py-0.5 text-[11px] font-medium text-subtle">herebee.vercel.app/panel</span>
       </div>
       <div className="grid gap-3 p-4 sm:grid-cols-5">
         <div className="space-y-1 sm:col-span-5">
@@ -79,7 +79,7 @@ export function DashboardMock() {
               <MapPin size={12} {...ICON} /> B-204
             </span>
           </div>
-          <div className="mt-3 h-1 rounded-full bg-black/[0.06]">
+          <div className="mt-3 h-1 rounded-full bg-tint/[0.06]">
             <div className="h-full w-2/3 rounded-full bg-bee-600" />
           </div>
           <div className="mt-3 flex gap-1.5">
@@ -99,7 +99,7 @@ export function DashboardMock() {
             {["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"].map((d, i) => (
               <div key={d} className="flex flex-col items-center gap-1">
                 <span className={`text-[9px] font-semibold ${i === 1 ? "text-bee-700" : "text-subtle"}`}>{d}</span>
-                <span className={`h-1.5 w-1.5 rounded-full ${i === 0 ? "bg-ok" : i === 1 ? "bg-ok" : i < 5 ? "bg-black/10" : "bg-transparent"}`} />
+                <span className={`h-1.5 w-1.5 rounded-full ${i === 0 ? "bg-ok" : i === 1 ? "bg-ok" : i < 5 ? "bg-tint/10" : "bg-transparent"}`} />
               </div>
             ))}
           </div>
@@ -116,7 +116,7 @@ export function DashboardMock() {
                 <div key={a.name} className="flex items-center gap-3">
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: a.color }} />
                   <span className="w-36 shrink-0 truncate text-[12px] font-medium text-ink">{a.name}</span>
-                  <div className="h-1 flex-1 rounded-full bg-black/[0.06]">
+                  <div className="h-1 flex-1 rounded-full bg-tint/[0.06]">
                     <div className={`h-full rounded-full ${bar}`} style={{ width: `${(a.missed / a.limit) * 100}%` }} />
                   </div>
                   <span className={`badge ${tone} h-5 px-2 text-[10px]`}>{left} hak</span>
@@ -133,9 +133,9 @@ export function DashboardMock() {
 /** Basit telefon çerçevesi */
 export function PhoneMock({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative mx-auto w-[270px] rounded-[44px] border-[10px] border-ink bg-ink shadow-lift">
-      <div className="absolute top-2 left-1/2 z-10 h-5 w-20 -translate-x-1/2 rounded-full bg-ink" />
-      <div className="relative h-[540px] overflow-hidden rounded-[34px] bg-gradient-to-b from-[#E9E3FA] to-[#F8F7F4]">
+    <div className="relative mx-auto w-[270px] rounded-[44px] border-[10px] border-night bg-night shadow-lift">
+      <div className="absolute top-2 left-1/2 z-10 h-5 w-20 -translate-x-1/2 rounded-full bg-night" />
+      <div className="relative h-[540px] overflow-hidden rounded-[34px] bg-gradient-to-b from-bee-100 to-background">
         {children}
       </div>
     </div>

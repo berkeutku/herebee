@@ -52,7 +52,7 @@ export default function PanelNav({ mobile = false }: { mobile?: boolean }) {
             href={href}
             aria-current={active ? "page" : undefined}
             className={`flex h-10 items-center gap-3 rounded-[10px] px-3 text-sm font-semibold transition-colors ${
-              active ? "bg-bee-50 text-bee-700" : "text-muted hover:bg-black/[0.04] hover:text-ink"
+              active ? "bg-bee-50 text-bee-700" : "text-muted hover:bg-tint/[0.04] hover:text-ink"
             }`}
           >
             <Icon size={18} {...ICON} />

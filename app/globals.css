@@ -11,46 +11,127 @@
   --foreground: #211d2b;
   --surface: #ffffff;
   --line: #e9e6ee;
+  --ink: #211d2b;
+  --muted: #6b6676;
+  --subtle: #9a95a5;
+  --tint: #000000; /* hafif gölgelik/zemin tonu: gündüz siyah, gece beyaz */
+
+  --bee-50: #f4f0fd;
+  --bee-100: #e9e1fb;
+  --bee-200: #d4c5f7;
+  --bee-300: #b69ff0;
+  --bee-400: #9272e6;
+  --bee-500: #7c55de;
+  --bee-600: #6d45d9;
+  --bee-700: #5a33c4;
+  --bee-800: #4a2aa0;
+  --bee-900: #3b2480;
+
+  --honey-50: #fff9e8;
+  --honey-100: #fff1c7;
+  --honey-200: #ffe48f;
+  --honey-300: #ffd666;
+  --honey-400: #ffc943;
+  --honey-500: #f5b521;
+  --honey-600: #b7800a;
+  --honey-700: #8a5f06;
+
+  --ok: #1f9d61;
+  --ok-soft: #e7f6ee;
+  --miss: #d9434b;
+  --miss-soft: #fdecec;
+
+  --hb-shadow-soft: 0 1px 2px rgb(33 29 43 / 0.04), 0 1px 1px rgb(33 29 43 / 0.03);
+  --hb-shadow-lift: 0 6px 24px -8px rgb(33 29 43 / 0.12), 0 2px 6px rgb(33 29 43 / 0.04);
+
   --font-jakarta: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --font-inter: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  color-scheme: light;
 }
+
+/* Gece teması: <html class="dark">. Açık zeminler koyulaşır, koyu yazılar açılır;
+   yumuşak (50-100) tonlar koyu renkli zeminlere, koyu (700-900) tonlar okunur açık tonlara döner. */
+.dark {
+  --background: #14121a;
+  --foreground: #f1eff6;
+  --surface: #1d1a25;
+  --line: #2e2939;
+  --ink: #f1eff6;
+  --muted: #aaa4b6;
+  --subtle: #7d778b;
+  --tint: #ffffff;
+
+  --bee-50: #251e3a;
+  --bee-100: #30264d;
+  --bee-200: #46386f;
+  --bee-300: #7a62c9;
+  --bee-400: #9a7cec;
+  --bee-500: #8a66e6;
+  --bee-600: #7350df;
+  --bee-700: #c5b5f6;
+  --bee-800: #d8ccfa;
+  --bee-900: #ebe5fd;
+
+  --honey-50: #2a2312;
+  --honey-100: #3a3014;
+  --honey-200: #5c4a17;
+  --honey-300: #e9b83b;
+  --honey-400: #ffc943;
+  --honey-500: #f5b521;
+  --honey-600: #f2c14e;
+  --honey-700: #ffd77a;
+
+  --ok: #43c486;
+  --ok-soft: #16301f;
+  --miss: #f2777c;
+  --miss-soft: #3a1d22;
+
+  --hb-shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3);
+  --hb-shadow-lift: 0 8px 28px -8px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.3);
+  color-scheme: dark;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
   --color-line: var(--line);
-  --color-ink: #211d2b;
-  --color-muted: #6b6676;
-  --color-subtle: #9a95a5;
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-tint: var(--tint);
+  /* Her iki temada da koyu kalan renk: sarı zemin üstündeki yazı, koyu tanıtım alanları */
+  --color-night: #211d2b;
 
   /* Primary (mor) */
-  --color-bee-50: #f4f0fd;
-  --color-bee-100: #e9e1fb;
-  --color-bee-200: #d4c5f7;
-  --color-bee-300: #b69ff0;
-  --color-bee-400: #9272e6;
-  --color-bee-500: #7c55de;
-  --color-bee-600: #6d45d9;
-  --color-bee-700: #5a33c4;
-  --color-bee-800: #4a2aa0;
-  --color-bee-900: #3b2480;
+  --color-bee-50: var(--bee-50);
+  --color-bee-100: var(--bee-100);
+  --color-bee-200: var(--bee-200);
+  --color-bee-300: var(--bee-300);
+  --color-bee-400: var(--bee-400);
+  --color-bee-500: var(--bee-500);
+  --color-bee-600: var(--bee-600);
+  --color-bee-700: var(--bee-700);
+  --color-bee-800: var(--bee-800);
+  --color-bee-900: var(--bee-900);
 
   /* Bee Yellow: yalnızca vurgu */
-  --color-honey-50: #fff9e8;
-  --color-honey-100: #fff1c7;
-  --color-honey-200: #ffe48f;
-  --color-honey-300: #ffd666;
-  --color-honey-400: #ffc943;
-  --color-honey-500: #f5b521;
-  --color-honey-600: #b7800a;
-  --color-honey-700: #8a5f06;
+  --color-honey-50: var(--honey-50);
+  --color-honey-100: var(--honey-100);
+  --color-honey-200: var(--honey-200);
+  --color-honey-300: var(--honey-300);
+  --color-honey-400: var(--honey-400);
+  --color-honey-500: var(--honey-500);
+  --color-honey-600: var(--honey-600);
+  --color-honey-700: var(--honey-700);
 
   /* Durum renkleri */
-  --color-ok: #1f9d61;
-  --color-ok-soft: #e7f6ee;
-  --color-miss: #d9434b;
-  --color-miss-soft: #fdecec;
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-miss: var(--miss);
+  --color-miss-soft: var(--miss-soft);
 
   --font-sans: var(--font-inter);
   --font-display: var(--font-jakarta);
@@ -58,8 +139,8 @@
   --radius-card: 14px;
   --radius-blob: 14px;
 
-  --shadow-soft: 0 1px 2px rgb(33 29 43 / 0.04), 0 1px 1px rgb(33 29 43 / 0.03);
-  --shadow-lift: 0 6px 24px -8px rgb(33 29 43 / 0.12), 0 2px 6px rgb(33 29 43 / 0.04);
+  --shadow-soft: var(--hb-shadow-soft);
+  --shadow-lift: var(--hb-shadow-lift);
 }
 
 body {
@@ -106,13 +187,13 @@ h3 {
     @apply bg-bee-600 text-white hover:bg-bee-700;
   }
   .btn-accent {
-    @apply bg-honey-400 text-ink hover:bg-honey-300;
+    @apply bg-honey-400 text-night hover:bg-honey-300;
   }
   .btn-secondary {
     @apply border border-line bg-surface text-ink hover:border-bee-200 hover:bg-bee-50;
   }
   .btn-ghost {
-    @apply text-muted hover:bg-black/[0.04] hover:text-ink;
+    @apply text-muted hover:bg-tint/[0.05] hover:text-ink;
   }
   .btn-danger {
     @apply bg-miss text-white hover:opacity-90;
@@ -135,7 +216,7 @@ h3 {
     @apply inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-semibold whitespace-nowrap;
   }
   .badge-neutral {
-    @apply bg-black/[0.05] text-muted;
+    @apply bg-tint/[0.06] text-muted;
   }
   .badge-primary {
     @apply bg-bee-50 text-bee-700;

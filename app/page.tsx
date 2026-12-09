@@ -90,7 +90,7 @@ export default function Home() {
               gerisini{" "}
               <span className="relative inline-block">
                 <span className="relative z-10">arıya</span>
-                <span className="absolute inset-x-[-4px] bottom-1.5 z-0 h-4 rounded-sm bg-honey-400 sm:h-5" aria-hidden="true" />
+                <span className="absolute inset-x-[-4px] bottom-1.5 z-0 h-4 rounded-sm bg-honey-400 sm:h-5 dark:bg-honey-400/35" aria-hidden="true" />
               </span>{" "}
               bırak.
             </h1>
@@ -193,7 +193,7 @@ export default function Home() {
                         </span>
                         <span className={`badge ${left <= 1 ? "badge-warn" : "badge-ok"}`}>{left} hak kaldı</span>
                       </div>
-                      <div className="mt-2 h-1.5 rounded-full bg-black/[0.06]">
+                      <div className="mt-2 h-1.5 rounded-full bg-tint/[0.06]">
                         <div
                           className={`h-full rounded-full ${left <= 1 ? "bg-honey-500" : "bg-ok"}`}
                           style={{ width: `${(c.missed / c.limit) * 100}%` }}
@@ -214,7 +214,7 @@ export default function Home() {
         </section>
 
         {/* Mobil / PWA */}
-        <section id="mobil" className="scroll-mt-20 bg-ink text-white">
+        <section id="mobil" className="scroll-mt-20 bg-night text-white">
           <div className="mx-auto grid w-full max-w-6xl items-center gap-14 px-5 py-20 lg:grid-cols-2 lg:py-24">
             <div>
               <p className="text-sm font-semibold text-honey-400">Mobil</p>

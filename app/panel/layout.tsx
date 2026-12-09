@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { LogOut } from "lucide-react";
 import Logo, { LogoMark } from "@/components/Logo";
 import PanelNav from "@/components/PanelNav";
+import { ThemeButton } from "@/components/ThemeToggle";
 import { ToastHost } from "@/components/Toast";
 import { getUser } from "@/lib/supabase/server";
 import { ICON } from "@/lib/ui";
@@ -21,14 +22,15 @@ export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
     <div className="flex min-h-dvh flex-1 bg-background">
       {/* Masaüstü kenar menüsü */}
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line bg-surface px-4 py-5 lg:flex">
-        <div className="px-1.5">
+        <div className="flex items-center justify-between px-1.5">
           <Logo href="/panel" />
+          <ThemeButton />
         </div>
         <div className="mt-8 flex-1">
           <PanelNav />
         </div>
         <div className="border-t border-line pt-4">
-          <Link href="/panel/profil" className="flex items-center gap-3 rounded-[10px] p-1.5 hover:bg-black/[0.04]">
+          <Link href="/panel/profil" className="flex items-center gap-3 rounded-[10px] p-1.5 hover:bg-tint/[0.04]">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-bee-600 font-display text-sm font-bold text-white">
               {initial}
             </span>
@@ -53,13 +55,16 @@ export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
             <LogoMark size={28} />
             <span className="font-display text-[15px] font-extrabold tracking-[0.02em] text-ink">HEREBEE</span>
           </Link>
-          <Link
-            href="/panel/profil"
-            aria-label="Profil"
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-bee-600 font-display text-[13px] font-bold text-white"
-          >
-            {initial}
-          </Link>
+          <div className="flex items-center gap-2">
+            <ThemeButton />
+            <Link
+              href="/panel/profil"
+              aria-label="Profil"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-bee-600 font-display text-[13px] font-bold text-white"
+            >
+              {initial}
+            </Link>
+          </div>
         </header>
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-5 pb-28 sm:px-6 lg:px-10 lg:pt-9 lg:pb-12">

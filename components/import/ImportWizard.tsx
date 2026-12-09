@@ -176,7 +176,7 @@ export default function ImportWizard({
         <section className="card mx-auto flex max-w-xl flex-col items-center px-6 py-12 text-center" aria-live="polite">
           <BeeMascot mood="cool" size={110} />
           <h2 className="mt-4 font-display text-xl font-bold text-ink">{stage}</h2>
-          <div className="mt-5 h-2 w-full max-w-sm overflow-hidden rounded-full bg-black/[0.06]">
+          <div className="mt-5 h-2 w-full max-w-sm overflow-hidden rounded-full bg-tint/[0.06]">
             {ratio === null ? (
               <div className="h-full w-full animate-pulse rounded-full bg-bee-300" />
             ) : (
@@ -314,7 +314,7 @@ export default function ImportWizard({
                   <b className="font-semibold text-ink">3. Onay:</b> Sonuçları görür, düzeltir, onaylarsın. Onaylamadan hiçbir şey kaydedilmez.
                 </li>
               </ol>
-              <p className="mt-4 rounded-lg bg-black/[0.03] px-3 py-2 text-xs text-muted">
+              <p className="mt-4 rounded-lg bg-tint/[0.03] px-3 py-2 text-xs text-muted">
                 Yapay zekâ kullanılmaz ve dosyan sunucuya yüklenmez. Emin olamadığımız alanları tahmin etmeyiz, sana sorarız.
               </p>
             </section>

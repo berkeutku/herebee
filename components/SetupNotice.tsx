@@ -16,7 +16,7 @@ export default function SetupNotice({ message }: { message: string }) {
             {permission
               ? "HEREBEE tabloları var ama kullanıcıların erişim izni yok. "
               : "Supabase'de HEREBEE tabloları bulunamadı. "}
-            Proje klasöründeki <code className="rounded bg-black/[0.05] px-1.5 py-0.5 font-mono text-xs">supabase/schema.sql</code>{" "}
+            Proje klasöründeki <code className="rounded bg-tint/[0.05] px-1.5 py-0.5 font-mono text-xs">supabase/schema.sql</code>{" "}
             dosyasını Supabase SQL Editor&apos;de çalıştır, sonra sayfayı yenile.
           </p>
           <p className="mt-3 font-mono text-xs text-subtle">Hata: {message}</p>
