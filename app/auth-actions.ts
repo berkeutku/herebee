@@ -1,6 +1,20 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { createClient as createPlainClient } from "@supabase/supabase-js";
+import {
+  findUserByEmail,
+  hashRecoveryCode,
+  issueRecoveryCode,
+  lockedMinutes,
+  newRecoveryCode,
+  nextFail,
+  RECOVERY_COOKIE,
+  recoveryMeta,
+  verifyRecoveryCode,
+} from "@/lib/recovery";
+import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 import { readProfile } from "@/lib/profile";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -51,13 +65,16 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   if (password.length < 6) return { error: "Şifre en az 6 karakter olmalı.", ...back };
   if (password !== password2) return { error: "Şifreler birbirini tutmuyor, Bee.", ...back };
 
-  // Hesabı sunucuda, onaylı olarak oluştur (hiç e-posta gönderilmez)
+  // Hesabı sunucuda, onaylı olarak oluştur (hiç e-posta gönderilmez).
+  // Şifre kurtarma kodu da şimdi üretilir; veritabanına yalnızca özeti yazılır.
+  const code = newRecoveryCode();
   const admin = createAdminClient();
   const { error: createErr } = await admin.auth.admin.createUser({
     email: `${username}@${USERNAME_DOMAIN}`,
     password,
     email_confirm: true,
     user_metadata: { username, ...profile.value },
+    app_metadata: { hb_recovery: hashRecoveryCode(code), hb_recovery_at: new Date().toISOString() },
   });
   if (createErr) return { error: trError(createErr.message), ...back };
 
@@ -68,7 +85,101 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
     password,
   });
   if (error) return { error: trError(error.message), ...back };
+  await showRecoveryCodeOnce(code);
+  redirect("/panel/kurtarma");
+}
+
+/** Kodu bir kez göstermek için kısa ömürlü, yalnızca sunucunun okuyabildiği bir çereze koyar. */
+async function showRecoveryCodeOnce(code: string) {
+  (await cookies()).set(RECOVERY_COOKIE, code, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 15,
+  });
+}
+
+/** Kurtarma kodu ekranında "Kaydettim": kod çerezden silinir, bir daha gösterilmez. */
+export async function confirmRecoverySaved() {
+  (await cookies()).delete(RECOVERY_COOKIE);
   redirect("/panel");
+}
+
+/** Giriş yapmış kullanıcı için yeni kurtarma kodu (eskisi geçersiz olur). */
+export async function regenerateRecoveryCode() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/giris");
+  const code = await issueRecoveryCode(createAdminClient(), user.id);
+  await showRecoveryCodeOnce(code);
+  redirect("/panel/kurtarma");
+}
+
+export type ResetState = { error?: string; username?: string };
+
+/** Şifremi unuttum: kullanıcı adı + kurtarma kodu ile yeni şifre. Başarılı olunca yeni kod verilir. */
+export async function resetPassword(_prev: ResetState, formData: FormData): Promise<ResetState> {
+  const username = normalizeUsername(String(formData.get("username") ?? ""));
+  const code = String(formData.get("code") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+  const password2 = String(formData.get("password2") ?? "");
+  const back = { username };
+  if (!username || !code) return { error: "Kullanıcı adını ve kurtarma kodunu yaz, Bee.", ...back };
+  if (password.length < 6) return { error: "Yeni şifre en az 6 karakter olmalı.", ...back };
+  if (password !== password2) return { error: "Yeni şifreler birbirini tutmuyor, Bee.", ...back };
+
+  const wrong = "Kullanıcı adı veya kurtarma kodu hatalı.";
+  const admin = createAdminClient();
+  const user = await findUserByEmail(admin, loginEmail(username));
+  if (!user) return { error: wrong, ...back };
+  const meta = recoveryMeta(user);
+  const locked = lockedMinutes(meta);
+  if (locked) return { error: `Çok fazla yanlış deneme. ${locked} dakika sonra tekrar dene.`, ...back };
+  if (!meta.hb_recovery) {
+    return { error: "Bu hesap için kurtarma kodu oluşturulmamış. Şifreni hatırlıyorsan giriş yapıp Profil'den kod oluştur.", ...back };
+  }
+  if (!verifyRecoveryCode(code, meta.hb_recovery)) {
+    await admin.auth.admin.updateUserById(user.id, { app_metadata: { hb_reset_fail: nextFail(meta) } });
+    return { error: wrong, ...back };
+  }
+
+  // Doğru: şifreyi değiştir, kullanılan kodu iptal edip yenisini ver, giriş yap
+  const newCode = await issueRecoveryCode(admin, user.id, { password });
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email: user.email!, password });
+  if (error) return { error: trError(error.message), ...back };
+  await showRecoveryCodeOnce(newCode);
+  redirect("/panel/kurtarma?sifirlandi=1");
+}
+
+export type DeleteState = { error?: string };
+
+/** Hesabı ve tüm verileri kalıcı olarak siler (ders, saat, yoklama, bildirim kayıtları). */
+export async function deleteAccount(_prev: DeleteState, formData: FormData): Promise<DeleteState> {
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "").trim().toLocaleUpperCase("tr-TR");
+  if (confirm !== "SİL") return { error: "Onay için kutuya SİL yaz." };
+  if (!password) return { error: "Şifreni yaz." };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user?.email) redirect("/giris");
+
+  // Şifreyi, mevcut oturuma dokunmayan ayrı bir istemciyle doğrula
+  const check = createPlainClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { error: pwErr } = await check.auth.signInWithPassword({ email: user.email, password });
+  if (pwErr) return { error: "Şifre hatalı." };
+
+  // Kullanıcı silinince bağlı tüm tablolar (on delete cascade) kendiliğinden temizlenir
+  const { error } = await createAdminClient().auth.admin.deleteUser(user.id);
+  if (error) return { error: "Hesap silinemedi: " + error.message };
+  await supabase.auth.signOut().catch(() => {});
+  redirect("/giris?silindi=1");
 }
 
 export async function signOut() {

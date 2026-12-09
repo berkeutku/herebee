@@ -294,6 +294,7 @@ export default function Home() {
             <ul className="mt-3 space-y-2 text-sm text-muted">
               <li><Link href="/kayit" className="hover:text-ink">Hesap oluştur</Link></li>
               <li><Link href="/giris" className="hover:text-ink">Giriş yap</Link></li>
+              <li><Link href="/gizlilik" className="hover:text-ink">Gizlilik ve Aydınlatma</Link></li>
             </ul>
           </div>
         </div>

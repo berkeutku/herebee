@@ -1,0 +1,131 @@
+import Link from "next/link";
+import Logo from "@/components/Logo";
+
+export const metadata = { title: "Gizlilik ve Aydınlatma Metni" };
+
+const UPDATED = "9 Aralık 2026";
+
+function H({ children }: { children: React.ReactNode }) {
+  return <h2 className="mt-10 font-display text-lg font-bold text-ink">{children}</h2>;
+}
+
+export default function PrivacyPage() {
+  return (
+    <div className="flex flex-1 flex-col bg-background">
+      <header className="border-b border-line bg-surface">
+        <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-5">
+          <Logo />
+          <Link href="/giris" className="btn btn-ghost btn-sm">
+            Giriş yap
+          </Link>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-3xl px-5 py-10 text-[15px] leading-relaxed text-muted [&_b]:text-ink [&_li]:mt-1.5 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-5">
+        <p className="eyebrow">Son güncelleme: {UPDATED}</p>
+        <h1 className="mt-2 font-display text-[28px] leading-tight font-bold text-ink">Gizlilik ve Aydınlatma Metni</h1>
+        <p className="mt-4">
+          HEREBEE, üniversite öğrencilerinin ders programını ve devamsızlığını takip etmesine yardım eden ücretsiz bir
+          uygulamadır. Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında hangi verileri, neden ve
+          nasıl işlediğimizi sade bir dille anlatır.
+        </p>
+
+        <H>Veri sorumlusu</H>
+        <p className="mt-3">
+          HEREBEE, <b>Berke Utku</b> tarafından geliştirilen bağımsız bir öğrenci projesidir. Sorularını ve taleplerini{" "}
+          <a href="https://github.com/berkeutku" className="font-semibold text-bee-700 underline underline-offset-2">
+            github.com/berkeutku
+          </a>{" "}
+          üzerinden iletebilirsin.
+        </p>
+
+        <H>Topladığımız veriler</H>
+        <ul>
+          <li>
+            <b>Hesap:</b> kullanıcı adın ve şifren. Şifre okunamaz biçimde (şifrelenmiş özet olarak) saklanır; biz dahil kimse
+            göremez.
+          </li>
+          <li>
+            <b>Okul bilgileri:</b> üniversite, bölüm ve sınıf.
+          </li>
+          <li>
+            <b>Ders programı:</b> ders adları, kodları, gün ve saatler, derslikler, öğretim elemanı adı (girdiysen) ve
+            devamsızlık hakları.
+          </li>
+          <li>
+            <b>Yoklama cevapların:</b> hangi derse “gittim”, “gitmedim” ya da “ders yapılmadı” dediğin.
+          </li>
+          <li>
+            <b>Bildirim bilgileri:</b> bildirim tercihlerin, tarayıcının sana bildirim ulaştırmak için verdiği abonelik adresi
+            ve aynı bildirimin iki kez gitmemesi için tutulan gönderim kaydı.
+          </li>
+          <li>
+            <b>Kurtarma kodu:</b> kodun kendisi değil, yalnızca doğrulamaya yarayan şifrelenmiş özeti.
+          </li>
+        </ul>
+        <p className="mt-3">
+          <b>Toplamadıklarımız:</b> e-posta, telefon numarası, gerçek adın, konumun, rehberin. Ders programı aktarırken
+          yüklediğin fotoğraf, PDF ve Excel dosyaları <b>telefonunda okunur ve sunucumuza gönderilmez</b>; yalnızca
+          önizlemede onayladığın dersler kaydedilir.
+        </p>
+
+        <H>Neden işliyoruz</H>
+        <p className="mt-3">
+          Verileri yalnızca uygulamanın çalışması için işliyoruz: hesabını açmak, programını göstermek, ders saatinde bildirim
+          göndermek ve devamsızlığını hesaplamak. Hukuki sebep, kullandığın hizmetin sunulmasıdır (KVKK m. 5/2-c). Verilerini
+          satmıyor, reklam için kullanmıyor, başkalarıyla paylaşmıyoruz.
+        </p>
+
+        <H>Hizmet sağlayıcılar ve yurt dışına aktarım</H>
+        <ul>
+          <li>
+            <b>Supabase:</b> veritabanı ve giriş sistemi; verilerin burada saklanır.
+          </li>
+          <li>
+            <b>Vercel:</b> sitenin çalıştığı sunucular ve çerezsiz, anonim ziyaret istatistiği (kaç sayfa görüntülendiği gibi
+            toplu sayılar; seni tanımlayan bilgi içermez).
+          </li>
+          <li>
+            <b>Tarayıcı bildirim servisleri</b> (Apple, Google, Mozilla): bildirimin telefonuna ulaşması için ders adı, saat ve
+            derslik gibi bildirim içeriği bu servislerden geçer.
+          </li>
+        </ul>
+        <p className="mt-3">
+          Bu hizmetlerin sunucuları Türkiye dışında bulunabilir; bu nedenle verilerin yurt dışına aktarılmış olur.
+        </p>
+
+        <H>Çerezler ve cihazında saklananlar</H>
+        <p className="mt-3">
+          Yalnızca giriş yaptığını hatırlamak için zorunlu bir oturum çerezi kullanıyoruz. Gece/gündüz tema tercihin
+          telefonunda saklanır. Reklam ya da takip çerezi kullanmıyoruz.
+        </p>
+
+        <H>Ne kadar saklıyoruz</H>
+        <p className="mt-3">
+          Verilerin hesabın açık kaldığı sürece saklanır. Profil sayfasındaki <b>Hesabı sil</b> ile hesabını ve tüm
+          kayıtlarını istediğin an kalıcı olarak silebilirsin. Silinen veriler, hizmet sağlayıcıların yedekleme süreleri
+          dolduğunda yedeklerden de kalkar.
+        </p>
+
+        <H>Hakların</H>
+        <p className="mt-3">KVKK’nın 11. maddesine göre şunları isteyebilirsin:</p>
+        <ul>
+          <li>Verilerinin işlenip işlenmediğini ve hangi amaçla işlendiğini öğrenmek,</li>
+          <li>Yanlış veya eksik verilerin düzeltilmesini, verilerinin silinmesini istemek,</li>
+          <li>Verilerinin aktarıldığı üçüncü kişileri öğrenmek,</li>
+          <li>İşlemeye itiraz etmek ve kanuna aykırı işleme nedeniyle zararının giderilmesini talep etmek.</li>
+        </ul>
+        <p className="mt-3">
+          Bilgilerinin çoğunu uygulama içinden kendin görebilir, düzeltebilir ve silebilirsin. Diğer talepler için yukarıdaki
+          iletişim adresine yazabilirsin.
+        </p>
+
+        <p className="mt-12 text-sm">
+          <Link href="/" className="font-semibold text-bee-700 hover:text-bee-800">
+            ← Ana sayfaya dön
+          </Link>
+        </p>
+      </main>
+    </div>
+  );
+}

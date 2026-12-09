@@ -1,6 +1,8 @@
-import { LogOut } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, FileText, KeyRound, LogOut } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
-import { NotifyForm, PasswordForm, SchoolForm } from "@/components/ProfileForms";
+import { DeleteAccountForm, NotifyForm, PasswordForm, SchoolForm } from "@/components/ProfileForms";
+import { recoveryMeta } from "@/lib/recovery";
 import { ThemeSection } from "@/components/ThemeToggle";
 import { inExamMode, readPrefs } from "@/lib/notify-prefs";
 import { getUser } from "@/lib/supabase/server";
@@ -52,6 +54,30 @@ export default async function ProfilePage() {
       <ThemeSection />
 
       <PasswordForm />
+
+      <section className="card divide-y divide-line overflow-hidden">
+        <Link href="/panel/kurtarma" className="flex items-center gap-3 p-4 hover:bg-tint/[0.03] sm:px-6">
+          <KeyRound size={18} {...ICON} className="shrink-0 text-bee-600" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold text-ink">Kurtarma kodu</span>
+            <span className="block text-xs text-muted">
+              {recoveryMeta(user).hb_recovery ? "Var. Kaybettiysen yenisini oluştur." : "Yok! Şifreni unutursan hesabına giremezsin."}
+            </span>
+          </span>
+          {!recoveryMeta(user).hb_recovery && <span className="badge badge-warn">Oluştur</span>}
+          <ChevronRight size={18} {...ICON} className="shrink-0 text-subtle" />
+        </Link>
+        <Link href="/gizlilik" className="flex items-center gap-3 p-4 hover:bg-tint/[0.03] sm:px-6">
+          <FileText size={18} {...ICON} className="shrink-0 text-bee-600" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold text-ink">Gizlilik ve Aydınlatma Metni</span>
+            <span className="block text-xs text-muted">Hangi verileri neden tutuyoruz</span>
+          </span>
+          <ChevronRight size={18} {...ICON} className="shrink-0 text-subtle" />
+        </Link>
+      </section>
+
+      <DeleteAccountForm />
 
       <form action={signOut} className="sm:hidden">
         <button className="btn btn-secondary w-full text-miss">

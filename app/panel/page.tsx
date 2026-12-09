@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus, UserRound } from "lucide-react";
+import { KeyRound, Plus, UserRound } from "lucide-react";
 import {
   AbsenceCard,
   NextClassCard,
@@ -14,6 +14,7 @@ import { greeting } from "@/lib/copy";
 import { findNextClass, weekSummary } from "@/lib/dashboard";
 import { courseStats, loadAttendance, loadCourses, occurrences } from "@/lib/data";
 import { PREF_LABELS, readPrefs } from "@/lib/notify-prefs";
+import { recoveryMeta } from "@/lib/recovery";
 import { getUser } from "@/lib/supabase/server";
 import { formatDateTr, hhmm, istanbulParts } from "@/lib/time";
 import { ICON } from "@/lib/ui";
@@ -70,6 +71,16 @@ export default async function TodayPage() {
           </Link>
         )}
       </header>
+
+      {/* Eski hesaplar: kayıt sırasında kurtarma kodu almamış olanlar */}
+      {!recoveryMeta(user).hb_recovery && (
+        <Link href="/panel/kurtarma" className="alert alert-warn hover:border-honey-400">
+          <KeyRound size={18} {...ICON} className="mt-0.5 shrink-0" />
+          <span>
+            <b className="font-semibold">Kurtarma kodu oluştur.</b> Şifreni unutursan hesabına sadece bu kodla girebilirsin.
+          </span>
+        </Link>
+      )}
 
       {courses.length > 0 && !profileDone && (
         <Link href="/panel/profil" className="alert alert-info hover:border-bee-200">

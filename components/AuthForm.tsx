@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { BellRing, ChartColumn, CircleX, ShieldCheck } from "lucide-react";
+import { BellRing, ChartColumn, CircleCheck, CircleX, ShieldCheck } from "lucide-react";
 import { signIn, signUp, type AuthState } from "@/app/auth-actions";
 import { ICON, stripEmoji } from "@/lib/ui";
 import { USERNAME_RULES } from "@/lib/username";
@@ -18,7 +18,7 @@ const POINTS = [
   { Icon: ShieldCheck, text: "E-posta yok. Sadece kullanıcı adı ve şifre" },
 ];
 
-export default function AuthForm({ mode }: { mode: "giris" | "kayit" }) {
+export default function AuthForm({ mode, notice }: { mode: "giris" | "kayit"; notice?: string }) {
   const isSignUp = mode === "kayit";
   const [state, action, pending] = useActionState<AuthState, FormData>(isSignUp ? signUp : signIn, {});
 
@@ -63,6 +63,13 @@ export default function AuthForm({ mode }: { mode: "giris" | "kayit" }) {
             {isSignUp ? "Bir dakika sürer. E-posta istemiyoruz." : "Kullanıcı adın ve şifrenle giriş yap."}
           </p>
 
+          {notice && (
+            <p className="alert alert-ok mt-6" role="status">
+              <CircleCheck size={16} {...ICON} className="mt-0.5 shrink-0" />
+              {notice}
+            </p>
+          )}
+
           <form action={action} className="mt-8 space-y-4">
             <label className="block">
               <span className="label">Kullanıcı adı</span>
@@ -92,7 +99,14 @@ export default function AuthForm({ mode }: { mode: "giris" | "kayit" }) {
 
             <div className={isSignUp ? "grid gap-4 sm:grid-cols-2" : ""}>
               <label className="block">
-                <span className="label">Şifre</span>
+                <span className="flex items-baseline justify-between gap-2">
+                  <span className="label">Şifre</span>
+                  {!isSignUp && (
+                    <Link href="/sifre-sifirla" className="mb-1.5 text-[13px] font-semibold text-bee-700 hover:text-bee-800">
+                      Şifremi unuttum
+                    </Link>
+                  )}
+                </span>
                 <input
                   name="password"
                   type="password"
@@ -124,7 +138,12 @@ export default function AuthForm({ mode }: { mode: "giris" | "kayit" }) {
 
           {isSignUp && (
             <p className="mt-4 text-xs text-muted">
-              Şifreni unutursan sıfırlama e-postası gönderemeyiz. Güvenli bir yere not etmeyi unutma.
+              Kayıttan sonra sana bir <b>kurtarma kodu</b> vereceğiz; şifreni unutursan onunla yenilersin. Hangi verileri
+              tuttuğumuzu{" "}
+              <Link href="/gizlilik" className="font-semibold text-bee-700 underline underline-offset-2">
+                Gizlilik ve Aydınlatma Metni
+              </Link>
+              &apos;nde okuyabilirsin.
             </p>
           )}
 

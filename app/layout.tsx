@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/inter";
 import "./globals.css";
@@ -33,7 +34,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
       </head>
-      <body className="flex min-h-full flex-col font-sans text-[15px] leading-relaxed">{children}</body>
+      <body className="flex min-h-full flex-col font-sans text-[15px] leading-relaxed">
+        {children}
+        {/* Çerezsiz, anonim ziyaret istatistiği (Vercel Web Analytics) */}
+        <Analytics />
+      </body>
     </html>
   );
 }

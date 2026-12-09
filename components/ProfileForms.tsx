@@ -8,6 +8,7 @@ import {
   updateProfile,
   type ProfileState,
 } from "@/app/panel/profil/actions";
+import { deleteAccount, type DeleteState } from "@/app/auth-actions";
 import { PREF_LABELS, type NotifyPrefs } from "@/lib/notify-prefs";
 import { ICON, stripEmoji } from "@/lib/ui";
 import ProfileFields from "./ProfileFields";
@@ -144,6 +145,33 @@ export function NotifyForm({ prefs, examUntil }: { prefs: NotifyPrefs; examUntil
             {pending ? "Kaydediliyor..." : "Ayarları kaydet"}
           </button>
         </div>
+      </form>
+    </Section>
+  );
+}
+
+/** Hesabı silme: şifre + "SİL" onayı ister. Program, yoklama ve bildirim kayıtlarının hepsi silinir. */
+export function DeleteAccountForm() {
+  const [state, action, pending] = useActionState<DeleteState, FormData>(deleteAccount, {});
+  return (
+    <Section
+      id="hesabi-sil"
+      title="Hesabı sil"
+      description="Hesabın ve tüm verilerin (dersler, saatler, yoklamalar, bildirim kayıtları) kalıcı olarak silinir. Geri alınamaz."
+    >
+      <form action={action} className="space-y-4">
+        <label className="block">
+          <span className="label">Şifren</span>
+          <input name="password" type="password" required autoComplete="current-password" className={input} />
+        </label>
+        <label className="block">
+          <span className="label">Onay için SİL yaz</span>
+          <input name="confirm" required autoCapitalize="characters" autoComplete="off" placeholder="SİL" className={input} />
+        </label>
+        <Message state={{ error: state.error }} />
+        <button type="submit" disabled={pending} className="btn btn-danger">
+          {pending ? "Siliniyor..." : "Hesabımı kalıcı olarak sil"}
+        </button>
       </form>
     </Section>
   );
