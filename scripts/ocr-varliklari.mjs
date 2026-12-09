@@ -21,7 +21,7 @@ const files = [
   // Türkçe dil modeli
   [join(pkgDir("@tesseract.js-data/tur"), "4.0.0_best_int", "tur.traineddata.gz"), "tur.traineddata.gz"],
   // PDF.js işçisi
-  [join(pkgDir("pdfjs-dist"), "build", "pdf.worker.min.mjs"), "pdf.worker.min.mjs"],
+  [join(pkgDir("pdfjs-dist"), "legacy", "build", "pdf.worker.min.mjs"), "pdf.worker.min.mjs"],
 ];
 
 let copied = 0;

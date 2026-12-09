@@ -285,11 +285,38 @@ export async function disposeOcr() {
 export type PdfPage = { canvas: HTMLCanvasElement; tokens: Token[] | null };
 
 /**
+ * Safari (iOS 26 öncesi) ReadableStream'i "for await" ile dolaşamıyor; PDF.js metin katmanını böyle okuyor
+ * ve "undefined is not a function (near '...a of b...')" hatası veriyor. Eksikse ekliyoruz.
+ */
+function polyfillStreamIteration() {
+  const proto = (globalThis.ReadableStream?.prototype ?? null) as
+    | (ReadableStream & { [Symbol.asyncIterator]?: unknown; values?: unknown })
+    | null;
+  if (!proto || typeof proto[Symbol.asyncIterator] === "function") return;
+  async function* values(this: ReadableStream<unknown>) {
+    const reader = this.getReader();
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) return;
+        yield value;
+      }
+    } finally {
+      reader.releaseLock();
+    }
+  }
+  Object.defineProperty(proto, "values", { value: values, configurable: true, writable: true });
+  Object.defineProperty(proto, Symbol.asyncIterator, { value: values, configurable: true, writable: true });
+}
+
+/**
  * PDF sayfalarını görüntüye çevirir; metin katmanı varsa kelimeleri konumlarıyla birlikte verir.
  * Metin katmanı yoksa (taranmış PDF) tokens = null döner ve OCR uygulanır.
  */
 export async function readPdf(file: File, onProgress: Progress, maxPages = 4): Promise<PdfPage[]> {
-  const pdfjs = await import("pdfjs-dist");
+  polyfillStreamIteration();
+  // "legacy" derlemesi eski iPhone/Android tarayıcıları için eksik özellikleri tamamlar
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   pdfjs.GlobalWorkerOptions.workerSrc = "/ocr/pdf.worker.min.mjs";
   const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
   const pages: PdfPage[] = [];
