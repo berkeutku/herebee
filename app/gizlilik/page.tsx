@@ -33,10 +33,10 @@ export default function PrivacyPage() {
         <H>Veri sorumlusu</H>
         <p className="mt-3">
           HEREBEE, <b>Berke Utku</b> tarafından geliştirilen bağımsız bir öğrenci projesidir. Sorularını ve taleplerini{" "}
-          <a href="https://github.com/berkeutku" className="font-semibold text-bee-700 underline underline-offset-2">
-            github.com/berkeutku
+          <a href="mailto:destek.eventra@gmail.com" className="font-semibold text-bee-700 underline underline-offset-2">
+            destek.eventra@gmail.com
           </a>{" "}
-          üzerinden iletebilirsin.
+          adresine e-posta ile iletebilirsin.
         </p>
 
         <H>Topladığımız veriler</H>
@@ -117,7 +117,7 @@ export default function PrivacyPage() {
         </ul>
         <p className="mt-3">
           Bilgilerinin çoğunu uygulama içinden kendin görebilir, düzeltebilir ve silebilirsin. Diğer talepler için yukarıdaki
-          iletişim adresine yazabilirsin.
+          e-posta adresine yazabilirsin.
         </p>
 
         <p className="mt-12 text-sm">
