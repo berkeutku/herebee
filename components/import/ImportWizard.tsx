@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
   Camera,
+  Crop,
   FileSpreadsheet,
   FileText,
   GraduationCap,
@@ -14,10 +15,12 @@ import {
   ShieldCheck,
   Upload,
 } from "lucide-react";
-import { saveImportedCourses, type ImportCourse } from "@/app/panel/program/aktar/actions";
+import { saveImportedCourses, type ImportCourse, type ImportResult } from "@/app/panel/program/aktar/actions";
+import type { CropRect } from "@/lib/import/image";
 import type { ImportOutput } from "@/lib/import/pipeline";
 import { ICON } from "@/lib/ui";
 import BeeMascot from "../BeeMascot";
+import CropSelect from "./CropSelect";
 import ImportReview, { type ExistingCourse } from "./ImportReview";
 
 type Phase = "pick" | "working" | "review" | "done";
@@ -26,8 +29,11 @@ const ACCEPT = "image/*,.pdf,application/pdf,.xlsx,.xls,.ods,.csv";
 export default function ImportWizard({
   existing,
   profileGrade,
+  shareLabel,
 }: {
   existing: ExistingCourse[];
+  /** "YBS · 3. sınıf": okul bilgileri tamamsa program sınıf arkadaşlarıyla paylaşılabilir */
+  shareLabel: string | null;
   /** Profildeki sınıf (bölüm programlarında yalnızca bu sınıfın sütunu okunur) */
   profileGrade: number | null;
 }) {
@@ -35,12 +41,14 @@ export default function ImportWizard({
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [rotation, setRotation] = useState(0);
+  const [cropMode, setCropMode] = useState(false);
+  const [crop, setCrop] = useState<CropRect | null>(null);
   const [stage, setStage] = useState("");
   const [ratio, setRatio] = useState<number | null>(null);
   const [output, setOutput] = useState<ImportOutput | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState<{ created: number; slotsAdded: number; skipped: number } | null>(null);
+  const [saved, setSaved] = useState<NonNullable<ImportResult["ok"]> | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
@@ -53,6 +61,8 @@ export default function ImportWizard({
     if (!f) return;
     setError(null);
     setRotation(0);
+    setCrop(null);
+    setCropMode(false);
     setFile(f);
     if (preview) URL.revokeObjectURL(preview);
     setPreview(f.type.startsWith("image/") ? URL.createObjectURL(f) : null);
@@ -69,6 +79,7 @@ export default function ImportWizard({
       const out = await importFile(file, {
         rotation,
         grade: profileGrade,
+        crop: preview && crop ? crop : null,
         onProgress: (s, r) => {
           setStage(s);
           setRatio(r);
@@ -104,10 +115,10 @@ export default function ImportWizard({
     setPhase("review");
   }
 
-  async function save(courses: ImportCourse[]) {
+  async function save(courses: ImportCourse[], share: boolean) {
     setSaving(true);
     setError(null);
-    const res = await saveImportedCourses(courses);
+    const res = await saveImportedCourses(courses, { share });
     setSaving(false);
     if (res.error) {
       setError(res.error);
@@ -123,6 +134,8 @@ export default function ImportWizard({
     setOutput(null);
     setFile(null);
     setPreview(null);
+    setCrop(null);
+    setCropMode(false);
     setSaved(null);
     setError(null);
   }
@@ -136,6 +149,11 @@ export default function ImportWizard({
           {saved.created} yeni ders ve {saved.slotsAdded} ders saati eklendi
           {saved.skipped > 0 ? `, zaten kayıtlı olan ${saved.skipped} saat atlandı` : ""}.
         </p>
+        {(saved.shared === "created" || saved.shared === "updated") && (
+          <p className="mt-3 text-sm font-medium text-bee-700">
+            Programın sınıf arkadaşlarınla paylaşıldı. Onlar artık tek dokunuşla ekleyebilir.
+          </p>
+        )}
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <Link href="/panel/program" className="btn btn-primary">
             Programa git
@@ -167,6 +185,8 @@ export default function ImportWizard({
           output={output}
           existing={existing}
           saving={saving}
+          // Başka bir sınıfın sütunu seçildiyse kendi sınıfınla paylaşılmaz
+          shareLabel={output.result.grade == null || output.result.grade === profileGrade ? shareLabel : null}
           onSave={save}
           onRestart={restart}
         />
@@ -210,7 +230,9 @@ export default function ImportWizard({
             >
               {file ? (
                 <>
-                  {preview ? (
+                  {preview && cropMode ? (
+                    <CropSelect file={file} rotation={rotation} value={crop} onChange={setCrop} />
+                  ) : preview ? (
                     <div className="relative">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -228,15 +250,47 @@ export default function ImportWizard({
                   <p className="mt-4 max-w-full truncate font-semibold text-ink">{file.name}</p>
                   <p className="text-xs text-muted">{(file.size / 1024 / 1024).toFixed(1)} MB</p>
                   {preview && (
-                    <div className="mt-3 flex items-center gap-1">
+                    <div className="mt-3 flex flex-wrap items-center justify-center gap-1">
                       <span className="mr-1 text-xs text-muted">Yan mı çekildi?</span>
-                      <button onClick={() => setRotation((r) => r - 90)} className="btn btn-secondary btn-sm w-8 px-0" aria-label="Sola döndür">
+                      <button
+                        onClick={() => {
+                          setRotation((r) => r - 90);
+                          setCrop(null);
+                        }}
+                        className="btn btn-secondary btn-sm w-8 px-0"
+                        aria-label="Sola döndür"
+                      >
                         <RotateCcw size={15} {...ICON} />
                       </button>
-                      <button onClick={() => setRotation((r) => r + 90)} className="btn btn-secondary btn-sm w-8 px-0" aria-label="Sağa döndür">
+                      <button
+                        onClick={() => {
+                          setRotation((r) => r + 90);
+                          setCrop(null);
+                        }}
+                        className="btn btn-secondary btn-sm w-8 px-0"
+                        aria-label="Sağa döndür"
+                      >
                         <RotateCw size={15} {...ICON} />
                       </button>
+                      <button
+                        onClick={() => {
+                          setCropMode((m) => !m);
+                          if (cropMode) setCrop(null);
+                        }}
+                        className={`btn btn-sm ml-1 ${cropMode ? "btn-primary" : "btn-secondary"}`}
+                        aria-pressed={cropMode}
+                      >
+                        <Crop size={15} {...ICON} />
+                        {cropMode ? "Alanı kaldır" : "Alan seç"}
+                      </button>
                     </div>
+                  )}
+                  {preview && cropMode && (
+                    <p className="mt-2 max-w-sm text-xs text-muted">
+                      {crop
+                        ? "Yalnızca seçili alan okunacak. Değiştirmek için yeniden çiz."
+                        : "Parmağınla ya da fareyle sürükleyerek alan çiz. Gün, saat ve kendi sınıfının sütunu alanın içinde kalsın."}
+                    </p>
                   )}
                   <div className="mt-6 flex flex-wrap justify-center gap-2">
                     <button onClick={start} className="btn btn-primary btn-lg">

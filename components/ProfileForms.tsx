@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { CircleCheck, CircleX } from "lucide-react";
 import {
   changePassword,
@@ -9,6 +9,7 @@ import {
   type ProfileState,
 } from "@/app/panel/profil/actions";
 import { deleteAccount, type DeleteState } from "@/app/auth-actions";
+import { sendFeedback, type FeedbackState } from "@/app/panel/actions";
 import { PREF_LABELS, type NotifyPrefs } from "@/lib/notify-prefs";
 import { ICON, stripEmoji } from "@/lib/ui";
 import ProfileFields from "./ProfileFields";
@@ -171,6 +172,74 @@ export function DeleteAccountForm() {
         <Message state={{ error: state.error }} />
         <button type="submit" disabled={pending} className="btn btn-danger">
           {pending ? "Siliniyor..." : "Hesabımı kalıcı olarak sil"}
+        </button>
+      </form>
+    </Section>
+  );
+}
+
+const KINDS = [
+  { value: "oneri", label: "Öneri" },
+  { value: "hata", label: "Hata" },
+  { value: "diger", label: "Diğer" },
+] as const;
+
+/** Öneri / hata bildir: mesaj doğrudan geliştiriciye ulaşır */
+export function FeedbackForm() {
+  const [state, action, pending] = useActionState<FeedbackState, FormData>(sendFeedback, {});
+  const [kind, setKind] = useState<string>("oneri");
+  return (
+    <Section
+      id="geri-bildirim"
+      title="Öneri / hata bildir"
+      description="Eksik gördüğün, istediğin ya da hatalı çalışan her şeyi yaz. Her mesajı okuyoruz."
+    >
+      <form
+        key={state.ok ?? "form"}
+        action={action}
+        className="space-y-4"
+        onSubmit={(e) => {
+          const f = e.currentTarget;
+          (f.elements.namedItem("ua") as HTMLInputElement).value = navigator.userAgent;
+        }}
+      >
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Tür">
+          {KINDS.map((k) => (
+            <label
+              key={k.value}
+              className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-sm font-semibold transition ${
+                kind === k.value ? "border-bee-500 bg-bee-50 text-bee-700" : "border-line text-muted hover:text-ink"
+              }`}
+            >
+              <input
+                type="radio"
+                name="kind"
+                value={k.value}
+                checked={kind === k.value}
+                onChange={() => setKind(k.value)}
+                className="sr-only"
+              />
+              {k.label}
+            </label>
+          ))}
+        </div>
+        <label className="block">
+          <span className="label">Mesajın</span>
+          <textarea
+            name="message"
+            required
+            minLength={3}
+            maxLength={2000}
+            rows={4}
+            placeholder={kind === "hata" ? "Ne yaptın, ne oldu, ne bekliyordun?" : "Aklındakini yaz..."}
+            className={`${input} h-auto py-2.5 leading-relaxed`}
+          />
+        </label>
+        <input type="hidden" name="page" value="/panel/profil" />
+        <input type="hidden" name="ua" value="" />
+        <Message state={state} />
+        <button type="submit" disabled={pending} className="btn btn-primary">
+          {pending ? "Gönderiliyor..." : "Gönder"}
         </button>
       </form>
     </Section>

@@ -15,6 +15,8 @@ import {
   verifyRecoveryCode,
 } from "@/lib/recovery";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
+import { termOf } from "@/lib/term";
+import { istanbulParts } from "@/lib/time";
 import { readProfile } from "@/lib/profile";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -73,7 +75,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
     email: `${username}@${USERNAME_DOMAIN}`,
     password,
     email_confirm: true,
-    user_metadata: { username, ...profile.value },
+    user_metadata: { username, ...profile.value, grade_term: termOf(istanbulParts().date).key },
     app_metadata: { hb_recovery: hashRecoveryCode(code), hb_recovery_at: new Date().toISOString() },
   });
   if (createErr) return { error: trError(createErr.message), ...back };

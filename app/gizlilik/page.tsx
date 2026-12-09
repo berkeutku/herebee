@@ -62,6 +62,16 @@ export default function PrivacyPage() {
           <li>
             <b>Kurtarma kodu:</b> kodun kendisi değil, yalnızca doğrulamaya yarayan şifrelenmiş özeti.
           </li>
+          <li>
+            <b>Sınıf programı paylaşımı:</b> programını aktarırken “Sınıf arkadaşlarımla paylaş” seçili kalırsa ders adları,
+            kodları, gün-saatler, derslikler ve öğretim elemanı adları; aynı üniversite, bölüm ve sınıftaki öğrencilere
+            hazır program olarak önerilir. Paylaşan kişinin adı ya da kullanıcı adı gösterilmez. İşareti kaldırırsan
+            paylaşılmaz.
+          </li>
+          <li>
+            <b>Öneri ve hata bildirimleri:</b> Profil sayfasından gönderdiğin mesaj, mesajın türü, hangi sayfadan gönderdiğin
+            ve tarayıcı bilgisi (hatayı bulabilmemiz için).
+          </li>
         </ul>
         <p className="mt-3">
           <b>Toplamadıklarımız:</b> e-posta, telefon numarası, gerçek adın, konumun, rehberin. Ders programı aktarırken
@@ -73,7 +83,8 @@ export default function PrivacyPage() {
         <p className="mt-3">
           Verileri yalnızca uygulamanın çalışması için işliyoruz: hesabını açmak, programını göstermek, ders saatinde bildirim
           göndermek ve devamsızlığını hesaplamak. Hukuki sebep, kullandığın hizmetin sunulmasıdır (KVKK m. 5/2-c). Verilerini
-          satmıyor, reklam için kullanmıyor, başkalarıyla paylaşmıyoruz.
+          satmıyor, reklam için kullanmıyor, başkalarıyla paylaşmıyoruz. Tek istisna, senin seçtiğin ve adın olmadan yapılan
+          sınıf programı paylaşımıdır.
         </p>
 
         <H>Hizmet sağlayıcılar ve yurt dışına aktarım</H>

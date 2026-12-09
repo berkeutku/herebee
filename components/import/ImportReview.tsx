@@ -5,7 +5,7 @@ import { AlertTriangle, CalendarX, Check, CircleAlert, FileText, Image as ImageI
 import type { ImportCourse } from "@/app/panel/program/aktar/actions";
 import { courseKey, findConflicts, type FieldState, type ParsedCourse } from "@/lib/import/core";
 import type { ImportOutput } from "@/lib/import/pipeline";
-import { WEEKDAYS } from "@/lib/time";
+import { WEEKDAYS, WEEKDAYS_SHORT } from "@/lib/time";
 import { ICON } from "@/lib/ui";
 
 export type ExistingCourse = { id: string; name: string; slots: { weekday: number; start: string; end: string }[] };
@@ -92,17 +92,20 @@ export default function ImportReview({
   output,
   existing,
   saving,
+  shareLabel,
   onSave,
   onRestart,
 }: {
   output: ImportOutput;
   existing: ExistingCourse[];
   saving: boolean;
-  onSave: (courses: ImportCourse[]) => void;
+  shareLabel: string | null;
+  onSave: (courses: ImportCourse[], share: boolean) => void;
   onRestart: () => void;
 }) {
   const [courses, setCourses] = useState<EditCourse[]>(() => toEdit(output.result.courses, existing));
   const [tab, setTab] = useState<"dersler" | "metin" | "gorsel">("dersler");
+  const [share, setShare] = useState(true);
   const { ocr, result } = output;
 
   const patchCourse = (id: string, patch: Partial<EditCourse>) =>
@@ -186,6 +189,7 @@ export default function ImportReview({
           .filter((s) => s.include)
           .map((s) => ({ weekday: s.weekday!, start: s.start, end: s.end, room: s.room.trim() || null })),
       })),
+      !!shareLabel && share,
     );
   }
 
@@ -246,7 +250,7 @@ export default function ImportReview({
             <div className="flex justify-between gap-3">
               <dt className="text-muted">Bulunan günler</dt>
               <dd className="text-right font-medium text-ink">
-                {result.match.daysFound.length ? result.match.daysFound.map((d) => WEEKDAYS[d - 1].slice(0, 3)).join(", ") : "–"}
+                {result.match.daysFound.length ? result.match.daysFound.map((d) => WEEKDAYS_SHORT[d - 1]).join(", ") : "–"}
               </dd>
             </div>
             <div className="flex justify-between gap-3">
@@ -556,6 +560,19 @@ export default function ImportReview({
       <div className="fixed inset-x-0 bottom-16 z-30 border-t border-line bg-surface/95 backdrop-blur lg:bottom-0 lg:left-60">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10">
           <div className="min-w-0 text-sm">
+            {shareLabel && (
+              <label className="mb-1 flex items-center gap-2 text-[13px] text-muted">
+                <input
+                  type="checkbox"
+                  checked={share}
+                  onChange={(e) => setShare(e.target.checked)}
+                  className="size-4 accent-bee-600"
+                />
+                <span className="truncate">
+                  Sınıf arkadaşlarımla paylaş <span className="text-subtle">({shareLabel}, adın görünmez)</span>
+                </span>
+              </label>
+            )}
             {problems.length > 0 ? (
               <p className="truncate font-medium text-miss" title={problems.join("\n")}>
                 {problems.length} eksik alan var: {problems[0]}

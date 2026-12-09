@@ -667,3 +667,36 @@ export function normalizeBoxes(canvas: HTMLCanvasElement, boxes: Box[]) {
   }
   return n;
 }
+
+export type CropRect = { x: number; y: number; w: number; h: number }; // 0-1 arası oranlar
+
+/** Görüntüyü kullanıcının döndürdüğü yöne çevirir (önizleme ve kırpma aynı yönde olsun). */
+export async function rotatedCanvas(source: Blob, rotation: number, maxSide = Infinity) {
+  const img = await decode(source);
+  const rot = ((rotation % 360) + 360) % 360;
+  const swap = rot === 90 || rot === 270;
+  const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+  const w = img.width * scale;
+  const h = img.height * scale;
+  const c = makeCanvas(swap ? h : w, swap ? w : h);
+  const ctx = c.getContext("2d")!;
+  ctx.translate(c.width / 2, c.height / 2);
+  ctx.rotate((rot * Math.PI) / 180);
+  ctx.drawImage(img, -w / 2, -h / 2, w, h);
+  return c;
+}
+
+/**
+ * Kullanıcının seçtiği alanı keser. Küçük yazılı tek sayfalık programlarda yalnızca gerekli kısım
+ * okunur; kesilen parça sonraki adımda büyütüldüğü için yazılar okunur hale gelir.
+ */
+export async function cropImage(source: Blob, rotation: number, crop: CropRect) {
+  const full = await rotatedCanvas(source, rotation);
+  const x = Math.round(crop.x * full.width);
+  const y = Math.round(crop.y * full.height);
+  const w = Math.max(20, Math.round(crop.w * full.width));
+  const h = Math.max(20, Math.round(crop.h * full.height));
+  const out = makeCanvas(w, h);
+  out.getContext("2d")!.drawImage(full, x, y, w, h, 0, 0, w, h);
+  return out;
+}

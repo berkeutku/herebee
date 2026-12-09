@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { KeyRound, Plus, UserRound } from "lucide-react";
+import { CircleCheck, KeyRound, Plus, UserRound } from "lucide-react";
+import { ClassProgramCard, GradeCheckCard, NewTermCard } from "@/components/ClassNotices";
 import {
   AbsenceCard,
   NextClassCard,
@@ -15,13 +16,16 @@ import { findNextClass, weekSummary } from "@/lib/dashboard";
 import { courseStats, loadAttendance, loadCourses, occurrences } from "@/lib/data";
 import { PREF_LABELS, readPrefs } from "@/lib/notify-prefs";
 import { recoveryMeta } from "@/lib/recovery";
+import { findClassProgram } from "@/lib/shared-program";
+import { nextGrade, termLabel, termOf } from "@/lib/term";
 import { getUser } from "@/lib/supabase/server";
 import { formatDateTr, hhmm, istanbulParts } from "@/lib/time";
 import { ICON } from "@/lib/ui";
 
 export const metadata = { title: "Bugün" };
 
-export default async function TodayPage() {
+export default async function TodayPage({ searchParams }: PageProps<"/panel">) {
+  const { sinif } = await searchParams;
   const { supabase, user } = await getUser();
   const meta = user?.user_metadata ?? {};
   const profileDone = Boolean(meta.department && meta.grade);
@@ -43,6 +47,16 @@ export default async function TodayPage() {
   const prefs = readPrefs(meta);
   const nextRecord =
     next?.kind === "now" ? todays.find((o) => o.slot.id === next.slot.id)?.record : undefined;
+
+  // Dönem ve sınıf: yeni dönemde eski program, yeni eğitim yılında sınıf onayı
+  const term = termOf(now.date);
+  const programTerms = [...new Set(courses.map((c) => c.term).filter(Boolean))] as string[];
+  const staleTerm = programTerms.length > 0 && !programTerms.includes(term.key) ? programTerms[0] : null;
+  const grade = String(meta.grade ?? "");
+  const joinedBefore = (user?.created_at ?? "") < term.startDate;
+  const askGrade = term.season === "guz" && !!grade && meta.grade_term !== term.key && joinedBefore && !!nextGrade(grade);
+  // Hiç dersi yoksa: sınıfından biri programı paylaştı mı?
+  const classProgram = courses.length === 0 && !askGrade ? await findClassProgram(meta).catch(() => null) : null;
 
   // Kişisel özet cümlesi
   const upcoming = todays.find((o) => !o.started);
@@ -71,6 +85,21 @@ export default async function TodayPage() {
           </Link>
         )}
       </header>
+
+      {sinif === "eklendi" && (
+        <p className="alert alert-ok" role="status">
+          <CircleCheck size={16} {...ICON} className="mt-0.5 shrink-0" />
+          Sınıfının programı eklendi. Seçmeli derslerin farklıysa Program sayfasından düzenleyebilirsin.
+        </p>
+      )}
+      {askGrade && <GradeCheckCard grade={grade} next={nextGrade(grade)} termLabel={term.label} />}
+      {staleTerm && <NewTermCard termLabel={term.label} oldLabel={termLabel(staleTerm)} />}
+      {classProgram && (
+        <ClassProgramCard
+          program={classProgram}
+          classLabel={[meta.department, meta.grade].filter(Boolean).join(" · ")}
+        />
+      )}
 
       {/* Eski hesaplar: kayıt sırasında kurtarma kodu almamış olanlar */}
       {!recoveryMeta(user).hb_recovery && (

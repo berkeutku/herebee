@@ -2,6 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { insertCourse } from "@/lib/course-insert";
+import { countClassProgramUse, findClassProgram, publishClassProgram } from "@/lib/shared-program";
 import { getUser } from "@/lib/supabase/server";
 
 export type ImportSlot = { weekday: number; start: string; end: string; room: string | null };
@@ -13,7 +16,10 @@ export type ImportCourse = {
   existingId: string | null; // mevcut derse eklenecekse
   slots: ImportSlot[];
 };
-export type ImportResult = { ok?: { created: number; slotsAdded: number; skipped: number }; error?: string };
+export type ImportResult = {
+  ok?: { created: number; slotsAdded: number; skipped: number; shared?: "created" | "updated" | "kept" | "skipped" | "error" };
+  error?: string;
+};
 
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const COLORS = ["#6D45D9", "#F5B521", "#E8577E", "#2F80ED", "#1F9D61", "#F2994A", "#5B6CF0", "#D9434B", "#14A3A3", "#8A8395"];
@@ -25,7 +31,7 @@ const key = (s: { weekday: number; start_time?: string; end_time?: string; start
  * Sunucu tarafında tekrar doğrular ve aynı saati iki kez eklemez.
  * Yüklenen dosya buraya gelmez; sadece onaylanan ders bilgileri gelir.
  */
-export async function saveImportedCourses(courses: ImportCourse[]): Promise<ImportResult> {
+export async function saveImportedCourses(courses: ImportCourse[], opts: { share?: boolean } = {}): Promise<ImportResult> {
   const { supabase, user } = await getUser();
   if (!user) redirect("/giris");
   if (!Array.isArray(courses) || courses.length === 0) return { error: "Kaydedilecek ders seçmedin." };
@@ -45,6 +51,31 @@ export async function saveImportedCourses(courses: ImportCourse[]): Promise<Impo
     }
   }
 
+  const stored = await storeCourses(supabase, courses);
+  if (stored.error) return { error: stored.error };
+
+  // Sınıf arkadaşlarıyla paylaş: yalnızca ders bilgileri, kimin paylaştığı gösterilmez
+  let shared: NonNullable<ImportResult["ok"]>["shared"] = "skipped";
+  if (opts.share) {
+    shared = await publishClassProgram(
+      user.id,
+      user.user_metadata,
+      courses.map((c) => ({
+        name: c.name.trim().slice(0, 120),
+        code: c.code?.trim().slice(0, 20) || null,
+        instructor: c.instructor?.trim().slice(0, 120) || null,
+        absence_limit: c.absence_limit,
+        slots: c.slots.map((s) => ({ weekday: s.weekday, start: s.start, end: s.end, room: s.room?.trim().slice(0, 40) || null })),
+      })),
+    );
+  }
+
+  revalidatePath("/panel", "layout");
+  return { ok: { ...stored.ok!, shared } };
+}
+
+/** Dersleri kaydeder (aynı ders saati iki kez eklenmez). Önizleme ve sınıf programı ortak kullanır. */
+async function storeCourses(supabase: SupabaseClient, courses: ImportCourse[]): Promise<ImportResult> {
   const { data: existing } = await supabase.from("hb_courses").select("id, hb_slots(weekday, start_time, end_time)");
   const existingMap = new Map((existing ?? []).map((c) => [c.id as string, c]));
   let colorIndex = existing?.length ?? 0;
@@ -60,23 +91,15 @@ export async function saveImportedCourses(courses: ImportCourse[]): Promise<Impo
     );
 
     if (!courseId) {
-      const base = {
+      const res = await insertCourse(supabase, {
         name: c.name.trim().slice(0, 120),
         code: c.code?.trim().slice(0, 20) || null,
         color: COLORS[colorIndex++ % COLORS.length],
         absence_limit: c.absence_limit,
-      };
-      let res = await supabase
-        .from("hb_courses")
-        .insert({ ...base, instructor: c.instructor?.trim().slice(0, 120) || null })
-        .select("id")
-        .single();
-      // instructor sütunu henüz eklenmemişse onsuz kaydet
-      if (res.error && /instructor/i.test(res.error.message)) {
-        res = await supabase.from("hb_courses").insert(base).select("id").single();
-      }
-      if (res.error || !res.data) return { error: `${c.name}: ders kaydedilemedi (${res.error?.message ?? ""}).` };
-      courseId = res.data.id as string;
+        instructor: c.instructor?.trim().slice(0, 120) || null,
+      });
+      if (!res.id) return { error: `${c.name}: ders kaydedilemedi (${res.error ?? ""}).` };
+      courseId = res.id;
       created++;
     }
 
@@ -97,6 +120,22 @@ export async function saveImportedCourses(courses: ImportCourse[]): Promise<Impo
     }
   }
 
-  revalidatePath("/panel", "layout");
   return { ok: { created, slotsAdded, skipped } };
+}
+
+/** "Sınıfının programı hazır": paylaşılmış programı kullanıcının programına ekler. */
+export async function addClassProgram(programId: string) {
+  const { supabase, user } = await getUser();
+  if (!user) redirect("/giris");
+  // Yalnızca kendi sınıfının programı eklenebilir
+  const program = await findClassProgram(user.user_metadata);
+  if (!program || program.id !== programId) redirect("/panel");
+  const res = await storeCourses(
+    supabase,
+    program.courses.map((c) => ({ ...c, existingId: null })),
+  );
+  if (res.error) redirect(`/panel?sinif=hata`);
+  await countClassProgramUse(program.id, program.use_count);
+  revalidatePath("/panel", "layout");
+  redirect("/panel?sinif=eklendi");
 }

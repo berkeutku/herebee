@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { DEFAULT_PREFS, type NotifyPrefs } from "@/lib/notify-prefs";
 import { readProfile } from "@/lib/profile";
+import { termOf } from "@/lib/term";
 import { istanbulParts, shiftDate } from "@/lib/time";
 import { createClient } from "@/lib/supabase/server";
 
@@ -19,7 +20,8 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   const { value, error } = readProfile(formData);
   if (error) return { error };
 
-  const { error: upErr } = await supabase.auth.updateUser({ data: value });
+  // Sınıf bu dönem için onaylanmış sayılır (yeni dönem hatırlatması tekrar sorulmaz)
+  const { error: upErr } = await supabase.auth.updateUser({ data: { ...value, grade_term: termOf(istanbulParts().date).key } });
   if (upErr) return { error: "Kaydedemedik Bee: " + upErr.message };
 
   revalidatePath("/panel", "layout");

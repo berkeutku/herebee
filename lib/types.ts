@@ -16,6 +16,7 @@ export type Course = {
   color: string;
   absence_limit: number;
   created_at: string;
+  term?: string | null; // "2026-2027-guz"
   hb_slots: Slot[];
 };
 

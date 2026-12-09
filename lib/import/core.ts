@@ -178,6 +178,20 @@ export function fixRange(times: string[]): string[] {
     const alt = `0${times[0].slice(1)}`;
     if (toMin(alt) < toMin(times[1])) return [alt, ...times.slice(1)];
   }
+  // OCR saatteki 1'i 2 ya da 7 okuyabiliyor ("11:00" → "22:00"). Başlangıç bitişten sonraysa,
+  // saat hanelerindeki bu karışıklıkları düzeltip makul süreli (20 dk - 4 saat) tek bir seçenek arıyoruz.
+  if (times.length >= 2 && toMin(times[0]) >= toMin(times[1])) {
+    const [h, m] = times[0].split(":");
+    const opts = (ch: string) => (ch === "2" || ch === "7" || ch === "4" ? [ch, "1"] : [ch]);
+    const found = new Set<string>();
+    for (const a of opts(h[0]))
+      for (const b of opts(h[1])) {
+        const t = `${a}${b}:${m}`;
+        const d = toMin(times[1]) - toMin(t);
+        if (Number(a + b) < 24 && d >= 20 && d <= 240) found.add(t);
+      }
+    if (found.size === 1) return [[...found][0], ...times.slice(1)];
+  }
   return times;
 }
 
@@ -208,6 +222,8 @@ const ROOM_WORD_RE = new RegExp(
 const ROOM_CODE_RE = new RegExp(
   `(?<![${L}\\d])([A-ZÇĞİÖŞÜ]{1,2}\\d?\\s?-\\s?\\d{1,4}[A-Z]?|[A-ZÇĞİÖŞÜ]\\d{2,4}[A-Z]?|[A-Z]{1,2}\\s\\d{2,4})(?![${L}\\d])`,
 );
+/** "(B-202)" satırının OCR hali: "(8-202)" / "18-202)" */
+const OCR_ROOM_RE = /^\s*[(1]?8\s?-\s?(\d{2,4}[A-Z]?)\)\s*$/;
 const GROUP_RE = new RegExp(`(?<![${L}])(gr(up)?|şube|sube|grup)\\.?\\s?\\d+(?!\\d)`, "i");
 
 export type CellContent = {
@@ -297,9 +313,9 @@ export function parseCellText(raw: string): CellContent {
       return acc;
     }, [])
     .map((l) => fixOcrWords(l))
-    .filter((l) => l && /\p{L}/u.test(l)) // harf içermeyen satırlar (çizgi, sayı) gürültüdür
+    .filter((l) => l && (/\p{L}/u.test(l) || OCR_ROOM_RE.test(l))) // harf içermeyen satırlar (çizgi, sayı) gürültüdür
     // "ki", "!" gibi kırıntılar (ama "B-204", "Z12" gibi derslik/kod satırları değil)
-    .filter((l, _i, all) => all.length === 1 || (l.match(/\p{L}/gu)?.length ?? 0) > 2 || ROOM_CODE_RE.test(l) || CODE_RE.test(l));
+    .filter((l, _i, all) => all.length === 1 || (l.match(/\p{L}/gu)?.length ?? 0) > 2 || ROOM_CODE_RE.test(l) || CODE_RE.test(l) || OCR_ROOM_RE.test(l));
 
   let instructor: string | null = null;
   let room: string | null = null;
@@ -338,6 +354,13 @@ export function parseCellText(raw: string): CellContent {
       room = clean(labeled[2]);
       const before = clean(l.slice(0, labeled.index));
       return before ? [before] : [];
+    }
+    // "(B-202)" OCR'da "(8-202)" ya da "18-202)" okunabiliyor: parantezli, rakamla başlayan derslik
+    const ocrRoom = l.match(OCR_ROOM_RE);
+    if (ocrRoom) {
+      room = `B-${ocrRoom[1]}`;
+      notes.push(`Derslik "${clean(l)}" okundu, "${room}" olarak düzeltildi. Kontrol et.`);
+      return [];
     }
     const paren = l.match(/\(([^)]{1,20})\)/);
     if (paren && (ROOM_CODE_RE.test(paren[1]) || ROOM_WORD_RE.test(paren[1]))) {
@@ -1149,8 +1172,16 @@ export function analyzeGradeGrid(g: Grid, grade: number | null): ParseResult | n
   let inferred = false;
   let day = 0;
   let prevStart = -1;
+  const rowTimes = (r: number) => (timeCol >= 0 && isTimeLabel(text(r, timeCol)) ? fixRange(findTimes(text(r, timeCol))) : []);
+  // Günün ilk saati (ör. 08:00): gün sütunu okunamazsa yeni gün, saat buraya döndüğünde başlar.
+  // Yalnızca "saat geriye gitti" demek yetmez: tek bir yanlış okunan saat (11:00 → 22:00) günü kaydırırdı.
+  let firstStart = Infinity;
   for (let r = header.row + 1; r < g.rows; r++) {
-    const times = timeCol >= 0 && isTimeLabel(text(r, timeCol)) ? fixRange(findTimes(text(r, timeCol))) : [];
+    const t = rowTimes(r);
+    if (t.length) firstStart = Math.min(firstStart, toMin(t[0]));
+  }
+  for (let r = header.row + 1; r < g.rows; r++) {
+    const times = rowTimes(r);
     if (times.length) {
       const end = times[1] && toMin(times[1]) > toMin(times[0]) ? times[1] : null;
       rowTime[r] = { start: times[0], end };
@@ -1159,7 +1190,7 @@ export function analyzeGradeGrid(g: Grid, grade: number | null): ParseResult | n
     else if (times.length) {
       // Gün sütunu okunamadı: saat başa döndüğünde (20:00 → 08:00) yeni gün başlar
       const st = toMin(times[0]);
-      if (st < prevStart || day === 0) day++;
+      if (day === 0 || (st < prevStart && st <= firstStart + 60)) day++;
       prevStart = st;
       rowDay[r] = day <= 7 ? day : null;
       inferred = true;

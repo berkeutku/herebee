@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronRight, FileText, KeyRound, LogOut } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
-import { DeleteAccountForm, NotifyForm, PasswordForm, SchoolForm } from "@/components/ProfileForms";
+import { DeleteAccountForm, FeedbackForm, NotifyForm, PasswordForm, SchoolForm } from "@/components/ProfileForms";
 import { recoveryMeta } from "@/lib/recovery";
 import { ThemeSection } from "@/components/ThemeToggle";
 import { inExamMode, readPrefs } from "@/lib/notify-prefs";
@@ -76,6 +76,8 @@ export default async function ProfilePage() {
           <ChevronRight size={18} {...ICON} className="shrink-0 text-subtle" />
         </Link>
       </section>
+
+      <FeedbackForm />
 
       <DeleteAccountForm />
 

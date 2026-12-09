@@ -33,7 +33,9 @@ import {
   invertDarkCells,
   normalizeBoxes,
   prepareImage,
+  cropImage,
   type Box,
+  type CropRect,
 } from "./image";
 import { ocrCells, ocrTokens, readPdf, readSpreadsheet, type Progress } from "./readers";
 import type { DetectedGrid } from "./image";
@@ -256,7 +258,7 @@ async function processCanvasOrBlob(source: Blob | HTMLCanvasElement, rotation: n
 
 export async function importFile(
   file: File,
-  opts: { rotation?: number; grade?: number | null; onProgress: Progress },
+  opts: { rotation?: number; grade?: number | null; crop?: CropRect | null; onProgress: Progress },
 ): Promise<ImportOutput> {
   const kind = sourceKind(file);
   const { onProgress } = opts;
@@ -339,7 +341,10 @@ export async function importFile(
   }
 
   // Görüntü
-  const r = await processCanvasOrBlob(file, opts.rotation ?? 0, onProgress, ctx.grade);
+  // Alan seçildiyse yalnızca o kısım okunur (döndürme kırpmadan önce uygulanır)
+  const source = opts.crop ? await cropImage(file, opts.rotation ?? 0, opts.crop) : file;
+  const r = await processCanvasOrBlob(source, opts.crop ? 0 : (opts.rotation ?? 0), onProgress, ctx.grade);
+  if (opts.crop) r.steps.unshift("Seçtiğin alan kesildi ve büyütüldü");
   const result = analyzeTokens(r.tokens, r.grid, r.boxes, ctx);
   keepLazy(r.lazy, 0);
   return {

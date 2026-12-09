@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAnswerToken } from "@/lib/answer-token";
+import { missingColumn } from "@/lib/data";
+import { holidayOn, isHolidayClass } from "@/lib/holidays";
 import { pickIndex, messageAt, type NotifyKind } from "@/lib/messages";
 import { claimMessage, sendToUser } from "@/lib/notify";
 import { inExamMode, readPrefs } from "@/lib/notify-prefs";
@@ -23,7 +25,7 @@ type SlotRow = {
   start_time: string;
   end_time: string;
   room: string | null;
-  hb_courses: { name: string; created_at: string } | null;
+  hb_courses: { name: string; created_at: string; archived?: boolean } | null;
 };
 
 const hm = (t: string) => t.slice(0, 5);
@@ -60,13 +62,22 @@ export async function GET(request: NextRequest) {
   const userIds = [...new Set((subRows ?? []).map((r) => r.user_id as string))];
   if (userIds.length === 0) return NextResponse.json({ ...result, users: 0 });
 
-  const { data: allSlots, error } = await db
-    .from("hb_slots")
-    .select("id, user_id, course_id, weekday, start_time, end_time, room, hb_courses(name, created_at)")
-    .in("user_id", userIds);
+  const cols = "id, user_id, course_id, weekday, start_time, end_time, room";
+  const first = await db.from("hb_slots").select(`${cols}, hb_courses(name, created_at, archived)`).in("user_id", userIds);
+  let allSlots: unknown = first.data;
+  let error = first.error;
+  if (missingColumn(error)) {
+    const old = await db.from("hb_slots").select(`${cols}, hb_courses(name, created_at)`).in("user_id", userIds);
+    allSlots = old.data;
+    error = old.error;
+  }
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  const slots = (allSlots as unknown as SlotRow[]).filter((s) => s.hb_courses);
-  const todays = slots.filter((s) => s.weekday === now.weekday);
+  // Arşivlenmiş (geçen dönemin) dersleri için bildirim gitmez
+  const slots = (allSlots as unknown as SlotRow[]).filter((s) => s.hb_courses && !s.hb_courses.archived);
+  // Resmi tatile denk gelen dersler için hatırlatma ve "Derse gittin mi?" gitmez
+  const holiday = holidayOn(now.date);
+  if (holiday) result.holiday = holiday.name;
+  const todays = slots.filter((s) => s.weekday === now.weekday && !isHolidayClass(now.date, timeToMinutes(s.start_time)));
 
   // Kullanıcı tercihleri (bildirim ayarları, sınav modu)
   const metas = new Map<string, Record<string, unknown>>();
@@ -246,6 +257,7 @@ async function weekStats(
       const created = istanbulParts(new Date(s.hb_courses!.created_at)).date;
       if (day.date < created) continue;
       if (back === 0 && timeToMinutes(s.end_time) > nowMin) continue;
+      if (isHolidayClass(day.date, timeToMinutes(s.start_time))) continue;
       total++;
       if (!answeredKeys.has(`${s.id}|${day.date}`)) unanswered++;
     }

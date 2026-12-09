@@ -2,7 +2,9 @@ import ImportWizard from "@/components/import/ImportWizard";
 import PageHeader from "@/components/PageHeader";
 import SetupNotice from "@/components/SetupNotice";
 import { loadCourses } from "@/lib/data";
+import { ClassProgramCard } from "@/components/ClassNotices";
 import { gradeOfProfile } from "@/lib/import/core";
+import { classKey, findClassProgram } from "@/lib/shared-program";
 import { getUser } from "@/lib/supabase/server";
 
 export const metadata = { title: "Programı içe aktar" };
@@ -21,14 +23,24 @@ export default async function ImportPage() {
     slots: c.hb_slots.map((s) => ({ weekday: s.weekday, start: s.start_time.slice(0, 5), end: s.end_time.slice(0, 5) })),
   }));
 
+  const meta = user?.user_metadata ?? {};
+  const classProgram = courses.length === 0 ? await findClassProgram(meta).catch(() => null) : null;
+  // Paylaşım yalnızca okul bilgileri tamamsa mümkün
+  const shareLabel = classKey(meta) ? [meta.department, meta.grade].filter(Boolean).join(" · ") : null;
+
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader
         title="Programı içe aktar"
         description="Ders programının görselini, PDF'ini veya Excel dosyasını yükle; dersleri senin için çıkaralım."
         back={{ href: "/panel/program", label: "Program" }}
       />
-      <ImportWizard existing={existing} profileGrade={gradeOfProfile(String(user?.user_metadata?.grade ?? ""))} />
+      {classProgram && shareLabel && <ClassProgramCard program={classProgram} classLabel={shareLabel} />}
+      <ImportWizard
+        existing={existing}
+        profileGrade={gradeOfProfile(String(meta.grade ?? ""))}
+        shareLabel={shareLabel}
+      />
     </div>
   );
 }

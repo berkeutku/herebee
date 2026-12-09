@@ -1,12 +1,32 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Attendance, Course, Slot } from "./types";
+import { isHolidayClass } from "./holidays";
 import { istanbulParts, shiftDate, timeToMinutes } from "./time";
 
+const SLOT_COLS = "hb_slots(id, course_id, weekday, start_time, end_time, room)";
+
+/** Sütun henüz eklenmemiş mi (06 SQL çalıştırılmadıysa) */
+export const missingColumn = (e: { message?: string; code?: string } | null) =>
+  !!e && (e.code === "42703" || /column .* does not exist/i.test(e.message ?? ""));
+
+/** Bu dönemin (arşivlenmemiş) dersleri */
 export async function loadCourses(supabase: SupabaseClient) {
-  const { data, error } = await supabase
+  const first = await supabase
     .from("hb_courses")
-    .select("id, name, code, color, absence_limit, created_at, hb_slots(id, course_id, weekday, start_time, end_time, room)")
+    .select(`id, name, code, color, absence_limit, created_at, term, ${SLOT_COLS}`)
+    .eq("archived", false)
     .order("name");
+  let data: unknown = first.data;
+  let error = first.error;
+  if (missingColumn(error)) {
+    // Dönem sütunları yoksa eski davranış: tüm dersler
+    const old = await supabase
+      .from("hb_courses")
+      .select(`id, name, code, color, absence_limit, created_at, ${SLOT_COLS}`)
+      .order("name");
+    data = old.data;
+    error = old.error;
+  }
   if (error) throw new Error(error.message);
   const courses = (data ?? []) as Course[];
   courses.forEach((c) =>
@@ -48,6 +68,8 @@ export function occurrences(courses: Course[], attendance: Attendance[], daysBac
       if (day.date < createdDate) continue;
       for (const slot of course.hb_slots) {
         if (slot.weekday !== day.weekday) continue;
+        // Resmi tatile denk gelen ders yapılmamış sayılır: listede ve hesaplarda yer almaz
+        if (isHolidayClass(day.date, timeToMinutes(slot.start_time))) continue;
         const started = back > 0 || timeToMinutes(slot.start_time) <= now.minutes;
         result.push({
           slot,

@@ -2,6 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { insertCourse } from "@/lib/course-insert";
+import { GRADES } from "@/lib/departments";
+import { termOf } from "@/lib/term";
+import { istanbulParts } from "@/lib/time";
 import { answerReply } from "@/lib/notify";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getUser } from "@/lib/supabase/server";
@@ -58,13 +62,9 @@ export async function saveCourse(
       .eq("id", courseId);
     if (error) return { error: "Ders güncellenemedi: " + error.message };
   } else {
-    const { data, error } = await supabase
-      .from("hb_courses")
-      .insert({ name, code, color, absence_limit: limit })
-      .select("id")
-      .single();
-    if (error || !data) return { error: "Ders eklenemedi: " + (error?.message ?? "") };
-    courseId = data.id;
+    const res = await insertCourse(supabase, { name, code, color, absence_limit: limit });
+    if (!res.id) return { error: "Ders eklenemedi: " + (res.error ?? "") };
+    courseId = res.id;
   }
 
   // Saatleri güncelle: değişmeyenleri koru (geçmiş yoklamalar bağlı kalsın),
@@ -155,4 +155,59 @@ export async function clearAttendance(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   if (id) await supabase.from("hb_attendance").delete().eq("id", id);
   revalidatePath("/panel", "layout");
+}
+
+/* ---------------- Yeni dönem ---------------- */
+
+/** Geçen dönemin programını arşivler (yoklama geçmişi silinmez) ve yeni programı aktarmaya gönderir. */
+export async function archiveProgram() {
+  const { supabase, user } = await getUser();
+  if (!user) redirect("/giris");
+  const { error } = await supabase.from("hb_courses").update({ archived: true }).eq("archived", false);
+  if (error) redirect("/panel?donem=hata");
+  revalidatePath("/panel", "layout");
+  redirect("/panel/program/aktar");
+}
+
+/** Program yeni dönemde de aynı: dersler bu döneme taşınır. */
+export async function keepProgram() {
+  const { supabase, user } = await getUser();
+  if (!user) redirect("/giris");
+  await supabase.from("hb_courses").update({ term: termOf(istanbulParts().date).key }).eq("archived", false);
+  revalidatePath("/panel", "layout");
+  redirect("/panel");
+}
+
+/** Yeni eğitim yılında sınıf onayı ("hâlâ 3. sınıf mısın?") */
+export async function confirmGrade(formData: FormData) {
+  const { supabase, user } = await getUser();
+  if (!user) redirect("/giris");
+  const grade = String(formData.get("grade") ?? "");
+  if (!(GRADES as readonly string[]).includes(grade)) redirect("/panel");
+  await supabase.auth.updateUser({ data: { grade, grade_term: termOf(istanbulParts().date).key } });
+  revalidatePath("/panel", "layout");
+  redirect("/panel");
+}
+
+/* ---------------- Geri bildirim ---------------- */
+
+export type FeedbackState = { ok?: string; error?: string };
+
+export async function sendFeedback(_prev: FeedbackState, formData: FormData): Promise<FeedbackState> {
+  const { supabase, user } = await getUser();
+  if (!user) redirect("/giris");
+  const kind = String(formData.get("kind") ?? "oneri");
+  const message = String(formData.get("message") ?? "").trim();
+  if (!["oneri", "hata", "diger"].includes(kind)) return { error: "Tür seç." };
+  if (message.length < 3) return { error: "Biraz daha yaz, Bee." };
+  if (message.length > 2000) return { error: "En fazla 2000 karakter yazabilirsin." };
+  const { error } = await supabase.from("hb_feedback").insert({
+    user_id: user.id,
+    kind,
+    message,
+    page: String(formData.get("page") ?? "").slice(0, 200) || null,
+    user_agent: String(formData.get("ua") ?? "").slice(0, 300) || null,
+  });
+  if (error) return { error: "Gönderilemedi: " + error.message };
+  return { ok: "Teşekkürler Bee! Mesajın bize ulaştı." };
 }
