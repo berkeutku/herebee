@@ -1,7 +1,83 @@
 // HEREBEE service worker: bildirimleri gösterir ve buton cevaplarını gönderir.
 
-self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+// Çevrimdışı destek:
+// - Panel sayfaları önce internetten alınır; alınamazsa son görülen hali gösterilir.
+// - O da yoksa /offline.html ("Bee, internet gitti") açılır.
+// - Uygulama dosyaları (/_next/static) adları değişmediği için önbellekten verilir.
+// Kurtarma kodu sayfası güvenlik için hiç saklanmaz; çıkış yapınca saklanan sayfalar silinir.
+const PAGES = "hb-pages-v1";
+const ASSETS = "hb-assets-v1";
+const SHELL = ["/offline.html", "/icon-192.png"];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches
+      .open(ASSETS)
+      .then((c) => c.addAll(SHELL))
+      .catch(() => {})
+      .then(() => self.skipWaiting()),
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("hb-") && k !== PAGES && k !== ASSETS).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+const cacheablePage = (url) => url.pathname.startsWith("/panel") && !url.pathname.startsWith("/panel/kurtarma");
+
+async function handleNavigation(request) {
+  const url = new URL(request.url);
+  try {
+    const res = await fetch(request);
+    const final = new URL(res.url || request.url);
+    // Oturum kapandıysa (giriş sayfasına yönlendirildiyse) bu telefonda saklanan panel sayfalarını sil
+    if (res.redirected && (final.pathname === "/" || final.pathname === "/giris")) {
+      await caches.delete(PAGES);
+    } else if (res.ok && cacheablePage(url) && final.pathname === url.pathname) {
+      const copy = res.clone();
+      caches.open(PAGES).then((c) => c.put(url.pathname, copy)).catch(() => {});
+    }
+    return res;
+  } catch {
+    const cached = cacheablePage(url) ? await caches.match(url.pathname, { cacheName: PAGES }) : null;
+    if (cached) return cached;
+    return (await caches.match("/offline.html")) || new Response("Bağlantı yok", { status: 503, headers: { "content-type": "text/plain; charset=utf-8" } });
+  }
+}
+
+async function handleAsset(request) {
+  const cached = await caches.match(request, { cacheName: ASSETS });
+  if (cached) return cached;
+  const res = await fetch(request);
+  if (res.ok) {
+    const copy = res.clone();
+    caches.open(ASSETS).then((c) => c.put(request, copy)).catch(() => {});
+  }
+  return res;
+}
+
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  if (request.mode === "navigate") {
+    event.respondWith(handleNavigation(request));
+  } else if (url.pathname.startsWith("/_next/static/") || /\.(?:png|svg|woff2)$/.test(url.pathname)) {
+    event.respondWith(handleAsset(request));
+  }
+});
+
+// Çıkış yapılınca sayfa bu mesajı gönderir
+self.addEventListener("message", (event) => {
+  if (event.data === "hb-clear-pages") event.waitUntil(caches.delete(PAGES));
+});
 
 self.addEventListener("push", (event) => {
   let msg = { title: "HEREBEE", body: "" };

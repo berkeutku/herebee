@@ -4,6 +4,7 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/inter";
 import "./globals.css";
 import { THEME_BOOT } from "@/lib/theme";
+import OfflineSupport from "@/components/OfflineSupport";
 
 export const metadata: Metadata = {
   title: {
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-full flex-col font-sans text-[15px] leading-relaxed">
         {children}
+        <OfflineSupport />
         {/* Çerezsiz, anonim ziyaret istatistiği (Vercel Web Analytics) */}
         <Analytics />
       </body>

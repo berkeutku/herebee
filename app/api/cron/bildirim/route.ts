@@ -4,6 +4,7 @@ import { createAnswerToken } from "@/lib/answer-token";
 import { missingColumn } from "@/lib/data";
 import { holidayOn, isHolidayClass } from "@/lib/holidays";
 import { pickIndex, messageAt, type NotifyKind } from "@/lib/messages";
+import { recordHeartbeat } from "@/lib/heartbeat";
 import { claimMessage, sendToUser } from "@/lib/notify";
 import { inExamMode, readPrefs } from "@/lib/notify-prefs";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -33,7 +34,8 @@ const info = (s: SlotRow) => `${s.hb_courses!.name} · ${hm(s.start_time)}${s.ro
 const inRange = (m: number, [a, b]: number[]) => m >= a && m < b;
 
 /**
- * Zamanlayıcı (Supabase cron) bu adresi her dakika çağırır.
+ * Zamanlayıcı (Supabase cron) bu adresi her dakika çağırır. Her çalışma hb_cron_heartbeat'e yazılır;
+ * /api/durum bu kayda bakarak zamanlayıcının durup durmadığını söyler.
  * Her bildirim türü kendi saat aralığında ve günde bir kez gider.
  */
 export async function GET(request: NextRequest) {
@@ -60,7 +62,10 @@ export async function GET(request: NextRequest) {
   const { data: subRows, error: subErr } = await db.from("hb_push_subscriptions").select("user_id");
   if (subErr) return NextResponse.json({ error: subErr.message }, { status: 500 });
   const userIds = [...new Set((subRows ?? []).map((r) => r.user_id as string))];
-  if (userIds.length === 0) return NextResponse.json({ ...result, users: 0 });
+  if (userIds.length === 0) {
+    if (!at) await recordHeartbeat(db, { ...result, users: 0 });
+    return NextResponse.json({ ...result, users: 0 });
+  }
 
   const cols = "id, user_id, course_id, weekday, start_time, end_time, room";
   const first = await db.from("hb_slots").select(`${cols}, hb_courses(name, created_at, archived)`).in("user_id", userIds);
@@ -180,6 +185,8 @@ export async function GET(request: NextRequest) {
     }
   }
 
+  // Test çağrıları (?at=) gerçek çalışma sayılmaz
+  if (!at) await recordHeartbeat(db, { ...result, users: userIds.length });
   return NextResponse.json({ ...result, users: userIds.length });
 }
 
