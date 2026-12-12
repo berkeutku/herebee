@@ -35,6 +35,7 @@ export default function PanelNav({ mobile = false }: { mobile?: boolean }) {
             <li key={href}>
               <Link
                 href={href}
+                prefetch
                 onClick={tap(href)}
                 aria-current={active ? "page" : undefined}
                 className={`flex flex-col items-center gap-1 pt-2.5 pb-2 text-[11px] font-semibold transition-colors duration-100 active:opacity-70 ${
@@ -65,6 +66,7 @@ export default function PanelNav({ mobile = false }: { mobile?: boolean }) {
           <Link
             key={href}
             href={href}
+            prefetch
             onClick={tap(href)}
             aria-current={active ? "page" : undefined}
             className={`flex h-10 items-center gap-3 rounded-[10px] px-3 text-sm font-semibold transition-colors ${

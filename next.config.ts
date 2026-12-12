@@ -2,9 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   experimental: {
-    // Sekmeler arasında gidip gelirken sayfalar 30 saniye boyunca anında açılır.
-    // Bir cevap/değişiklik kaydedilince ilgili sayfalar zaten yenilenir.
-    staleTimes: { dynamic: 30, static: 300 },
+    // Sekmeler arasında gidip gelirken sayfalar anında açılır: ziyaret edilen sayfalar 30 sn,
+    // alt menünün önceden yüklediği sekmeler 3 dk hazır bekler. Bir cevap/değişiklik kaydedilince,
+    // aşağı çekince ya da uygulamaya geri dönünce sayfalar zaten tazelenir.
+    staleTimes: { dynamic: 30, static: 180 },
   },
   turbopack: {
     rules: {

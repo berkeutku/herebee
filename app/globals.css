@@ -210,9 +210,38 @@ html {
     transform: none;
   }
 }
+/* Sekme geçişi: gidilen yöne göre kısa bir kayma */
+.animate-slide-left {
+  animation: slide-left 220ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+.animate-slide-right {
+  animation: slide-right 220ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+@keyframes slide-left {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes slide-right {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .skeleton,
-  .animate-fade-in {
+  .animate-fade-in,
+  .animate-slide-left,
+  .animate-slide-right {
     animation: none;
   }
 }

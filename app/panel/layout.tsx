@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { LogOut } from "lucide-react";
 import Logo, { LogoMark } from "@/components/Logo";
 import PanelNav from "@/components/PanelNav";
+import PanelShell from "@/components/PanelShell";
 import { ThemeButton } from "@/components/ThemeToggle";
 import { ToastHost } from "@/components/Toast";
 import { getUser } from "@/lib/supabase/server";
@@ -67,8 +68,8 @@ export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-5 pb-28 sm:px-6 lg:px-10 lg:pt-9 lg:pb-12">
-          {children}
+        <main className="mx-auto w-full max-w-6xl flex-1 overflow-x-clip px-4 pt-5 pb-28 sm:px-6 lg:px-10 lg:pt-9 lg:pb-12">
+          <PanelShell>{children}</PanelShell>
         </main>
       </div>
 
