@@ -1,6 +1,6 @@
 "use client";
 
-import { useTransition } from "react";
+import { useOptimistic, useTransition } from "react";
 import { Ban, Check, X } from "lucide-react";
 import { clearAttendance, markAttendance } from "@/app/panel/actions";
 import type { Attendance } from "@/lib/types";
@@ -28,14 +28,21 @@ export default function AttendanceButtons({
   compact?: boolean;
 }) {
   const [pending, start] = useTransition();
+  // Cevap, sunucu kaydetmeden hemen ekranda görünür; kayıt başarısız olursa eski haline döner.
+  const [shown, setShown] = useOptimistic<Attendance | null>(record ?? null);
+  const buzz = () => {
+    if ("vibrate" in navigator) navigator.vibrate?.(10);
+  };
 
   function answer(status: "attended" | "missed" | "cancelled") {
+    buzz();
     const fd = new FormData();
     fd.set("slot_id", slotId);
     fd.set("course_id", courseId);
     fd.set("date", date);
     fd.set("status", status);
     start(async () => {
+      setShown({ id: "", course_id: courseId, slot_id: slotId, class_date: date, status });
       const toast = await markAttendance(fd);
       if (toast) showToast(toast);
     });
@@ -45,21 +52,22 @@ export default function AttendanceButtons({
     const fd = new FormData();
     fd.set("id", id);
     start(async () => {
+      setShown(null);
       await clearAttendance(fd);
     });
   }
 
-  if (record) {
-    const l = LABELS[record.status];
+  if (shown) {
+    const l = LABELS[shown.status];
     return (
       <div className="flex items-center gap-2">
-        <span className={`badge ${l.cls}`}>
+        <span className={`badge ${l.cls} animate-fade-in`}>
           <l.Icon size={13} strokeWidth={2.25} />
           {l.text}
         </span>
         <button
-          onClick={() => undo(record.id)}
-          disabled={pending}
+          onClick={() => shown.id && undo(shown.id)}
+          disabled={pending || !shown.id}
           className="text-xs font-semibold text-subtle underline-offset-2 hover:text-ink hover:underline disabled:opacity-50"
         >
           Değiştir
@@ -70,7 +78,7 @@ export default function AttendanceButtons({
 
   const size = compact ? "btn-sm" : "";
   return (
-    <div className={`flex flex-wrap gap-2 ${pending ? "pointer-events-none opacity-60" : ""}`}>
+    <div className={`flex flex-wrap gap-2 ${pending ? "pointer-events-none" : ""}`}>
       <button
         onClick={() => answer("attended")}
         className={`btn ${compact ? "btn-secondary hover:border-ok/40 hover:bg-ok-soft" : "btn-ok"} ${size}`}

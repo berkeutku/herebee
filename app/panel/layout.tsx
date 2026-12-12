@@ -50,7 +50,7 @@ export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobil üst çubuk */}
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-line bg-background/90 px-4 backdrop-blur lg:hidden">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-line bg-background px-4 lg:hidden">
           <Link href="/panel" className="flex items-center gap-2" aria-label="HEREBEE">
             <LogoMark size={28} />
             <span className="font-display text-[15px] font-extrabold tracking-[0.02em] text-ink">HEREBEE</span>
@@ -75,7 +75,7 @@ export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
       <ToastHost />
 
       {/* Mobil alt menü */}
-      <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
         <PanelNav mobile />
       </nav>
     </div>

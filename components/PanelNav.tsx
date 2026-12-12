@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { CalendarDays, ChartColumn, House, User } from "lucide-react";
 import { ICON } from "@/lib/ui";
 
@@ -14,7 +15,16 @@ const items = [
 
 export default function PanelNav({ mobile = false }: { mobile?: boolean }) {
   const path = usePathname();
-  const isActive = (href: string) => (href === "/panel" ? path === "/panel" : path.startsWith(href));
+  // Dokunulan sekme, sayfa gelmeden hemen seçili görünür (gerçek uygulama hissi).
+  // Sayfa değişince (path farklılaşınca) bu geçici seçim kendiliğinden geçersiz olur.
+  const [tapped, setTapped] = useState<{ href: string; from: string } | null>(null);
+  const current = tapped && tapped.from === path ? tapped.href : null;
+  const isActive = (href: string) =>
+    current ? current === href : href === "/panel" ? path === "/panel" : path.startsWith(href);
+  const tap = (href: string) => () => {
+    if (!isActive(href)) setTapped({ href, from: path });
+    if (mobile && "vibrate" in navigator) navigator.vibrate?.(8);
+  };
 
   if (mobile) {
     return (
@@ -25,12 +35,17 @@ export default function PanelNav({ mobile = false }: { mobile?: boolean }) {
             <li key={href}>
               <Link
                 href={href}
+                onClick={tap(href)}
                 aria-current={active ? "page" : undefined}
-                className={`flex flex-col items-center gap-1 pt-2.5 pb-2 text-[11px] font-semibold transition-colors ${
+                className={`flex flex-col items-center gap-1 pt-2.5 pb-2 text-[11px] font-semibold transition-colors duration-100 active:opacity-70 ${
                   active ? "text-bee-700" : "text-subtle"
                 }`}
               >
-                <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${active ? "bg-bee-50" : ""}`}>
+                <span
+                  className={`flex h-7 w-12 items-center justify-center rounded-full transition-[background-color,transform] duration-150 ${
+                    active ? "scale-100 bg-bee-50" : "scale-95"
+                  }`}
+                >
                   <Icon size={20} {...ICON} />
                 </span>
                 {label}
@@ -50,6 +65,7 @@ export default function PanelNav({ mobile = false }: { mobile?: boolean }) {
           <Link
             key={href}
             href={href}
+            onClick={tap(href)}
             aria-current={active ? "page" : undefined}
             className={`flex h-10 items-center gap-3 rounded-[10px] px-3 text-sm font-semibold transition-colors ${
               active ? "bg-bee-50 text-bee-700" : "text-muted hover:bg-tint/[0.04] hover:text-ink"

@@ -24,9 +24,10 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims: oturum anahtarını (JWT) imzasıyla yerelde doğrular, gerekirse yeniler.
+  // getUser'ın aksine her sayfa geçişinde Supabase'e ayrıca gidip gelmez; geçişler hızlanır.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub ? data.claims : null;
 
   const path = request.nextUrl.pathname;
 

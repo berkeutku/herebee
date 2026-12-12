@@ -8,7 +8,7 @@ import SetupNotice from "@/components/SetupNotice";
 import TermSummaryCard from "@/components/TermSummaryCard";
 import { buildTermSummary } from "@/lib/term-summary";
 import { courseStats, loadAttendance, loadCourses } from "@/lib/data";
-import { getUser } from "@/lib/supabase/server";
+import { getClient } from "@/lib/supabase/server";
 import { formatDateTr, hhmm, istanbulParts } from "@/lib/time";
 import { ICON } from "@/lib/ui";
 
@@ -21,7 +21,7 @@ const LEVEL = {
 } as const;
 
 export default async function AbsencePage() {
-  const { supabase } = await getUser();
+  const supabase = await getClient();
 
   let courses, attendance;
   try {

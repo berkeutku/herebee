@@ -4,7 +4,7 @@ import BeeMascot from "@/components/BeeMascot";
 import PageHeader from "@/components/PageHeader";
 import SetupNotice from "@/components/SetupNotice";
 import { loadCourses } from "@/lib/data";
-import { getUser } from "@/lib/supabase/server";
+import { getClient } from "@/lib/supabase/server";
 import { hhmm, istanbulParts, timeToMinutes, WEEKDAYS, WEEKDAYS_SHORT } from "@/lib/time";
 import { ICON } from "@/lib/ui";
 
@@ -14,7 +14,7 @@ const PX_PER_MIN = 1.1;
 const PAD = 12; // ilk/son saat etiketi kesilmesin
 
 export default async function ProgramPage() {
-  const { supabase } = await getUser();
+  const supabase = await getClient();
 
   let courses;
   try {

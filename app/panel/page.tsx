@@ -19,7 +19,7 @@ import { recoveryMeta } from "@/lib/recovery";
 import { findClassProgram } from "@/lib/shared-program";
 import { nextGrade, termLabel, termOf } from "@/lib/term";
 import { buildTermSummary, isTermEnd, percentDative } from "@/lib/term-summary";
-import { getUser } from "@/lib/supabase/server";
+import { getClient, getUser } from "@/lib/supabase/server";
 import { formatDateTr, hhmm, istanbulParts } from "@/lib/time";
 import { ICON } from "@/lib/ui";
 
@@ -27,16 +27,18 @@ export const metadata = { title: "Bugün" };
 
 export default async function TodayPage({ searchParams }: PageProps<"/panel">) {
   const { sinif } = await searchParams;
-  const { supabase, user } = await getUser();
-  const meta = user?.user_metadata ?? {};
-  const profileDone = Boolean(meta.department && meta.grade);
+  const supabase = await getClient();
+  const userP = getUser();
 
   let courses, attendance;
   try {
-    [courses, attendance] = await Promise.all([loadCourses(supabase), loadAttendance(supabase)]);
+    [courses, attendance] = await Promise.all([loadCourses(supabase), loadAttendance(supabase), userP]);
   } catch (e) {
     return <SetupNotice message={(e as Error).message} />;
   }
+  const { user } = await userP;
+  const meta = user?.user_metadata ?? {};
+  const profileDone = Boolean(meta.department && meta.grade);
 
   const now = istanbulParts();
   const occ = occurrences(courses, attendance, 7);
