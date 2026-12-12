@@ -9,3 +9,4 @@ create table if not exists public.hb_cron_heartbeat (
 
 -- Yalnızca sunucu (service role) okur ve yazar; kullanıcılara kapalı
 alter table public.hb_cron_heartbeat enable row level security;
+grant all on public.hb_cron_heartbeat to service_role;

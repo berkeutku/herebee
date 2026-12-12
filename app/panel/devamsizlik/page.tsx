@@ -5,9 +5,11 @@ import BeeMascot from "@/components/BeeMascot";
 import { remainingText } from "@/components/dashboard";
 import PageHeader from "@/components/PageHeader";
 import SetupNotice from "@/components/SetupNotice";
+import TermSummaryCard from "@/components/TermSummaryCard";
+import { buildTermSummary } from "@/lib/term-summary";
 import { courseStats, loadAttendance, loadCourses } from "@/lib/data";
 import { getUser } from "@/lib/supabase/server";
-import { formatDateTr, hhmm } from "@/lib/time";
+import { formatDateTr, hhmm, istanbulParts } from "@/lib/time";
 import { ICON } from "@/lib/ui";
 
 export const metadata = { title: "Devamsızlık" };
@@ -54,6 +56,7 @@ export default async function AbsencePage() {
   );
   const rate = totals.attended + totals.missed > 0 ? Math.round((totals.attended / (totals.attended + totals.missed)) * 100) : null;
   const danger = stats.filter((s) => s.level === "danger");
+  const summary = buildTermSummary(stats, istanbulParts().date);
   const order = { danger: 0, warning: 1, safe: 2 };
   const sorted = [...stats].sort((a, b) => order[a.level] - order[b.level] || a.remaining - b.remaining);
 
@@ -74,6 +77,8 @@ export default async function AbsencePage() {
           </div>
         ))}
       </section>
+
+      {summary && <TermSummaryCard summary={summary} />}
 
       {danger.length > 0 && (
         <section className="card flex items-center gap-4 border-miss/20 bg-miss-soft/60 p-4 sm:p-5">

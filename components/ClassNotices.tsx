@@ -1,13 +1,21 @@
-import { CalendarClock, GraduationCap, Sparkles, Users } from "lucide-react";
+import { CalendarClock, Flag, GraduationCap, Sparkles, Users } from "lucide-react";
 import { archiveProgram, confirmGrade, keepProgram } from "@/app/panel/actions";
-import { addClassProgram } from "@/app/panel/program/aktar/actions";
+import { addClassProgram, reportClassProgramAction } from "@/app/panel/program/aktar/actions";
 import type { SharedProgram } from "@/lib/shared-program";
 import { ICON } from "@/lib/ui";
 
 const DAY = ["", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
 
 /** "Sınıfının programı hazır": aynı okul, bölüm ve sınıftan biri programını paylaşmış */
-export function ClassProgramCard({ program, classLabel }: { program: SharedProgram; classLabel: string }) {
+export function ClassProgramCard({
+  program,
+  classLabel,
+  from = "panel",
+}: {
+  program: SharedProgram;
+  classLabel: string;
+  from?: "panel" | "aktar";
+}) {
   const shown = program.courses.slice(0, 6);
   const more = program.courses.length - shown.length;
   return (
@@ -48,6 +56,17 @@ export function ClassProgramCard({ program, classLabel }: { program: SharedProgr
         </form>
         <p className="text-xs text-muted">Seçmeli derslerin farklıysa ekledikten sonra silebilir ya da yenisini ekleyebilirsin.</p>
       </div>
+      <form
+        action={reportClassProgramAction.bind(null, program.id)}
+        className="flex items-center justify-between gap-3 border-t border-line px-5 py-3 sm:px-6"
+      >
+        <input type="hidden" name="from" value={from} />
+        <span className="text-xs text-muted">Dersler ya da saatler senin programınla uyuşmuyor mu?</span>
+        <button className="btn btn-ghost btn-sm shrink-0 text-muted">
+          <Flag size={14} {...ICON} />
+          Bu program yanlış
+        </button>
+      </form>
     </section>
   );
 }

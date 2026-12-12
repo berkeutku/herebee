@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { insertCourse } from "@/lib/course-insert";
-import { countClassProgramUse, findClassProgram, publishClassProgram } from "@/lib/shared-program";
+import { countClassProgramUse, findClassProgram, publishClassProgram, reportClassProgram } from "@/lib/shared-program";
 import { getUser } from "@/lib/supabase/server";
 
 export type ImportSlot = { weekday: number; start: string; end: string; room: string | null };
@@ -128,7 +128,7 @@ export async function addClassProgram(programId: string) {
   const { supabase, user } = await getUser();
   if (!user) redirect("/giris");
   // Yalnızca kendi sınıfının programı eklenebilir
-  const program = await findClassProgram(user.user_metadata);
+  const program = await findClassProgram(user.user_metadata, user.id);
   if (!program || program.id !== programId) redirect("/panel");
   const res = await storeCourses(
     supabase,
@@ -138,4 +138,14 @@ export async function addClassProgram(programId: string) {
   await countClassProgramUse(program.id, program.use_count);
   revalidatePath("/panel", "layout");
   redirect("/panel?sinif=eklendi");
+}
+
+/** "Bu program yanlış": kart bu kullanıcıya bir daha gösterilmez; yeterince bildirim gelirse kimseye gösterilmez. */
+export async function reportClassProgramAction(programId: string, formData: FormData) {
+  const { user } = await getUser();
+  if (!user) redirect("/giris");
+  await reportClassProgram(user.id, user.user_metadata, programId);
+  const from = String(formData.get("from") ?? "");
+  revalidatePath("/panel", "layout");
+  redirect(`${from === "aktar" ? "/panel/program/aktar" : "/panel"}?sinif=bildirildi`);
 }

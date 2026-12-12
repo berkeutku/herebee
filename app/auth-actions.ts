@@ -18,6 +18,7 @@ import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 import { termOf } from "@/lib/term";
 import { istanbulParts } from "@/lib/time";
 import { readProfile } from "@/lib/profile";
+import { botCheck, recordSignup, signupBlocked } from "@/lib/signup-guard";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { loginEmail, normalizeUsername, USERNAME_DOMAIN, usernameError } from "@/lib/username";
@@ -67,6 +68,12 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   if (password.length < 6) return { error: "Şifre en az 6 karakter olmalı.", ...back };
   if (password !== password2) return { error: "Şifreler birbirini tutmuyor, Bee.", ...back };
 
+  // Sahte hesap koruması
+  const bot = botCheck(formData);
+  if (bot) return { error: bot, ...back };
+  const blocked = await signupBlocked();
+  if (blocked) return { error: blocked, ...back };
+
   // Hesabı sunucuda, onaylı olarak oluştur (hiç e-posta gönderilmez).
   // Şifre kurtarma kodu da şimdi üretilir; veritabanına yalnızca özeti yazılır.
   const code = newRecoveryCode();
@@ -79,6 +86,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
     app_metadata: { hb_recovery: hashRecoveryCode(code), hb_recovery_at: new Date().toISOString() },
   });
   if (createErr) return { error: trError(createErr.message), ...back };
+  await recordSignup();
 
   // Hemen giriş yap
   const supabase = await createClient();

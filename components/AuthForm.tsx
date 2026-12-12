@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { BellRing, ChartColumn, CircleCheck, CircleX, ShieldCheck } from "lucide-react";
 import { signIn, signUp, type AuthState } from "@/app/auth-actions";
 import { ICON, stripEmoji } from "@/lib/ui";
@@ -21,6 +21,11 @@ const POINTS = [
 export default function AuthForm({ mode, notice }: { mode: "giris" | "kayit"; notice?: string }) {
   const isSignUp = mode === "kayit";
   const [state, action, pending] = useActionState<AuthState, FormData>(isSignUp ? signUp : signIn, {});
+  // Sahte hesap koruması: formun açıldığı an (sunucu çok hızlı gönderimleri reddeder)
+  const started = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (started.current && !started.current.value) started.current.value = String(Date.now());
+  }, []);
 
   return (
     <div className="grid min-h-dvh flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
@@ -71,6 +76,18 @@ export default function AuthForm({ mode, notice }: { mode: "giris" | "kayit"; no
           )}
 
           <form action={action} className="mt-8 space-y-4">
+            {isSignUp && (
+              <>
+                <input ref={started} type="hidden" name="started" defaultValue="" />
+                {/* Botlar için tuzak: insanlar bu alanı görmez */}
+                <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                  <label>
+                    Web siteniz
+                    <input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+                  </label>
+                </div>
+              </>
+            )}
             <label className="block">
               <span className="label">Kullanıcı adı</span>
               <input

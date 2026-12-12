@@ -17,7 +17,8 @@ export async function GET() {
   try {
     const db = createAdminClient();
     const { data, error } = await db.from("hb_cron_heartbeat").select("ran_at").eq("id", 1).maybeSingle();
-    if (error) return NextResponse.json({ durum: "hata", neden: "kayit okunamadi" }, { status: 503, headers });
+    if (error)
+      return NextResponse.json({ durum: "hata", neden: "kayit okunamadi", kod: error.code ?? null }, { status: 503, headers });
     if (!data) return NextResponse.json({ durum: "bekleniyor", neden: "zamanlayici henuz hic calismadi" }, { status: 503, headers });
 
     const minutes = Math.floor((Date.now() - new Date(data.ran_at).getTime()) / 60000);

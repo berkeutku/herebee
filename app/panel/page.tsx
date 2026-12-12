@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CircleCheck, KeyRound, Plus, UserRound } from "lucide-react";
+import { ChevronRight, CircleCheck, KeyRound, Plus, Sparkles, UserRound } from "lucide-react";
 import { ClassProgramCard, GradeCheckCard, NewTermCard } from "@/components/ClassNotices";
 import {
   AbsenceCard,
@@ -18,6 +18,7 @@ import { PREF_LABELS, readPrefs } from "@/lib/notify-prefs";
 import { recoveryMeta } from "@/lib/recovery";
 import { findClassProgram } from "@/lib/shared-program";
 import { nextGrade, termLabel, termOf } from "@/lib/term";
+import { buildTermSummary, isTermEnd, percentDative } from "@/lib/term-summary";
 import { getUser } from "@/lib/supabase/server";
 import { formatDateTr, hhmm, istanbulParts } from "@/lib/time";
 import { ICON } from "@/lib/ui";
@@ -42,6 +43,8 @@ export default async function TodayPage({ searchParams }: PageProps<"/panel">) {
   const todays = occ.filter((o) => o.date === now.date);
   const pending = occ.filter((o) => o.date !== now.date && !o.record).reverse();
   const stats = courseStats(courses, attendance);
+  // Dönem sonu (Ocak / Haziran): paylaşılabilir özet panelde öne çıkar
+  const termSummary = isTermEnd(now.date) ? buildTermSummary(stats, now.date) : null;
   const next = findNextClass(courses);
   const week = weekSummary(occ, courses);
   const prefs = readPrefs(meta);
@@ -56,7 +59,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/panel">) {
   const joinedBefore = (user?.created_at ?? "") < term.startDate;
   const askGrade = term.season === "guz" && !!grade && meta.grade_term !== term.key && joinedBefore && !!nextGrade(grade);
   // Hiç dersi yoksa: sınıfından biri programı paylaştı mı?
-  const classProgram = courses.length === 0 && !askGrade ? await findClassProgram(meta).catch(() => null) : null;
+  const classProgram = courses.length === 0 && !askGrade ? await findClassProgram(meta, user?.id).catch(() => null) : null;
 
   // Kişisel özet cümlesi
   const upcoming = todays.find((o) => !o.started);
@@ -92,8 +95,31 @@ export default async function TodayPage({ searchParams }: PageProps<"/panel">) {
           Sınıfının programı eklendi. Seçmeli derslerin farklıysa Program sayfasından düzenleyebilirsin.
         </p>
       )}
+      {sinif === "bildirildi" && (
+        <p className="alert alert-ok" role="status">
+          <CircleCheck size={16} {...ICON} className="mt-0.5 shrink-0" />
+          Teşekkürler Bee, bildirdin. Programını kendin aktarabilirsin: Program → İçe aktar.
+        </p>
+      )}
       {askGrade && <GradeCheckCard grade={grade} next={nextGrade(grade)} termLabel={term.label} />}
       {staleTerm && <NewTermCard termLabel={term.label} oldLabel={termLabel(staleTerm)} />}
+      {termSummary && !staleTerm && (
+        <Link
+          href="/panel/devamsizlik#ozet"
+          className="card flex items-center gap-4 border-bee-200 bg-bee-50 p-4 transition hover:border-bee-300 sm:p-5"
+        >
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-bee-600 text-white">
+            <Sparkles size={20} {...ICON} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-display font-bold text-ink">
+              Dönem bitiyor Bee. Derslerin {percentDative(termSummary.rate)} gittin.
+            </span>
+            <span className="block text-sm text-muted">Unvanın hazır: {termSummary.title}. Gör ve paylaş.</span>
+          </span>
+          <ChevronRight size={18} {...ICON} className="shrink-0 text-muted" />
+        </Link>
+      )}
       {classProgram && (
         <ClassProgramCard
           program={classProgram}
