@@ -26,8 +26,8 @@ export default function PrivacyPage() {
         <h1 className="mt-2 font-display text-[28px] leading-tight font-bold text-ink">Gizlilik ve Aydınlatma Metni</h1>
         <p className="mt-4">
           HEREBEE, üniversite öğrencilerinin ders programını ve devamsızlığını takip etmesine yardım eden ücretsiz bir
-          uygulamadır. Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında hangi verileri, neden ve
-          nasıl işlediğimizi sade bir dille anlatır.
+          uygulamadır. Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında hangi verileri, neden
+          ve nasıl işlediğimizi sade bir dille anlatır.
         </p>
 
         <H>Veri sorumlusu</H>
@@ -42,8 +42,8 @@ export default function PrivacyPage() {
         <H>Topladığımız veriler</H>
         <ul>
           <li>
-            <b>Hesap:</b> kullanıcı adın ve şifren. Şifre okunamaz biçimde (şifrelenmiş özet olarak) saklanır; biz dahil kimse
-            göremez.
+            <b>Hesap:</b> kullanıcı adın ve şifren. Şifre okunamaz biçimde (şifrelenmiş özet olarak) saklanır; biz dahil
+            kimse göremez.
           </li>
           <li>
             <b>Okul bilgileri:</b> üniversite, bölüm ve sınıf.
@@ -56,21 +56,27 @@ export default function PrivacyPage() {
             <b>Yoklama cevapların:</b> hangi derse “gittim”, “gitmedim” ya da “ders yapılmadı” dediğin.
           </li>
           <li>
-            <b>Bildirim bilgileri:</b> bildirim tercihlerin, tarayıcının sana bildirim ulaştırmak için verdiği abonelik adresi
-            ve aynı bildirimin iki kez gitmemesi için tutulan gönderim kaydı.
+            <b>Bildirim bilgileri:</b> bildirim tercihlerin, tarayıcının sana bildirim ulaştırmak için verdiği abonelik
+            adresi ve aynı bildirimin iki kez gitmemesi için tutulan gönderim kaydı.
           </li>
           <li>
             <b>Kurtarma kodu:</b> kodun kendisi değil, yalnızca doğrulamaya yarayan şifrelenmiş özeti.
           </li>
           <li>
-            <b>Sınıf programı paylaşımı:</b> programını aktarırken “Sınıf arkadaşlarımla paylaş” seçili kalırsa ders adları,
-            kodları, gün-saatler, derslikler ve öğretim elemanı adları; aynı üniversite, bölüm ve sınıftaki öğrencilere
-            hazır program olarak önerilir. Paylaşan kişinin adı ya da kullanıcı adı gösterilmez. İşareti kaldırırsan
-            paylaşılmaz.
+            <b>Sınıf programı paylaşımı:</b> programını aktarırken “Sınıf arkadaşlarımla paylaş” seçili kalırsa ders
+            adları, kodları, gün-saatler, derslikler ve öğretim elemanı adları; aynı üniversite, bölüm ve sınıftaki
+            öğrencilere hazır program olarak önerilir. Paylaşan kişinin adı ya da kullanıcı adı gösterilmez. İşareti
+            kaldırırsan paylaşılmaz.
           </li>
           <li>
-            <b>Öneri ve hata bildirimleri:</b> Profil sayfasından gönderdiğin mesaj, mesajın türü, hangi sayfadan gönderdiğin
-            ve tarayıcı bilgisi (hatayı bulabilmemiz için).
+            <b>Kampüs:</b> Kampüs&apos;te paylaştığın yazılar ve yanıtlar; kullanıcı adın, üniversiten ve bölümünle
+            birlikte, profilinde aynı üniversiteyi seçmiş öğrencilere gösterilir. Beğenilerin ve şikâyetlerin de
+            kaydedilir (şikâyet edenin kim olduğu gönderi sahibine gösterilmez). Gönderilerini istediğin an
+            silebilirsin; hesabını silersen hepsi silinir.
+          </li>
+          <li>
+            <b>Öneri ve hata bildirimleri:</b> Profil sayfasından gönderdiğin mesaj, mesajın türü, hangi sayfadan
+            gönderdiğin ve tarayıcı bilgisi (hatayı bulabilmemiz için).
           </li>
         </ul>
         <p className="mt-3">
@@ -79,12 +85,22 @@ export default function PrivacyPage() {
           önizlemede onayladığın dersler kaydedilir.
         </p>
 
+        <H>Kampüs kuralları ve içerik kaldırma</H>
+        <p className="mt-3">
+          Kampüs&apos;te paylaşılanların sorumluluğu paylaşan kullanıcıya aittir. Hakaret, kişisel bilgi, nefret
+          söylemi, spam ve hukuka aykırı içerik yasaktır. Bu tür bir gönderiyi uygulamadaki <b>Şikâyet et</b>{" "}
+          seçeneğiyle ya da yukarıdaki e-posta adresiyle bildirebilirsin; incelenip kaldırılır. Üç şikâyet alan gönderi,
+          inceleme bitene kadar otomatik olarak gizlenir. Kuralları tekrar tekrar ihlal eden hesaplar Kampüs&apos;te
+          yazamaz. Üniversite seçimi doğrulanmaz; bir gönderiyi yazanın gerçekten o okulun öğrencisi olduğunu garanti
+          etmeyiz.
+        </p>
+
         <H>Neden işliyoruz</H>
         <p className="mt-3">
-          Verileri yalnızca uygulamanın çalışması için işliyoruz: hesabını açmak, programını göstermek, ders saatinde bildirim
-          göndermek ve devamsızlığını hesaplamak. Hukuki sebep, kullandığın hizmetin sunulmasıdır (KVKK m. 5/2-c). Verilerini
-          satmıyor, reklam için kullanmıyor, başkalarıyla paylaşmıyoruz. Tek istisna, senin seçtiğin ve adın olmadan yapılan
-          sınıf programı paylaşımıdır.
+          Verileri yalnızca uygulamanın çalışması için işliyoruz: hesabını açmak, programını göstermek, ders saatinde
+          bildirim göndermek ve devamsızlığını hesaplamak. Hukuki sebep, kullandığın hizmetin sunulmasıdır (KVKK m.
+          5/2-c). Verilerini satmıyor, reklam için kullanmıyor, başkalarıyla paylaşmıyoruz. Tek istisna, senin seçtiğin
+          ve adın olmadan yapılan sınıf programı paylaşımıdır.
         </p>
 
         <H>Hizmet sağlayıcılar ve yurt dışına aktarım</H>
@@ -93,12 +109,12 @@ export default function PrivacyPage() {
             <b>Supabase:</b> veritabanı ve giriş sistemi; verilerin burada saklanır.
           </li>
           <li>
-            <b>Vercel:</b> sitenin çalıştığı sunucular ve çerezsiz, anonim ziyaret istatistiği (kaç sayfa görüntülendiği gibi
-            toplu sayılar; seni tanımlayan bilgi içermez).
+            <b>Vercel:</b> sitenin çalıştığı sunucular ve çerezsiz, anonim ziyaret istatistiği (kaç sayfa görüntülendiği
+            gibi toplu sayılar; seni tanımlayan bilgi içermez).
           </li>
           <li>
-            <b>Tarayıcı bildirim servisleri</b> (Apple, Google, Mozilla): bildirimin telefonuna ulaşması için ders adı, saat ve
-            derslik gibi bildirim içeriği bu servislerden geçer.
+            <b>Tarayıcı bildirim servisleri</b> (Apple, Google, Mozilla): bildirimin telefonuna ulaşması için ders adı,
+            saat ve derslik gibi bildirim içeriği bu servislerden geçer.
           </li>
         </ul>
         <p className="mt-3">
@@ -127,8 +143,8 @@ export default function PrivacyPage() {
           <li>İşlemeye itiraz etmek ve kanuna aykırı işleme nedeniyle zararının giderilmesini talep etmek.</li>
         </ul>
         <p className="mt-3">
-          Bilgilerinin çoğunu uygulama içinden kendin görebilir, düzeltebilir ve silebilirsin. Diğer talepler için yukarıdaki
-          e-posta adresine yazabilirsin.
+          Bilgilerinin çoğunu uygulama içinden kendin görebilir, düzeltebilir ve silebilirsin. Diğer talepler için
+          yukarıdaki e-posta adresine yazabilirsin.
         </p>
 
         <p className="mt-12 text-sm">

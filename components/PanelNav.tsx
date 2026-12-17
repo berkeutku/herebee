@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { CalendarDays, ChartColumn, House, User } from "lucide-react";
+import { CalendarDays, ChartColumn, House, MessagesSquare, User } from "lucide-react";
 import { ICON } from "@/lib/ui";
 
 const items = [
   { href: "/panel", label: "Bugün", Icon: House },
   { href: "/panel/program", label: "Program", Icon: CalendarDays },
+  { href: "/panel/kampus", label: "Kampüs", Icon: MessagesSquare },
   { href: "/panel/devamsizlik", label: "Devamsızlık", Icon: ChartColumn },
   { href: "/panel/profil", label: "Profil", Icon: User },
 ];
@@ -28,7 +29,7 @@ export default function PanelNav({ mobile = false }: { mobile?: boolean }) {
 
   if (mobile) {
     return (
-      <ul className="grid grid-cols-4 gap-1">
+      <ul className="grid grid-cols-5 gap-0.5">
         {items.map(({ href, label, Icon }) => {
           const active = isActive(href);
           return (
@@ -38,12 +39,12 @@ export default function PanelNav({ mobile = false }: { mobile?: boolean }) {
                 prefetch
                 onClick={tap(href)}
                 aria-current={active ? "page" : undefined}
-                className={`flex flex-col items-center gap-1 py-1.5 text-[11px] font-semibold transition-[color,transform] duration-150 active:scale-95 ${
+                className={`flex flex-col items-center gap-1 py-1.5 text-[10.5px] font-semibold transition-[color,transform] duration-150 active:scale-95 ${
                   active ? "text-bee-600 dark:text-bee-700" : "text-subtle"
                 }`}
               >
                 <span
-                  className={`grid h-8 w-14 place-items-center rounded-full transition-colors ${active ? "bg-bee-50" : ""}`}
+                  className={`grid h-8 w-12 place-items-center rounded-full transition-colors ${active ? "bg-bee-50" : ""}`}
                 >
                   <Icon size={21} {...ICON} strokeWidth={active ? 2.4 : 2} />
                 </span>

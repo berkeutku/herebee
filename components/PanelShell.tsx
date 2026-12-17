@@ -9,7 +9,7 @@ import { RefreshCw } from "lucide-react";
 // 2) Ana ekrandan açılan uygulamada aşağı çekip yenileme
 // 3) Uygulamaya bir süre sonra geri dönünce verileri sessizce tazeleme
 
-const TABS = ["/panel", "/panel/program", "/panel/devamsizlik", "/panel/profil"];
+const TABS = ["/panel", "/panel/program", "/panel/kampus", "/panel/devamsizlik", "/panel/profil"];
 const tabIndex = (p: string) => {
   if (p === "/panel") return 0;
   const i = TABS.findIndex((t, k) => k > 0 && p.startsWith(t));
@@ -40,7 +40,8 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
 
   useEffect(() => {
     const standalone =
-      matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone;
+      matchMedia("(display-mode: standalone)").matches ||
+      (navigator as Navigator & { standalone?: boolean }).standalone;
     if (!standalone) return;
 
     const onStart = (e: TouchEvent) => {
