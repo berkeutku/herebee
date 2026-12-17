@@ -1,11 +1,16 @@
+import PanelHero from "./PanelHero";
+
 // Sayfa şeklinde yükleme iskeletleri: dokunur dokunmaz görünür, içerik gelince yerine oturur.
 
+// Mor üst alanın iskeleti: sayfa gelince aynı yerde gerçek başlık belirir
 function Header({ wide = 56 }: { wide?: number }) {
   return (
-    <div className="space-y-2">
-      <div className="skeleton h-8" style={{ width: `${wide * 4}px`, maxWidth: "80%" }} />
-      <div className="skeleton h-4 w-72 max-w-full" />
-    </div>
+    <PanelHero>
+      <div className="space-y-2.5 pb-2">
+        <div className="h-8 rounded-lg bg-white/15" style={{ width: `${wide * 4}px`, maxWidth: "80%" }} />
+        <div className="h-4 w-64 max-w-full rounded-md bg-white/10" />
+      </div>
+    </PanelHero>
   );
 }
 
@@ -16,11 +21,17 @@ const busy = { "aria-busy": true, "aria-label": "Yükleniyor" } as const;
 export function TodaySkeleton() {
   return (
     <div className={wrap} {...busy}>
-      <div className="space-y-2">
-        <div className="skeleton h-4 w-28" />
-        <div className="skeleton h-8 w-56" />
-        <div className="skeleton h-4 w-72 max-w-full" />
-      </div>
+      <PanelHero>
+        <div className="flex flex-col items-center gap-3 pb-2">
+          <div className="h-4 w-28 self-start rounded-md bg-white/10 lg:hidden" />
+          <div className="h-8 w-52 self-start rounded-lg bg-white/15 lg:hidden" />
+          <div
+            className="mt-4 size-[212px] bg-white/8"
+            style={{ clipPath: "polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)" }}
+          />
+          <div className="h-7 w-20 rounded-lg bg-white/15" />
+        </div>
+      </PanelHero>
       <div className="card space-y-4 p-5">
         <div className="skeleton h-3 w-24" />
         <div className="skeleton h-6 w-48" />

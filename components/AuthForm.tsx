@@ -6,7 +6,7 @@ import { BellRing, ChartColumn, CircleCheck, CircleX, ShieldCheck } from "lucide
 import { signIn, signUp, type AuthState } from "@/app/auth-actions";
 import { ICON, stripEmoji } from "@/lib/ui";
 import { USERNAME_RULES } from "@/lib/username";
-import BeeMascot from "./BeeMascot";
+import HexRing from "./HexRing";
 import Logo from "./Logo";
 import ProfileFields from "./ProfileFields";
 
@@ -29,42 +29,39 @@ export default function AuthForm({ mode, notice }: { mode: "giris" | "kayit"; no
 
   return (
     <div className="grid min-h-dvh flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      {/* Marka paneli (masaüstü) */}
-      <aside className="relative hidden overflow-hidden bg-night p-10 text-white lg:flex lg:flex-col">
+      {/* Marka paneli: masaüstünde solda, telefonda üstte */}
+      <aside className="hero relative flex flex-col overflow-hidden px-5 pt-[max(12px,env(safe-area-inset-top))] pb-14 lg:px-10 lg:py-10">
         <Logo light />
-        <div className="my-auto max-w-md">
-          <div className="inline-flex rounded-2xl bg-background p-4">
-            <BeeMascot mood={isSignUp ? "happy" : "cool"} size={120} />
-          </div>
-          <h2 className="mt-8 font-display text-[34px] leading-tight font-bold">
-            Derse git.
-            <br />
-            <span className="text-honey-400">Gerisini arıya bırak.</span>
+        <div className="mx-auto mt-4 flex max-w-md flex-col items-center text-center lg:my-auto lg:items-start lg:text-left">
+          <HexRing rate={100} mood={isSignUp ? "happy" : "cool"} size={150} label="HEREBEE arısı" />
+          <p className="mt-4 text-[15px] font-medium text-white/85 lg:text-[17px]">
+            {isSignUp ? "Selam! Ben senin devamsızlık arın." : "Döndün! Peteğin seni bekliyordu."}
+          </p>
+          <h2 className="mt-6 hidden font-display text-[40px] leading-[1.02] font-bold tracking-[-0.02em] lg:block">
+            Derse git, gerisini arıya bırak.
           </h2>
-          <ul className="mt-8 space-y-3.5">
+          <ul className="mt-8 hidden space-y-3 lg:block">
             {POINTS.map(({ Icon, text }) => (
-              <li key={text} className="flex items-center gap-3 text-white/80">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10">
-                  <Icon size={16} {...ICON} />
+              <li key={text} className="flex items-center gap-3 font-medium text-white/85">
+                <span className="flex h-9 w-9 items-center justify-center rounded-[11px] bg-white/12 text-honey-300">
+                  <Icon size={17} {...ICON} />
                 </span>
                 {text}
               </li>
             ))}
           </ul>
         </div>
-        <p className="text-sm text-white/40">© {2026} HEREBEE</p>
+        <p className="mt-auto hidden text-sm text-white/50 lg:block">© 2026 HEREBEE</p>
+        <div className="hero-sheet lg:hidden" aria-hidden="true" />
       </aside>
 
       {/* Form */}
-      <main className="flex flex-col px-5 py-8 sm:px-10">
-        <div className="lg:hidden">
-          <Logo />
-        </div>
-        <div className="mx-auto my-auto w-full max-w-[400px] py-8">
-          <h1 className="font-display text-[28px] leading-tight font-bold text-ink">
+      <main className="flex flex-col px-5 pb-10 lg:px-10 lg:py-8">
+        <div className="mx-auto w-full max-w-[420px] lg:my-auto">
+          <h1 className="font-display text-[30px] leading-[1.05] font-bold text-ink">
             {isSignUp ? "Hesabını oluştur" : "Tekrar hoş geldin"}
           </h1>
-          <p className="mt-1.5 text-muted">
+          <p className="mt-2 text-muted">
             {isSignUp ? "Bir dakika sürer. E-posta istemiyoruz." : "Kullanıcı adın ve şifrenle giriş yap."}
           </p>
 
@@ -75,7 +72,7 @@ export default function AuthForm({ mode, notice }: { mode: "giris" | "kayit"; no
             </p>
           )}
 
-          <form action={action} className="mt-8 space-y-4">
+          <form action={action} className="mt-6 space-y-4">
             {isSignUp && (
               <>
                 <input ref={started} type="hidden" name="started" defaultValue="" />
@@ -119,7 +116,10 @@ export default function AuthForm({ mode, notice }: { mode: "giris" | "kayit"; no
                 <span className="flex items-baseline justify-between gap-2">
                   <span className="label">Şifre</span>
                   {!isSignUp && (
-                    <Link href="/sifre-sifirla" className="mb-1.5 text-[13px] font-semibold text-bee-700 hover:text-bee-800">
+                    <Link
+                      href="/sifre-sifirla"
+                      className="mb-1.5 text-[13px] font-semibold text-bee-700 hover:text-bee-800"
+                    >
                       Şifremi unuttum
                     </Link>
                   )}
@@ -136,7 +136,14 @@ export default function AuthForm({ mode, notice }: { mode: "giris" | "kayit"; no
               {isSignUp && (
                 <label className="block">
                   <span className="label">Şifre (tekrar)</span>
-                  <input name="password2" type="password" required minLength={6} autoComplete="new-password" className={input} />
+                  <input
+                    name="password2"
+                    type="password"
+                    required
+                    minLength={6}
+                    autoComplete="new-password"
+                    className={input}
+                  />
                 </label>
               )}
             </div>
@@ -155,8 +162,8 @@ export default function AuthForm({ mode, notice }: { mode: "giris" | "kayit"; no
 
           {isSignUp && (
             <p className="mt-4 text-xs text-muted">
-              Kayıttan sonra sana bir <b>kurtarma kodu</b> vereceğiz; şifreni unutursan onunla yenilersin. Hangi verileri
-              tuttuğumuzu{" "}
+              Kayıttan sonra sana bir <b>kurtarma kodu</b> vereceğiz; şifreni unutursan onunla yenilersin. Hangi
+              verileri tuttuğumuzu{" "}
               <Link href="/gizlilik" className="font-semibold text-bee-700 underline underline-offset-2">
                 Gizlilik ve Aydınlatma Metni
               </Link>
@@ -164,9 +171,12 @@ export default function AuthForm({ mode, notice }: { mode: "giris" | "kayit"; no
             </p>
           )}
 
-          <p className="mt-8 text-sm text-muted">
+          <p className="mt-8 text-center text-[15px] text-muted">
             {isSignUp ? "Zaten hesabın var mı? " : "Hesabın yok mu? "}
-            <Link href={isSignUp ? "/giris" : "/kayit"} className="font-semibold text-bee-700 hover:text-bee-800">
+            <Link
+              href={isSignUp ? "/giris" : "/kayit"}
+              className="font-bold text-bee-600 hover:underline dark:text-bee-700"
+            >
               {isSignUp ? "Giriş yap" : "Hesap oluştur"}
             </Link>
           </p>

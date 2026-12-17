@@ -1,313 +1,300 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  BellRing,
-  CalendarDays,
-  ChartColumn,
-  Check,
-  Download,
-  ShieldCheck,
-  Smartphone,
-  TrendingUp,
-} from "lucide-react";
+import { BellRing, CalendarDays, ChartColumn, ShieldCheck, TrendingUp } from "lucide-react";
 import BeeMascot from "@/components/BeeMascot";
-import { DashboardMock, NotificationMock, PhoneMock } from "@/components/landing";
+import { AbsenceHoney, Hex, HexDefs } from "@/components/Hex";
+import HexRing from "@/components/HexRing";
 import InstallIntro from "@/components/InstallIntro";
-import Logo from "@/components/Logo";
+import { NotificationMock, PhoneMock } from "@/components/landing";
+import Logo, { LogoMark } from "@/components/Logo";
 import { ICON } from "@/lib/ui";
 
 const FEATURES = [
   {
     Icon: BellRing,
-    title: "Ders saatinde tek dokunuş",
-    text: "Ders başlamadan hatırlatırız, başlayınca sorarız. Bildirimdeki butona dokun, yoklaman kaydolsun.",
+    title: "Ders saatinde tek soru",
+    text: "Dersten önce hatırlatırım, ders başlayınca sorarım. Bildirimdeki düğmeye dokun, uygulamayı açmana bile gerek yok.",
   },
   {
     Icon: ChartColumn,
     title: "Ders ders devamsızlık",
-    text: "Her dersin kaç hakkı kaldığını tek bakışta gör. Sınıra yaklaşınca seni önceden uyarırız.",
+    text: "Her dersin hakkı bir petek. Kaç hakkın kaldığını tek bakışta görürsün; sınıra yaklaşınca önceden haber veririm.",
   },
   {
     Icon: CalendarDays,
-    title: "Haftalık program",
-    text: "Derslerini bir kez ekle. Saat ölçekli takvim, derslikler ve renkler hazır.",
+    title: "Fotoğraftan program",
+    text: "Ders programının ekran görüntüsünü, PDF'ini ya da Excel'ini yükle. Bölüm programında sadece senin sınıfını okurum.",
   },
   {
     Icon: TrendingUp,
-    title: "Haftalık özet",
-    text: "Pazar akşamı haftanın katılım oranı gelir. Ne yaptığını görürsün, kimse yargılamaz.",
+    title: "Haftalık karne",
+    text: "Pazar akşamı haftanın katılımı gelir, dönem sonunda paylaşılabilir bir özet. Yargılamam, sadece sayarım.",
   },
 ];
 
 const STEPS = [
-  {
-    title: "Hesabını aç",
-    text: "Kullanıcı adı, şifre, üniversite ve bölüm. E-posta istemiyoruz.",
-  },
-  {
-    title: "Programını ekle",
-    text: "Dersleri gün ve saatleriyle gir, her dersin devamsızlık hakkını yaz.",
-  },
-  {
-    title: "Bildirimleri aç",
-    text: "Ders saatinde soru gelir, sen cevaplarsın. Hesap kitap HEREBEE'de.",
-  },
+  { title: "Hesabını aç", text: "Kullanıcı adı, şifre, okul ve bölüm. E-posta istemem." },
+  { title: "Programını ekle", text: "Fotoğrafını yükle ya da sınıfının hazır programını tek dokunuşla al." },
+  { title: "Bildirimleri aç", text: "Ders saatinde sorarım, sen cevaplarsın. Hesap kitap bende." },
 ];
+
+const DEMO = [
+  { name: "Sistem Analizi ve Tasarımı", short: "SA", color: "#6D45D9", missed: 0, limit: 4 },
+  { name: "Yöneylem Araştırması", short: "YA", color: "#E8853A", missed: 3, limit: 4 },
+  { name: "Veritabanı Yönetimi", short: "VY", color: "#2F80ED", missed: 1, limit: 4 },
+];
+
+const navLink = "rounded-full px-3 py-1.5 text-[14px] font-semibold text-white/80 hover:bg-white/10 hover:text-white";
 
 export default function Home() {
   return (
     <div className="flex flex-1 flex-col bg-background">
+      <HexDefs />
       {/* Siteye webden gelen herkes önce ana ekrana ekleme tarifini görür (8 sn, "Geç" ile kapanır) */}
       <InstallIntro />
-      {/* Üst menü */}
-      <header className="sticky top-0 z-30 border-b border-transparent bg-background/85 backdrop-blur">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5">
-          <Logo />
-          <nav className="hidden items-center gap-1 md:flex">
-            <a href="#ozellikler" className="btn btn-ghost">Özellikler</a>
-            <a href="#nasil" className="btn btn-ghost">Nasıl çalışır</a>
-            <a href="#mobil" className="btn btn-ghost">Mobil</a>
-          </nav>
-          <div className="flex items-center gap-2">
-            <Link href="/giris" className="btn btn-ghost hidden sm:inline-flex">
-              Giriş yap
-            </Link>
-            <Link href="/kayit" className="btn btn-primary">
-              Hesap oluştur
-            </Link>
-          </div>
-        </div>
-      </header>
 
       <main className="flex-1">
-        {/* Hero */}
-        <section className="mx-auto grid w-full max-w-6xl items-center gap-14 px-5 pt-12 pb-20 lg:grid-cols-[1fr_1.05fr] lg:pt-20">
-          <div className="animate-rise">
-            <h1 className="font-display text-[44px] leading-[1.05] font-extrabold tracking-[-0.035em] text-ink sm:text-[58px]">
-              Derse git,
-              <br />
-              gerisini{" "}
-              <span className="relative inline-block">
-                <span className="relative z-10">arıya</span>
-                <span className="absolute inset-x-[-4px] bottom-1.5 z-0 h-4 rounded-sm bg-honey-400 sm:h-5 dark:bg-honey-400/35" aria-hidden="true" />
-              </span>{" "}
-              bırak.
-            </h1>
-            <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted">
-              Ders programını bir kez ekle. Ders saatinde gelen bildirime tek dokunuşla cevap ver. HEREBEE her dersin
-              devamsızlığını ve kalan hakkını senin yerine takip etsin.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="/kayit" className="btn btn-primary btn-lg">
-                Ücretsiz başla
-                <ArrowRight size={18} {...ICON} />
-              </Link>
-              <Link href="/giris" className="btn btn-secondary btn-lg">
-                Hesabım var
-              </Link>
-            </div>
-            <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
-              {["E-posta yok", "Ücretsiz", "iPhone ve Android"].map((t) => (
-                <li key={t} className="inline-flex items-center gap-1.5">
-                  <Check size={15} strokeWidth={2.25} className="text-ok" />
-                  {t}
-                </li>
-              ))}
-            </ul>
-          </div>
+        {/* Hero: mor kovan, petek halkasındaki arı ve gelen bildirim */}
+        <section className="hero relative overflow-hidden pb-16 lg:pb-24">
+          <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5 pt-[env(safe-area-inset-top)]">
+            <Link href="/" className="flex items-center gap-2.5" aria-label="HEREBEE ana sayfa">
+              <LogoMark size={34} className="rounded-[10px] ring-2 ring-white/25" />
+              <span className="font-display text-[19px] font-bold">HEREBEE</span>
+            </Link>
+            <nav className="hidden items-center gap-1 md:flex" aria-label="Sayfa içi">
+              <a href="#nasil" className={navLink}>
+                Nasıl çalışır
+              </a>
+              <a href="#petek" className={navLink}>
+                Devamsızlık peteği
+              </a>
+              <a href="#mobil" className={navLink}>
+                Kurulum
+              </a>
+            </nav>
+            <Link href="/giris" className="btn btn-glass btn-sm">
+              Giriş yap
+            </Link>
+          </header>
 
-          <div className="relative">
-            <DashboardMock />
-            <NotificationMock className="relative mx-auto -mt-6 w-[300px] max-w-full sm:absolute sm:-right-4 sm:-bottom-14 sm:mt-0 lg:-right-8" />
-            <BeeMascot size={96} className="absolute -top-14 -right-2 hidden sm:block" />
-          </div>
-        </section>
-
-        {/* Özellikler */}
-        <section id="ozellikler" className="scroll-mt-20 border-t border-line bg-surface">
-          <div className="mx-auto w-full max-w-6xl px-5 py-20 lg:py-24">
-            <div className="max-w-2xl">
-              <p className="text-sm font-semibold text-bee-700">Özellikler</p>
-              <h2 className="mt-2 font-display text-3xl font-bold text-ink sm:text-4xl">
-                Devamsızlık hesabı artık senin işin değil.
-              </h2>
-              <p className="mt-3 text-lg text-muted">
-                Defter, not uygulaması, “kaç kere gitmedim ya” diye düşünmek yok. Hepsi tek yerde, ders saatine göre.
+          <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-5 pt-8 lg:grid-cols-[1.05fr_1fr] lg:pt-14">
+            <div>
+              <p className="text-[15px] font-semibold text-honey-300">Show Up. Bee Awesome.</p>
+              <h1 className="mt-3 font-display text-[46px] leading-[0.98] font-bold tracking-[-0.03em] sm:text-[64px]">
+                Derse git,
+                <br />
+                gerisini arıya bırak.
+              </h1>
+              <p className="mt-5 max-w-[34rem] text-[17px] leading-relaxed text-white/80">
+                Ders programını bir kez ekle. Ders saatinde telefonuna tek soru gelir: “Derse gittin mi?” Cevabını ver,
+                her dersin devamsızlığını ve kalan hakkını ben sayayım.
               </p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <Link href="/kayit" className="btn btn-primary btn-lg">
+                  Ücretsiz hesap aç
+                </Link>
+                <Link href="/giris" className="btn btn-glass btn-lg">
+                  Hesabım var
+                </Link>
+              </div>
+              <p className="mt-6 text-[14px] text-white/60">E-posta yok, reklam yok. iPhone ve Android’de çalışır.</p>
             </div>
-            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {FEATURES.map(({ Icon, title, text }) => (
-                <div key={title} className="rounded-card border border-line bg-background p-6">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-bee-50 text-bee-700">
-                    <Icon size={20} {...ICON} />
-                  </span>
-                  <h3 className="mt-5 font-display text-[17px] font-bold text-ink">{title}</h3>
-                  <p className="mt-2 text-[15px] text-muted">{text}</p>
-                </div>
-              ))}
+
+            <div className="relative mx-auto flex w-full max-w-[400px] flex-col items-center">
+              <HexRing rate={92} mood="cool" size={280} label="Örnek: bu dönem katılım yüzde 92" />
+              <p className="mt-2 font-display text-[34px] leading-none font-bold">%92</p>
+              <p className="mt-1 text-[13px] font-semibold text-white/70">bu dönem katılım</p>
+              <NotificationMock className="mt-6 w-full max-w-[340px]" />
             </div>
           </div>
         </section>
 
         {/* Nasıl çalışır */}
-        <section id="nasil" className="mx-auto w-full max-w-6xl scroll-mt-20 px-5 py-20 lg:py-24">
-          <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+        <section id="nasil" className="relative z-10 mx-auto -mt-8 w-full max-w-6xl scroll-mt-20 px-5">
+          <div className="card card-raised p-6 sm:p-10">
+            <h2 className="font-display text-[32px] leading-[1.05] font-bold text-ink sm:text-[40px]">
+              Üç adım. Sonra sadece derse git.
+            </h2>
+            <ol className="mt-10 grid gap-8 md:grid-cols-3">
+              {STEPS.map((s, i) => (
+                <li key={s.title}>
+                  <span className="relative grid h-14 w-14 place-items-center">
+                    <Hex state="attended" size={52} className="absolute" />
+                    <span className="relative font-display text-[22px] font-bold text-[#2a1d05]">{i + 1}</span>
+                  </span>
+                  <h3 className="mt-4 font-display text-[20px] font-bold text-ink">{s.title}</h3>
+                  <p className="mt-1.5 max-w-xs text-muted">{s.text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* Devamsızlık peteği */}
+        <section id="petek" className="mx-auto w-full max-w-6xl scroll-mt-20 px-5 py-20 lg:py-28">
+          <div className="grid items-center gap-12 lg:grid-cols-2">
             <div>
-              <p className="text-sm font-semibold text-bee-700">Nasıl çalışır</p>
-              <h2 className="mt-2 font-display text-3xl font-bold text-ink sm:text-4xl">Üç adım. Sonra sadece derse git.</h2>
-              <ol className="mt-10 space-y-8">
-                {STEPS.map((s, i) => (
-                  <li key={s.title} className="relative flex gap-5">
-                    {i < STEPS.length - 1 && <span className="absolute top-10 bottom-[-28px] left-[19px] w-px bg-line" aria-hidden="true" />}
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface font-display text-sm font-bold text-ink">
-                      {i + 1}
-                    </span>
-                    <div className="pt-1.5">
-                      <h3 className="font-display text-lg font-bold text-ink">{s.title}</h3>
-                      <p className="mt-1 text-muted">{s.text}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-            <div className="card p-6 sm:p-8">
-              <div className="flex items-center justify-between">
-                <p className="font-display font-bold text-ink">Devamsızlık</p>
-                <span className="badge badge-warn">1 derste dikkat</span>
+              <h2 className="font-display text-[32px] leading-[1.05] font-bold text-ink sm:text-[40px]">
+                Her dersin hakkı bir petek.
+              </h2>
+              <p className="mt-4 max-w-md text-[17px] leading-relaxed text-muted">
+                Bal rengi hücreler kalan hakların, soluk olanlar kullandıkların. Sınıra yaklaştığın dersi ben söylemeden
+                görürsün.
+              </p>
+              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px] font-semibold text-muted">
+                <span className="flex items-center gap-2">
+                  <Hex state="left" size={18} /> kalan hak
+                </span>
+                <span className="flex items-center gap-2">
+                  <Hex state="used" size={18} /> kullanılan
+                </span>
+                <span className="flex items-center gap-2">
+                  <Hex state="over" size={18} /> sınır aşıldı
+                </span>
               </div>
-              <div className="mt-6 space-y-5">
-                {[
-                  { name: "Veri Tabanı Yönetimi", color: "#6D45D9", missed: 1, limit: 4 },
-                  { name: "İstatistik II", color: "#2F80ED", missed: 3, limit: 4 },
-                  { name: "Yazılım Mühendisliği", color: "#F5B521", missed: 0, limit: 4 },
-                  { name: "İşletme Yönetimi", color: "#E8577E", missed: 1, limit: 3 },
-                ].map((c) => {
+            </div>
+            <div className="card card-raised p-6 sm:p-7">
+              <ul className="space-y-5">
+                {DEMO.map((c) => {
                   const left = c.limit - c.missed;
                   return (
-                    <div key={c.name}>
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="flex items-center gap-2 font-semibold text-ink">
-                          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: c.color }} />
-                          {c.name}
+                    <li key={c.name} className="flex items-center gap-3">
+                      <span
+                        className="grid size-11 shrink-0 place-items-center rounded-[13px] font-display text-[13px] font-bold"
+                        style={{
+                          backgroundColor: `color-mix(in srgb, ${c.color} 15%, var(--surface))`,
+                          color: `color-mix(in srgb, ${c.color} 80%, var(--ink))`,
+                        }}
+                      >
+                        {c.short}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-bold text-ink">{c.name}</span>
+                        <span className={`text-[13px] font-semibold ${left <= 1 ? "text-honey-700" : "text-muted"}`}>
+                          {left} hak kaldı
                         </span>
-                        <span className={`badge ${left <= 1 ? "badge-warn" : "badge-ok"}`}>{left} hak kaldı</span>
-                      </div>
-                      <div className="mt-2 h-1.5 rounded-full bg-tint/[0.06]">
-                        <div
-                          className={`h-full rounded-full ${left <= 1 ? "bg-honey-500" : "bg-ok"}`}
-                          style={{ width: `${(c.missed / c.limit) * 100}%` }}
-                        />
-                      </div>
-                    </div>
+                      </span>
+                      <AbsenceHoney used={c.missed} limit={c.limit} size={17} />
+                    </li>
                   );
                 })}
-              </div>
-              <div className="mt-6 flex items-center gap-3 rounded-xl bg-honey-50 p-3">
-                <BeeMascot mood="worried" size={44} animated={false} />
-                <p className="text-sm text-honey-700">
-                  <b className="font-semibold">İstatistik II</b> için 1 hakkın kaldı. Bir sonraki dersi kaçırma.
+              </ul>
+              <div className="mt-6 flex items-center gap-3 rounded-[18px] bg-honey-50 p-3.5">
+                <BeeMascot mood="worried" size={46} animated={false} />
+                <p className="text-[14px] font-medium text-ink">
+                  Yöneylem için 1 hakkın kaldı. Perşembe beraber gidiyoruz.
                 </p>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Mobil / PWA */}
-        <section id="mobil" className="scroll-mt-20 bg-night text-white">
+        {/* Özellikler */}
+        <section className="mx-auto w-full max-w-6xl px-5 pb-20 lg:pb-28">
+          <h2 className="max-w-2xl font-display text-[32px] leading-[1.05] font-bold text-ink sm:text-[40px]">
+            Devamsızlık hesabı artık senin işin değil.
+          </h2>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2">
+            {FEATURES.map(({ Icon, title, text }) => (
+              <div key={title} className="card p-6 sm:p-7">
+                <span className="grid size-12 place-items-center rounded-[15px] bg-bee-50 text-bee-600 dark:text-bee-700">
+                  <Icon size={24} {...ICON} />
+                </span>
+                <h3 className="mt-5 font-display text-[20px] font-bold text-ink">{title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-muted">{text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Kurulum: mağaza yok */}
+        <section id="mobil" className="hero relative scroll-mt-20 overflow-hidden">
           <div className="mx-auto grid w-full max-w-6xl items-center gap-14 px-5 py-20 lg:grid-cols-2 lg:py-24">
             <div>
-              <p className="text-sm font-semibold text-honey-400">Mobil</p>
-              <h2 className="mt-2 font-display text-3xl font-bold sm:text-4xl">Mağaza yok, indirme yok. Ana ekrana ekle, bitti.</h2>
-              <p className="mt-4 text-lg text-white/70">
-                HEREBEE bir web uygulaması. Telefonunda siteyi aç, ana ekrana ekle; uygulama gibi açılır, bildirimleri
+              <h2 className="font-display text-[32px] leading-[1.05] font-bold sm:text-[40px]">
+                Mağaza yok, indirme yok. Ana ekrana ekle, bitti.
+              </h2>
+              <p className="mt-4 text-[17px] text-white/80">
+                HEREBEE bir web uygulaması. Siteyi telefonunda aç, ana ekrana ekle; uygulama gibi açılır, bildirimleri
                 uygulama gibi alırsın.
               </p>
               <div className="mt-8 grid gap-3 sm:grid-cols-2">
-                <div className="rounded-card border border-white/10 bg-white/[0.04] p-5">
-                  <Smartphone size={20} {...ICON} className="text-honey-400" />
-                  <p className="mt-3 font-semibold">iPhone</p>
-                  <p className="mt-1 text-sm text-white/60">Safari’de Paylaş, sonra “Ana Ekrana Ekle”.</p>
+                <div className="rounded-[20px] bg-white/10 p-5 ring-1 ring-white/15">
+                  <p className="font-display text-[18px] font-bold text-honey-300">iPhone</p>
+                  <p className="mt-1.5 text-[15px] text-white/80">Safari’de aç, Paylaş’a dokun, “Ana Ekrana Ekle”.</p>
                 </div>
-                <div className="rounded-card border border-white/10 bg-white/[0.04] p-5">
-                  <Download size={20} {...ICON} className="text-honey-400" />
-                  <p className="mt-3 font-semibold">Android</p>
-                  <p className="mt-1 text-sm text-white/60">Chrome menüsünden “Uygulamayı yükle”.</p>
+                <div className="rounded-[20px] bg-white/10 p-5 ring-1 ring-white/15">
+                  <p className="font-display text-[18px] font-bold text-honey-300">Android</p>
+                  <p className="mt-1.5 text-[15px] text-white/80">Chrome’da aç, ⋮ menüsünden “Uygulamayı yükle”.</p>
                 </div>
               </div>
             </div>
-            <div className="relative">
-              <PhoneMock>
-                <div className="px-4 pt-14 text-center">
-                  <p className="font-display text-5xl font-semibold tracking-tight text-ink">08:50</p>
-                  <p className="text-sm font-medium text-muted">Salı, 15 Eylül</p>
-                </div>
-                <div className="mt-8 space-y-2 px-2.5">
-                  <NotificationMock
-                    className="w-full"
-                    time="10 dk önce"
-                    title="Bee, 15 dakika var. Ayakkabılar kendini bağlamıyor."
-                    body="Veri Tabanı Yönetimi · 09:00 · B-204"
-                    actions={false}
-                  />
-                  <NotificationMock className="w-full" />
-                </div>
-              </PhoneMock>
-            </div>
+            <PhoneMock>
+              <div className="px-4 pt-14 text-center text-white">
+                <p className="font-display text-[58px] leading-none font-bold tracking-[-0.02em]">08:45</p>
+                <p className="mt-1 text-[14px] font-semibold text-white/75">Salı, 15 Aralık</p>
+              </div>
+              <div className="mt-8 space-y-3 px-3">
+                <NotificationMock
+                  className="w-full"
+                  time="15 dk önce"
+                  title="Bee, ders 15 dakika sonra. Yorganı ikna et."
+                  body="Sistem Analizi ve Tasarımı · 09:00 · B-202"
+                  actions={false}
+                />
+                <NotificationMock className="w-full" />
+              </div>
+            </PhoneMock>
           </div>
         </section>
 
         {/* Son çağrı */}
         <section className="mx-auto w-full max-w-6xl px-5 py-20 lg:py-24">
-          <div className="card flex flex-col items-center gap-8 overflow-hidden p-8 text-center sm:p-12 md:flex-row md:text-left">
-            <BeeMascot mood="party" size={140} />
+          <div className="card card-raised flex flex-col items-center gap-6 p-8 text-center sm:p-12 md:flex-row md:text-left">
+            <BeeMascot mood="party" size={150} />
             <div className="flex-1">
-              <h2 className="font-display text-3xl font-bold text-ink">Bu dönem devamsızlıktan kalma.</h2>
-              <p className="mt-2 text-lg text-muted">Kurulum iki dakika. Gerisini dönem sonuna kadar biz sayarız.</p>
+              <h2 className="font-display text-[30px] leading-[1.05] font-bold text-ink">
+                Bu dönem devamsızlıktan kalma.
+              </h2>
+              <p className="mt-2 text-[17px] text-muted">Kurulum bir dakika. Dönem sonuna kadar saymak bende.</p>
             </div>
             <Link href="/kayit" className="btn btn-primary btn-lg">
               Hesap oluştur
-              <ArrowRight size={18} {...ICON} />
             </Link>
           </div>
         </section>
       </main>
 
-      {/* Footer */}
+      {/* Alt bilgi */}
       <footer className="border-t border-line bg-surface">
-        <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-12 sm:grid-cols-[1.5fr_1fr_1fr]">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-10 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <Logo />
-            <p className="mt-3 max-w-xs text-sm text-muted">
-              Üniversite öğrencileri için ders programı ve devamsızlık asistanı.
-            </p>
+            <p className="mt-2 max-w-xs text-[14px] text-muted">Üniversite öğrencileri için devamsızlık asistanı.</p>
           </div>
-          <div>
-            <p className="text-sm font-semibold text-ink">Ürün</p>
-            <ul className="mt-3 space-y-2 text-sm text-muted">
-              <li><a href="#ozellikler" className="hover:text-ink">Özellikler</a></li>
-              <li><a href="#nasil" className="hover:text-ink">Nasıl çalışır</a></li>
-              <li><a href="#mobil" className="hover:text-ink">Mobil uygulama</a></li>
-            </ul>
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-ink">Hesap</p>
-            <ul className="mt-3 space-y-2 text-sm text-muted">
-              <li><Link href="/kayit" className="hover:text-ink">Hesap oluştur</Link></li>
-              <li><Link href="/giris" className="hover:text-ink">Giriş yap</Link></li>
-              <li><Link href="/gizlilik" className="hover:text-ink">Gizlilik ve Aydınlatma</Link></li>
-            </ul>
-          </div>
+          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[14px] font-semibold text-muted">
+            <li>
+              <Link href="/kayit" className="hover:text-ink">
+                Hesap oluştur
+              </Link>
+            </li>
+            <li>
+              <Link href="/giris" className="hover:text-ink">
+                Giriş yap
+              </Link>
+            </li>
+            <li>
+              <Link href="/gizlilik" className="hover:text-ink">
+                Gizlilik
+              </Link>
+            </li>
+          </ul>
         </div>
         <div className="border-t border-line">
-          <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-5 py-5 text-xs text-subtle sm:flex-row sm:items-center sm:justify-between">
-            <p>© 2026 HEREBEE. Tüm hakları saklıdır.</p>
-            <p className="inline-flex items-center gap-1.5">
-              <ShieldCheck size={14} {...ICON} /> E-posta veya telefon numarası istemiyoruz.
-            </p>
-          </div>
+          <p className="mx-auto flex w-full max-w-6xl items-center gap-1.5 px-5 py-4 text-[13px] text-subtle">
+            <ShieldCheck size={14} {...ICON} /> © 2026 HEREBEE. E-posta ya da telefon numarası istemiyoruz.
+          </p>
         </div>
       </footer>
     </div>
   );
 }
-

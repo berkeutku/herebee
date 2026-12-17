@@ -9,7 +9,13 @@ import { ICON } from "@/lib/ui";
 
 const W = 1080;
 const H = 1350;
-const C = { purple: "#6D45D9", deep: "#4E2FB0", honey: "#FFC943", ink: "#211D2B", white: "#FFFFFF" };
+const C = {
+  purple: "#6D45D9",
+  deep: "#4E2FB0",
+  honey: "#FFC943",
+  ink: "#211D2B",
+  white: "#FFFFFF",
+};
 
 function fontOf(el: HTMLElement | null, fallback: string) {
   return (el && getComputedStyle(el).fontFamily) || fallback;
@@ -149,7 +155,9 @@ async function drawCard(s: TermSummary, display: string, body: string): Promise<
   const url = "herebee.vercel.app";
   ctx.fillText(url, W - pad - ctx.measureText(url).width, H - 70);
 
-  return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("Görsel oluşturulamadı"))), "image/png"));
+  return new Promise((res, rej) =>
+    canvas.toBlob((b) => (b ? res(b) : rej(new Error("Görsel oluşturulamadı"))), "image/png"),
+  );
 }
 
 export default function TermSummaryCard({ summary }: { summary: TermSummary }) {
@@ -167,7 +175,9 @@ export default function TermSummaryCard({ summary }: { summary: TermSummary }) {
     setMsg(null);
     try {
       const blob = await make();
-      const file = new File([blob], "herebee-donem-ozeti.png", { type: "image/png" });
+      const file = new File([blob], "herebee-donem-ozeti.png", {
+        type: "image/png",
+      });
       const text = `Bu dönem derslerin ${percentDative(summary.rate)} gittim. Unvanım: ${summary.title}. herebee.vercel.app`;
       if (navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file], text });
@@ -204,10 +214,10 @@ export default function TermSummaryCard({ summary }: { summary: TermSummary }) {
 
   const s = summary;
   return (
-    <section id="ozet" className="card scroll-mt-24 overflow-hidden">
+    <section id="ozet" className="card card-raised scroll-mt-24 overflow-hidden">
       <div className="relative overflow-hidden bg-gradient-to-br from-[#6D45D9] to-[#4E2FB0] p-6 text-white sm:p-8">
         <div className="flex items-start justify-between gap-3">
-          <p className="text-xs font-semibold tracking-wide text-white/70 uppercase">
+          <p className="text-[14px] font-bold text-white/80">
             {s.termLabel} · {s.final ? "dönem özeti" : "şu ana kadar"}
           </p>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -216,12 +226,12 @@ export default function TermSummaryCard({ summary }: { summary: TermSummary }) {
         <p ref={bodyRef} className="-mt-6 text-lg text-white/85 sm:-mt-8">
           Bu dönem derslerin
         </p>
-        <p ref={titleRef} className="font-display text-6xl leading-none font-extrabold text-honey-400 sm:text-7xl">
+        <p ref={titleRef} className="font-display text-6xl leading-none font-bold text-honey-400 sm:text-7xl">
           {percentDative(s.rate)}
         </p>
         <p className="mt-1 font-display text-2xl font-bold">gittin.</p>
-        <div className="mt-5 rounded-2xl bg-white p-4 text-[#211D2B]">
-          <p className="text-[11px] font-bold tracking-wide text-[#6D45D9] uppercase">Dönem unvanın</p>
+        <div className="mt-5 rounded-2xl bg-white p-4 text-[#211D2B] shadow-[0_12px_28px_-14px_rgb(20_8_60_/_0.6)]">
+          <p className="text-[13px] font-bold text-[#6D45D9]">Dönem unvanın</p>
           <p className="font-display text-xl font-bold">{s.title}</p>
           <p className="text-sm text-[#6B6676]">{s.line}</p>
         </div>

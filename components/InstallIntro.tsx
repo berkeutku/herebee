@@ -65,7 +65,9 @@ export default function InstallIntro() {
       browser="Safari ile"
       mine={platform === "ios"}
       steps={[
-        <>Bu sayfayı <b>Safari</b>&apos;de aç.</>,
+        <>
+          Bu sayfayı <b>Safari</b>&apos;de aç.
+        </>,
         <>
           Alttaki <b>Paylaş</b> <Share size={16} {...ICON} className="inline -mt-1" /> düğmesine dokun.
         </>,
@@ -84,7 +86,9 @@ export default function InstallIntro() {
       browser="Chrome ile"
       mine={platform === "android"}
       steps={[
-        <>Bu sayfayı <b>Chrome</b>&apos;da aç.</>,
+        <>
+          Bu sayfayı <b>Chrome</b>&apos;da aç.
+        </>,
         <>
           Sağ üstteki <b>menüye</b> <EllipsisVertical size={16} {...ICON} className="inline -mt-1" /> dokun.
         </>,
@@ -102,7 +106,7 @@ export default function InstallIntro() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="intro-title"
-      className="fixed inset-0 z-50 overflow-y-auto bg-night text-white animate-rise"
+      className="hero fixed inset-0 z-50 overflow-y-auto animate-rise"
     >
       {/* Geri sayım çubuğu */}
       <div className="fixed inset-x-0 top-0 h-1 bg-white/10">
@@ -161,7 +165,9 @@ function Guide({
         <h2 className="font-display text-lg font-bold">
           {title} <span className={`text-sm font-medium ${mine ? "text-night/60" : "text-white/60"}`}>· {browser}</span>
         </h2>
-        {mine && <span className="rounded-full bg-honey-400 px-2.5 py-0.5 text-xs font-bold text-night">Senin telefonun</span>}
+        {mine && (
+          <span className="rounded-full bg-honey-400 px-2.5 py-0.5 text-xs font-bold text-night">Senin telefonun</span>
+        )}
       </div>
       <ol className="mt-3 flex flex-col gap-2">
         {steps.map((s, i) => (

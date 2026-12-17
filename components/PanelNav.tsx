@@ -28,7 +28,7 @@ export default function PanelNav({ mobile = false }: { mobile?: boolean }) {
 
   if (mobile) {
     return (
-      <ul className="grid grid-cols-4">
+      <ul className="grid grid-cols-4 gap-1">
         {items.map(({ href, label, Icon }) => {
           const active = isActive(href);
           return (
@@ -38,16 +38,14 @@ export default function PanelNav({ mobile = false }: { mobile?: boolean }) {
                 prefetch
                 onClick={tap(href)}
                 aria-current={active ? "page" : undefined}
-                className={`flex flex-col items-center gap-1 pt-2.5 pb-2 text-[11px] font-semibold transition-colors duration-100 active:opacity-70 ${
-                  active ? "text-bee-700" : "text-subtle"
+                className={`flex flex-col items-center gap-1 py-1.5 text-[11px] font-semibold transition-[color,transform] duration-150 active:scale-95 ${
+                  active ? "text-bee-600 dark:text-bee-700" : "text-subtle"
                 }`}
               >
                 <span
-                  className={`flex h-7 w-12 items-center justify-center rounded-full transition-[background-color,transform] duration-150 ${
-                    active ? "scale-100 bg-bee-50" : "scale-95"
-                  }`}
+                  className={`grid h-8 w-14 place-items-center rounded-full transition-colors ${active ? "bg-bee-50" : ""}`}
                 >
-                  <Icon size={20} {...ICON} />
+                  <Icon size={21} {...ICON} strokeWidth={active ? 2.4 : 2} />
                 </span>
                 {label}
               </Link>
@@ -69,8 +67,8 @@ export default function PanelNav({ mobile = false }: { mobile?: boolean }) {
             prefetch
             onClick={tap(href)}
             aria-current={active ? "page" : undefined}
-            className={`flex h-10 items-center gap-3 rounded-[10px] px-3 text-sm font-semibold transition-colors ${
-              active ? "bg-bee-50 text-bee-700" : "text-muted hover:bg-tint/[0.04] hover:text-ink"
+            className={`flex h-11 items-center gap-3 rounded-[14px] px-3 text-[15px] font-semibold transition-colors ${
+              active ? "bg-bee-50 text-bee-700" : "text-muted hover:bg-tint/[0.05] hover:text-ink"
             }`}
           >
             <Icon size={18} {...ICON} />

@@ -9,13 +9,19 @@ export default async function NewCoursePage() {
   const { count } = await supabase.from("hb_courses").select("id", { count: "exact", head: true });
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="space-y-6">
       <PageHeader
         title="Yeni ders"
         description="Dersi bir kez ekle, ders saatinde yoklamanı biz soralım."
         back={{ href: "/panel/program", label: "Program" }}
+        bee={{
+          mood: "cool",
+          say: "Yeni ders mi? Saatini yaz, gerisini ben hatırlarım.",
+        }}
       />
-      <CourseForm index={count ?? 0} />
+      <div className="mx-auto max-w-3xl">
+        <CourseForm index={count ?? 0} />
+      </div>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronRight, FileText, KeyRound, LogOut } from "lucide-react";
+import { HexAvatar } from "@/components/Hex";
 import PageHeader from "@/components/PageHeader";
 import { DeleteAccountForm, FeedbackForm, NotifyForm, PasswordForm, SchoolForm } from "@/components/ProfileForms";
 import { recoveryMeta } from "@/lib/recovery";
@@ -19,74 +20,83 @@ export default async function ProfilePage() {
   const initial = username.charAt(0).toLocaleUpperCase("tr-TR") || "B";
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <PageHeader title="Profil" description="Hesap, okul ve bildirim ayarların." />
+    <div className="space-y-6">
+      <PageHeader
+        title="Profil"
+        description="Hesap, okul ve bildirim ayarların."
+        bee={{
+          mood: "happy",
+          say: "Sınıf atladıysan buradan söyle, bildirimlerin ayarı da burada.",
+        }}
+      />
+      <div className="mx-auto max-w-4xl space-y-6">
+        <section className="card card-raised flex items-center gap-4 p-5 sm:p-6">
+          <HexAvatar initial={initial} size={60} />
+          <div className="min-w-0 flex-1">
+            <p className="font-display text-lg font-bold text-ink">@{username}</p>
+            <p className="text-sm text-muted">
+              {[meta.university, meta.department, meta.grade].filter(Boolean).join(" · ") ||
+                "Okul bilgilerini aşağıdan ekle."}
+            </p>
+          </div>
+          <form action={signOut} className="hidden sm:block">
+            <button className="btn btn-ghost">
+              <LogOut size={16} {...ICON} />
+              Çıkış
+            </button>
+          </form>
+        </section>
 
-      <section className="card flex items-center gap-4 p-5 sm:p-6">
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-bee-600 font-display text-xl font-bold text-white">
-          {initial}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="font-display text-lg font-bold text-ink">@{username}</p>
-          <p className="text-sm text-muted">
-            {[meta.university, meta.department, meta.grade].filter(Boolean).join(" · ") || "Okul bilgilerini aşağıdan ekle."}
-          </p>
-        </div>
-        <form action={signOut} className="hidden sm:block">
-          <button className="btn btn-ghost">
+        <SchoolForm
+          university={String(meta.university ?? "")}
+          department={String(meta.department ?? "")}
+          grade={String(meta.grade ?? "")}
+        />
+
+        <NotifyForm
+          prefs={readPrefs(meta)}
+          examUntil={inExamMode(meta, istanbulParts().date) ? String(meta.exam_until) : null}
+        />
+
+        <ThemeSection />
+
+        <PasswordForm />
+
+        <section className="card divide-y divide-line overflow-hidden">
+          <Link href="/panel/kurtarma" className="flex items-center gap-3 p-4 hover:bg-tint/[0.03] sm:px-6">
+            <KeyRound size={18} {...ICON} className="shrink-0 text-bee-600" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold text-ink">Kurtarma kodu</span>
+              <span className="block text-xs text-muted">
+                {recoveryMeta(user).hb_recovery
+                  ? "Var. Kaybettiysen yenisini oluştur."
+                  : "Yok! Şifreni unutursan hesabına giremezsin."}
+              </span>
+            </span>
+            {!recoveryMeta(user).hb_recovery && <span className="badge badge-warn">Oluştur</span>}
+            <ChevronRight size={18} {...ICON} className="shrink-0 text-subtle" />
+          </Link>
+          <Link href="/gizlilik" className="flex items-center gap-3 p-4 hover:bg-tint/[0.03] sm:px-6">
+            <FileText size={18} {...ICON} className="shrink-0 text-bee-600" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold text-ink">Gizlilik ve Aydınlatma Metni</span>
+              <span className="block text-xs text-muted">Hangi verileri neden tutuyoruz</span>
+            </span>
+            <ChevronRight size={18} {...ICON} className="shrink-0 text-subtle" />
+          </Link>
+        </section>
+
+        <FeedbackForm />
+
+        <DeleteAccountForm />
+
+        <form action={signOut} className="sm:hidden">
+          <button className="btn btn-secondary w-full text-miss">
             <LogOut size={16} {...ICON} />
-            Çıkış
+            Çıkış yap
           </button>
         </form>
-      </section>
-
-      <SchoolForm
-        university={String(meta.university ?? "")}
-        department={String(meta.department ?? "")}
-        grade={String(meta.grade ?? "")}
-      />
-
-      <NotifyForm
-        prefs={readPrefs(meta)}
-        examUntil={inExamMode(meta, istanbulParts().date) ? String(meta.exam_until) : null}
-      />
-
-      <ThemeSection />
-
-      <PasswordForm />
-
-      <section className="card divide-y divide-line overflow-hidden">
-        <Link href="/panel/kurtarma" className="flex items-center gap-3 p-4 hover:bg-tint/[0.03] sm:px-6">
-          <KeyRound size={18} {...ICON} className="shrink-0 text-bee-600" />
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-semibold text-ink">Kurtarma kodu</span>
-            <span className="block text-xs text-muted">
-              {recoveryMeta(user).hb_recovery ? "Var. Kaybettiysen yenisini oluştur." : "Yok! Şifreni unutursan hesabına giremezsin."}
-            </span>
-          </span>
-          {!recoveryMeta(user).hb_recovery && <span className="badge badge-warn">Oluştur</span>}
-          <ChevronRight size={18} {...ICON} className="shrink-0 text-subtle" />
-        </Link>
-        <Link href="/gizlilik" className="flex items-center gap-3 p-4 hover:bg-tint/[0.03] sm:px-6">
-          <FileText size={18} {...ICON} className="shrink-0 text-bee-600" />
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-semibold text-ink">Gizlilik ve Aydınlatma Metni</span>
-            <span className="block text-xs text-muted">Hangi verileri neden tutuyoruz</span>
-          </span>
-          <ChevronRight size={18} {...ICON} className="shrink-0 text-subtle" />
-        </Link>
-      </section>
-
-      <FeedbackForm />
-
-      <DeleteAccountForm />
-
-      <form action={signOut} className="sm:hidden">
-        <button className="btn btn-secondary w-full text-miss">
-          <LogOut size={16} {...ICON} />
-          Çıkış yap
-        </button>
-      </form>
+      </div>
     </div>
   );
 }

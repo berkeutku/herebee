@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import "@fontsource-variable/plus-jakarta-sans";
-import "@fontsource-variable/inter";
+import "@fontsource-variable/bricolage-grotesque/standard.css";
+import "@fontsource-variable/figtree";
 import "./globals.css";
 import { THEME_BOOT } from "@/lib/theme";
 import OfflineSupport from "@/components/OfflineSupport";
@@ -23,8 +23,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F8F7F4" },
-    { media: "(prefers-color-scheme: dark)", color: "#14121A" },
+    { media: "(prefers-color-scheme: light)", color: "#5B36D8" },
+    { media: "(prefers-color-scheme: dark)", color: "#36208F" },
   ],
 };
 

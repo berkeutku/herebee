@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Check, Clock, MapPin, Plus, TriangleAlert } from "lucide-react";
+import { Check, ChevronRight, Clock, MapPin, Plus } from "lucide-react";
 import type { CourseStats, Occurrence } from "@/lib/data";
 import { formatDuration, type NextClass, type WeekDay } from "@/lib/dashboard";
 import { formatDateTr, hhmm, WEEKDAYS, WEEKDAYS_SHORT } from "@/lib/time";
@@ -7,88 +7,108 @@ import type { Course } from "@/lib/types";
 import { ICON } from "@/lib/ui";
 import AttendanceButtons from "./AttendanceButtons";
 import BeeMascot from "./BeeMascot";
+import { AbsenceHoney, Hex, type HexState } from "./Hex";
+
+/* Kartın başlık satırı: başlık solda, bağlantı sağda */
+function CardHead({ title, href, link }: { title: string; href?: string; link?: string }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <h2 className="h-card">{title}</h2>
+      {href && (
+        <Link
+          href={href}
+          className="inline-flex items-center gap-0.5 text-[13px] font-bold text-bee-600 hover:underline dark:text-bee-700"
+        >
+          {link}
+          <ChevronRight size={15} {...ICON} />
+        </Link>
+      )}
+    </div>
+  );
+}
 
 /* ---------------- Sıradaki / şu anki ders ---------------- */
 export function NextClassCard({ next, record }: { next: NextClass; record?: Occurrence["record"] }) {
   if (!next) {
     return (
-      <section className="card card-pad flex items-center gap-5">
-        <BeeMascot mood="sleepy" size={96} animated={false} className="shrink-0" />
-        <div>
-          <p className="eyebrow">Sıradaki ders</p>
-          <h2 className="mt-1 font-display text-xl font-bold text-ink">Önümüzdeki 7 günde ders yok</h2>
-          <p className="mt-1 text-sm text-muted">Program boş görünüyor. Yeni dönem başladıysa derslerini ekle.</p>
-        </div>
+      <section className="card card-pad flex items-center gap-4">
+        <BeeMascot mood="sleepy" size={72} animated={false} className="shrink-0" />
+        <p className="text-[15px] text-muted">
+          Önümüzdeki 7 günde ders yok. Yeni dönem başladıysa programını ekle, ben uyurken bile hatırlarım.
+        </p>
       </section>
     );
   }
 
   const { course, slot } = next;
-  const when =
-    next.kind === "now"
-      ? `${formatDuration(next.minutesLeft)} kaldı`
-      : next.kind === "today"
-        ? `${formatDuration(next.minutesUntil)} sonra başlıyor`
-        : next.daysAhead === 1
-          ? `Yarın ${hhmm(slot.start_time)}`
-          : `${WEEKDAYS[slot.weekday - 1]} ${hhmm(slot.start_time)}`;
+  const now = next.kind === "now";
+  const when = now
+    ? `${formatDuration(next.minutesLeft)} kaldı`
+    : next.kind === "today"
+      ? `${formatDuration(next.minutesUntil)} sonra`
+      : next.daysAhead === 1
+        ? "Yarın"
+        : WEEKDAYS[slot.weekday - 1];
 
   return (
-    <section className="card relative overflow-hidden">
-      <span className="absolute inset-y-0 left-0 w-1" style={{ backgroundColor: course.color }} aria-hidden="true" />
-      <div className="card-pad">
-        <div className="flex items-center justify-between gap-3">
-          {next.kind === "now" ? (
-            <span className="badge badge-ok">
-              <span className="live-dot h-1.5 w-1.5 rounded-full bg-ok" />
-              Şu an derste
-            </span>
-          ) : (
-            <span className="badge bg-honey-100 text-honey-700">Sıradaki ders</span>
-          )}
-          <span className="text-sm font-semibold text-muted">{when}</span>
-        </div>
-
-        <h2 className="mt-3 font-display text-2xl leading-tight font-bold text-ink sm:text-[28px]">{course.name}</h2>
-        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
-          <span className="inline-flex items-center gap-1.5">
-            <Clock size={15} {...ICON} />
-            {hhmm(slot.start_time)} – {hhmm(slot.end_time)}
-          </span>
-          {slot.room && (
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin size={15} {...ICON} />
-              {slot.room}
-            </span>
-          )}
-          {course.code && <span className="font-medium text-subtle">{course.code}</span>}
-        </div>
-
-        {next.kind === "now" && (
-          <>
-            <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-tint/[0.06]">
-              <div className="h-full rounded-full bg-bee-600 transition-all" style={{ width: `${next.progress}%` }} />
-            </div>
-            <div className="mt-5 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm font-semibold text-ink">{record ? "Yoklaman kayıtlı." : "Derse gittin mi?"}</p>
-              <AttendanceButtons slotId={slot.id} courseId={course.id} date={next.date} record={record} />
-            </div>
-          </>
-        )}
+    <section className={`card card-raised relative overflow-hidden p-5 sm:p-6 ${now ? "ring-2 ring-honey-400" : ""}`}>
+      <div className="flex items-center justify-between gap-3">
+        <span
+          className={`inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[12px] font-bold ${
+            now ? "bg-honey-100 text-honey-700" : "bg-bee-50 text-bee-700"
+          }`}
+        >
+          {now && <span className="live-dot h-2 w-2 rounded-full bg-ok" />}
+          {now ? "Şu an derste" : "Sıradaki ders"}
+        </span>
+        <span className="text-[13px] font-semibold text-muted">{when}</span>
       </div>
+
+      <div className="mt-4 flex items-start gap-3.5">
+        <span
+          className="mt-1 h-11 w-1.5 shrink-0 rounded-full"
+          style={{ backgroundColor: course.color }}
+          aria-hidden="true"
+        />
+        <div className="min-w-0">
+          <h2 className="font-display text-[24px] leading-[1.1] font-bold text-ink sm:text-[28px]">{course.name}</h2>
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-muted">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-ink tabular-nums">
+              <Clock size={15} {...ICON} className="text-subtle" />
+              {hhmm(slot.start_time)} – {hhmm(slot.end_time)}
+            </span>
+            {slot.room && (
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin size={15} {...ICON} className="text-subtle" />
+                {slot.room}
+              </span>
+            )}
+            {course.code && <span className="font-semibold text-subtle">{course.code}</span>}
+          </p>
+        </div>
+      </div>
+
+      {now && (
+        <>
+          <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-honey-500 to-honey-300"
+              style={{ width: `${next.progress}%` }}
+            />
+          </div>
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="font-display text-[17px] font-bold text-ink">
+              {record ? "Yoklaman kayıtlı." : "Derse gittin mi?"}
+            </p>
+            <AttendanceButtons slotId={slot.id} courseId={course.id} date={next.date} record={record} />
+          </div>
+        </>
+      )}
     </section>
   );
 }
 
-/* ---------------- Haftalık istatistik ---------------- */
-const DOT: Record<WeekDay["items"][number]["status"], string> = {
-  attended: "bg-ok",
-  missed: "bg-miss",
-  cancelled: "bg-tint/25",
-  open: "border-2 border-honey-500 bg-transparent",
-  upcoming: "bg-tint/[0.08]",
-};
-
+/* ---------------- Haftalık özet: petek ---------------- */
 export function WeekStatsCard({
   attended,
   missed,
@@ -104,97 +124,114 @@ export function WeekStatsCard({
 }) {
   return (
     <section className="card card-pad flex flex-col">
-      <p className="eyebrow">Bu hafta</p>
-      <div className="mt-2 flex items-end gap-2">
-        <span className="font-display text-4xl leading-none font-bold text-ink">{rate === null ? "–" : `%${rate}`}</span>
-        <span className="pb-1 text-sm text-muted">katılım</span>
+      <div className="flex items-baseline justify-between">
+        <h2 className="h-card">Bu hafta</h2>
+        <span className="font-display text-[26px] leading-none font-bold text-bee-600 dark:text-bee-700">
+          {rate === null ? "–" : `%${rate}`}
+        </span>
       </div>
-      <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
-        <div className="rounded-xl bg-ok-soft px-2 py-2.5">
-          <dt className="text-[11px] font-semibold text-ok">Gittin</dt>
-          <dd className="font-display text-lg font-bold text-ok">{attended}</dd>
-        </div>
-        <div className="rounded-xl bg-miss-soft px-2 py-2.5">
-          <dt className="text-[11px] font-semibold text-miss">Gitmedin</dt>
-          <dd className="font-display text-lg font-bold text-miss">{missed}</dd>
-        </div>
-        <div className="rounded-xl bg-honey-50 px-2 py-2.5">
-          <dt className="text-[11px] font-semibold text-honey-700">Cevapsız</dt>
-          <dd className="font-display text-lg font-bold text-honey-700">{open}</dd>
-        </div>
-      </dl>
-      <div className="mt-auto grid grid-cols-7 gap-1 pt-5">
+
+      {/* Gün gün petek: her ders saati bir hücre */}
+      <div className="mt-5 grid grid-cols-7 gap-1">
         {days.map((d) => (
-          <div key={d.date} className="flex flex-col items-center gap-1.5">
-            <span className={`text-[11px] font-semibold ${d.isToday ? "text-bee-700" : "text-subtle"}`}>
-              {WEEKDAYS_SHORT[d.weekday - 1]}
-            </span>
-            <div className="flex min-h-4 flex-wrap justify-center gap-0.5">
+          <div key={d.date} className="flex flex-col items-center gap-2">
+            <div className="flex min-h-6 flex-col items-center justify-end gap-0.5">
               {d.items.length === 0 ? (
-                <span className="h-1 w-3 rounded-full bg-tint/[0.06]" />
+                <span className="mb-2 h-[3px] w-3 rounded-full bg-line-strong" aria-label="Ders yok" />
               ) : (
-                d.items.map((it, i) => <span key={i} className={`h-2 w-2 rounded-full ${DOT[it.status]}`} />)
+                d.items.map((it, i) => <Hex key={i} state={it.status as HexState} size={18} />)
               )}
             </div>
+            <span
+              className={`text-[12px] font-semibold ${d.isToday ? "font-bold text-bee-600 dark:text-bee-700" : "text-subtle"}`}
+            >
+              {WEEKDAYS_SHORT[d.weekday - 1]}
+            </span>
           </div>
         ))}
       </div>
+
+      <dl className="mt-5 grid grid-cols-3 gap-2 border-t border-line pt-4 text-[13px]">
+        <div className="flex items-center gap-1.5">
+          <Hex state="attended" size={13} />
+          <dt className="text-muted">Gittin</dt>
+          <dd className="ml-auto font-bold text-ink tabular-nums">{attended}</dd>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <Hex state="missed" size={13} />
+          <dt className="text-muted">Gitmedin</dt>
+          <dd className="ml-auto font-bold text-ink tabular-nums">{missed}</dd>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <Hex state="open" size={13} />
+          <dt className="text-muted">Bekleyen</dt>
+          <dd className="ml-auto font-bold text-ink tabular-nums">{open}</dd>
+        </div>
+      </dl>
     </section>
   );
 }
 
-/* ---------------- Bugünün programı ---------------- */
+/* ---------------- Bugünün programı: zaman çizelgesi ---------------- */
 function OccRow({ o, showDate = false }: { o: Occurrence; showDate?: boolean }) {
   return (
-    <li className="flex flex-col gap-3 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex min-w-0 items-center gap-3">
-        <div className="w-12 shrink-0 text-right leading-tight">
-          <p className="font-display text-sm font-bold text-ink">{hhmm(o.slot.start_time)}</p>
-          <p className="text-xs text-subtle">{hhmm(o.slot.end_time)}</p>
-        </div>
-        <span className="h-9 w-1 shrink-0 rounded-full" style={{ backgroundColor: o.course.color }} />
-        <div className="min-w-0">
-          <p className="truncate font-semibold text-ink">{o.course.name}</p>
-          <p className="truncate text-xs text-muted">
-            {showDate ? formatDateTr(o.date) : o.slot.room || "Derslik eklenmemiş"}
-          </p>
-        </div>
+    <li className="relative flex gap-3.5 py-3">
+      <div className="w-11 shrink-0 pt-0.5 text-right leading-tight">
+        <p className="font-display text-[15px] font-bold text-ink tabular-nums">{hhmm(o.slot.start_time)}</p>
+        <p className="text-[11px] font-medium text-subtle tabular-nums">{hhmm(o.slot.end_time)}</p>
       </div>
-      <div className="pl-[60px] sm:pl-0">
-        {o.started ? (
-          <AttendanceButtons slotId={o.slot.id} courseId={o.course.id} date={o.date} record={o.record} compact />
-        ) : (
-          <span className="badge badge-neutral">Başlamadı</span>
-        )}
+      <span className="relative z-10 mt-1.5 shrink-0">
+        <svg width="13" height="15" viewBox="0 0 24 27" aria-hidden="true">
+          <path d="M12 1.5 L22.5 7.5 V19.5 L12 25.5 L1.5 19.5 V7.5 Z" fill={o.course.color} />
+        </svg>
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-bold text-ink">{o.course.name}</p>
+        <p className="truncate text-[13px] text-muted">
+          {showDate ? formatDateTr(o.date) : o.slot.room || "Derslik eklenmemiş"}
+        </p>
+        <div className="mt-2.5">
+          {o.started ? (
+            <AttendanceButtons slotId={o.slot.id} courseId={o.course.id} date={o.date} record={o.record} compact />
+          ) : (
+            <span className="badge badge-neutral">Başlamadı</span>
+          )}
+        </div>
       </div>
     </li>
   );
 }
 
+/* Saat sütunuyla hücre arasındaki dikey çizgi */
+const RAIL =
+  "relative before:absolute before:top-5 before:bottom-5 before:left-[83px] sm:before:left-[87px] before:w-[2px] before:rounded-full before:bg-line";
+
 export function TodayCard({ todays, pending }: { todays: Occurrence[]; pending: Occurrence[] }) {
   return (
-    <section className="card">
-      <div className="flex items-center justify-between px-5 pt-5 sm:px-6">
-        <h2 className="h-card">Bugünün programı</h2>
-        <span className="text-sm text-muted">{todays.length} ders</span>
+    <section className="card overflow-hidden">
+      <div className="flex items-baseline justify-between px-5 pt-5 sm:px-6">
+        <h2 className="h-card">Bugün</h2>
+        <span className="text-[13px] font-semibold text-muted">{todays.length} ders</span>
       </div>
       {todays.length === 0 ? (
-        <p className="px-5 pt-2 pb-5 text-sm text-muted sm:px-6">Bugün ders yok. Gerçek bir dinlenme günü.</p>
+        <p className="px-5 pt-2 pb-5 text-[14px] text-muted sm:px-6">Bugün ders yok. Resmî olarak dinlenme günü.</p>
       ) : (
-        <ul className="divide-y divide-line px-5 sm:px-6">
+        <ul className={`px-5 pb-2 sm:px-6 ${RAIL}`}>
           {todays.map((o) => (
             <OccRow key={o.slot.id} o={o} />
           ))}
         </ul>
       )}
       {pending.length > 0 && (
-        <div className="border-t border-line bg-honey-50/60 px-5 pt-4 pb-1 sm:px-6">
-          <div className="flex items-center gap-2 text-sm font-semibold text-honey-700">
-            <TriangleAlert size={16} {...ICON} />
-            Cevap bekleyen {pending.length} ders
+        <div className="bg-honey-50 px-5 pt-4 pb-1 sm:px-6">
+          <div className="flex items-center gap-3">
+            <BeeMascot mood="worried" size={46} animated={false} className="shrink-0" />
+            <div>
+              <p className="font-display text-[16px] font-bold text-ink">{pending.length} ders cevap bekliyor</p>
+              <p className="text-[13px] text-muted">Son 7 gün. Cevaplamazsan devamsızlığın eksik sayılır.</p>
+            </div>
           </div>
-          <p className="mt-0.5 text-xs text-muted">Son 7 gün. Devamsızlığın doğru sayılması için cevapla.</p>
-          <ul className="divide-y divide-honey-200/60">
+          <ul className={RAIL}>
             {pending.slice(0, 5).map((o) => (
               <OccRow key={`${o.slot.id}-${o.date}`} o={o} showDate />
             ))}
@@ -205,17 +242,42 @@ export function TodayCard({ todays, pending }: { todays: Occurrence[]; pending: 
   );
 }
 
-/* ---------------- Devamsızlık durumu ---------------- */
-const LEVEL = {
-  safe: { bar: "bg-ok", badge: "badge-ok" },
-  warning: { bar: "bg-honey-500", badge: "badge-warn" },
-  danger: { bar: "bg-miss", badge: "badge-miss" },
-} as const;
-
+/* ---------------- Devamsızlık: hak peteği ---------------- */
 export function remainingText(s: CourseStats) {
   if (s.remaining < 0) return `${-s.remaining} ders aşıldı`;
   if (s.remaining === 0) return "Hak kalmadı";
   return `${s.remaining} hak kaldı`;
+}
+
+const LEVEL_TEXT = {
+  safe: "text-muted",
+  warning: "text-honey-700",
+  danger: "text-miss",
+} as const;
+
+/** Dersin rengiyle yumuşak kare ve kısaltması */
+export function CourseTile({ course, size = 40 }: { course: Course; size?: number }) {
+  const short =
+    course.name
+      .split(/\s+/)
+      .filter((w) => /^[A-Za-zÇĞİÖŞÜçğıöşü]/.test(w) && !["ve", "ile"].includes(w.toLocaleLowerCase("tr-TR")))
+      .slice(0, 2)
+      .map((w) => w.charAt(0).toLocaleUpperCase("tr-TR"))
+      .join("") || "?";
+  return (
+    <span
+      className="grid shrink-0 place-items-center rounded-[13px] font-display text-[13px] font-bold"
+      style={{
+        width: size,
+        height: size,
+        backgroundColor: `color-mix(in srgb, ${course.color} 15%, var(--surface))`,
+        color: `color-mix(in srgb, ${course.color} 80%, var(--ink))`,
+      }}
+      aria-hidden="true"
+    >
+      {short}
+    </span>
+  );
 }
 
 export function AbsenceCard({ stats }: { stats: CourseStats[] }) {
@@ -224,39 +286,31 @@ export function AbsenceCard({ stats }: { stats: CourseStats[] }) {
   const risky = sorted.filter((s) => s.level !== "safe").length;
   return (
     <section className="card card-pad">
-      <div className="flex items-center justify-between">
-        <h2 className="h-card">Devamsızlık</h2>
-        <Link href="/panel/devamsizlik" className="inline-flex items-center gap-1 text-sm font-semibold text-bee-700 hover:text-bee-800">
-          Tümü <ArrowRight size={14} {...ICON} />
-        </Link>
-      </div>
-      <p className="mt-0.5 text-sm text-muted">
+      <CardHead title="Devamsızlık hakların" href="/panel/devamsizlik" link="Tümü" />
+      <p className="mt-0.5 text-[13px] text-muted">
         {risky === 0 ? "Bütün derslerde rahatsın." : `${risky} derste sınıra yaklaştın.`}
       </p>
       <ul className="mt-4 space-y-4">
-        {sorted.slice(0, 5).map((s) => {
-          const pct =
-            s.course.absence_limit > 0 ? Math.min(100, (s.missed / s.course.absence_limit) * 100) : s.missed > 0 ? 100 : 0;
-          return (
-            <li key={s.course.id}>
-              <div className="flex items-center justify-between gap-3">
-                <span className="flex min-w-0 items-center gap-2">
-                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: s.course.color }} />
-                  <span className="truncate text-sm font-semibold text-ink">{s.course.name}</span>
+        {sorted.slice(0, 5).map((s) => (
+          <li key={s.course.id}>
+            <div className="flex items-center gap-3">
+              <CourseTile course={s.course} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[14px] font-bold text-ink">{s.course.name}</span>
+                <span className={`text-[12px] font-semibold ${LEVEL_TEXT[s.level]}`}>{remainingText(s)}</span>
+              </span>
+            </div>
+            <div className="mt-1.5 pl-[52px]">
+              {s.course.absence_limit > 0 && s.course.absence_limit <= 12 ? (
+                <AbsenceHoney used={s.missed} limit={s.course.absence_limit} size={15} />
+              ) : (
+                <span className="text-[12px] font-semibold text-muted tabular-nums">
+                  {s.missed}/{s.course.absence_limit} hak kullanıldı
                 </span>
-                <span className={`badge ${LEVEL[s.level].badge}`}>{remainingText(s)}</span>
-              </div>
-              <div className="mt-2 flex items-center gap-3">
-                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-tint/[0.06]">
-                  <div className={`h-full rounded-full ${LEVEL[s.level].bar}`} style={{ width: `${pct}%` }} />
-                </div>
-                <span className="w-10 text-right text-xs font-medium text-muted tabular-nums">
-                  {s.missed}/{s.course.absence_limit}
-                </span>
-              </div>
-            </li>
-          );
-        })}
+              )}
+            </div>
+          </li>
+        ))}
       </ul>
     </section>
   );
@@ -268,36 +322,35 @@ export function WeekGridCard({ courses, todayWeekday }: { courses: Course[]; tod
   const dayCount = slots.some((s) => s.weekday >= 6) ? 7 : 5;
   return (
     <section className="card card-pad">
-      <div className="flex items-center justify-between">
-        <h2 className="h-card">Haftalık program</h2>
-        <Link href="/panel/program" className="inline-flex items-center gap-1 text-sm font-semibold text-bee-700 hover:text-bee-800">
-          Düzenle <ArrowRight size={14} {...ICON} />
-        </Link>
-      </div>
-      <div className="-mx-1 mt-4 overflow-x-auto px-1 pb-1">
-        <div className="grid min-w-[560px] gap-2" style={{ gridTemplateColumns: `repeat(${dayCount}, minmax(0, 1fr))` }}>
+      <CardHead title="Haftan" href="/panel/program" link="Düzenle" />
+      <div className="-mx-1 mt-4 overflow-x-auto px-1 pb-2">
+        <div
+          className="grid min-w-[560px] gap-2"
+          style={{ gridTemplateColumns: `repeat(${dayCount}, minmax(0, 1fr))` }}
+        >
           {Array.from({ length: dayCount }, (_, i) => i + 1).map((d) => {
             const isToday = d === todayWeekday;
             const list = slots.filter((s) => s.weekday === d).sort((a, b) => a.start_time.localeCompare(b.start_time));
             return (
-              <div key={d} className={`rounded-xl p-1.5 ${isToday ? "bg-bee-50" : ""}`}>
-                <p className={`px-1 pb-2 text-xs font-semibold ${isToday ? "text-bee-700" : "text-muted"}`}>
+              <div key={d} className={`rounded-[16px] p-1.5 ${isToday ? "bg-bee-50" : ""}`}>
+                <p className={`px-1 pb-2 text-[12px] font-bold ${isToday ? "text-bee-700" : "text-muted"}`}>
                   {WEEKDAYS_SHORT[d - 1]}
-                  {isToday && <span className="ml-1 font-medium">· bugün</span>}
+                  {isToday && <span className="ml-1 font-semibold">· bugün</span>}
                 </p>
                 <div className="space-y-1.5">
-                  {list.length === 0 && <div className="h-10 rounded-lg border border-dashed border-line" />}
+                  {list.length === 0 && <div className="h-10 rounded-[10px] border border-dashed border-line-strong" />}
                   {list.map((s) => (
                     <Link
                       key={s.id}
                       href={`/panel/program/${s.course.id}`}
-                      className="block rounded-lg border border-line bg-surface px-2 py-1.5 transition hover:border-bee-200"
+                      className="block rounded-[10px] border-l-[3px] px-2 py-1.5 transition hover:-translate-y-0.5"
+                      style={{
+                        borderColor: s.course.color,
+                        backgroundColor: `color-mix(in srgb, ${s.course.color} 12%, var(--surface))`,
+                      }}
                     >
-                      <span className="flex items-center gap-1.5">
-                        <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: s.course.color }} />
-                        <span className="text-[11px] font-medium text-muted tabular-nums">{hhmm(s.start_time)}</span>
-                      </span>
-                      <span className="mt-0.5 line-clamp-2 block text-xs leading-snug font-semibold text-ink">
+                      <span className="text-[11px] font-bold text-muted tabular-nums">{hhmm(s.start_time)}</span>
+                      <span className="mt-0.5 line-clamp-2 block text-[12px] leading-snug font-bold text-ink">
                         {s.course.name}
                       </span>
                     </Link>
@@ -315,7 +368,12 @@ export function WeekGridCard({ courses, todayWeekday }: { courses: Course[]; tod
 /* ---------------- İlk kurulum ---------------- */
 export function Onboarding({ profileDone }: { profileDone: boolean }) {
   const steps = [
-    { done: true, title: "Hesabını oluşturdun", text: "Kovaya hoş geldin.", href: null },
+    {
+      done: true,
+      title: "Hesabını oluşturdun",
+      text: "Kovana hoş geldin.",
+      href: null,
+    },
     {
       done: profileDone,
       title: "Okul bilgilerini tamamla",
@@ -325,34 +383,34 @@ export function Onboarding({ profileDone }: { profileDone: boolean }) {
     {
       done: false,
       title: "Programını ekle",
-      text: "Ekran görüntüsünü, PDF'ini veya Excel'ini yükle ya da elle gir.",
+      text: "Ekran görüntüsü, PDF ya da Excel yükle; istersen elle gir.",
       href: "/panel/program/aktar",
     },
   ];
   return (
-    <section className="card overflow-hidden">
+    <section className="card card-raised overflow-hidden">
       <div className="grid gap-6 p-6 sm:grid-cols-[1fr_auto] sm:items-center sm:p-8">
         <div>
-          <p className="eyebrow">Başlangıç</p>
-          <h2 className="mt-1 font-display text-2xl font-bold text-ink">Programını kuralım, gerisi bizde.</h2>
-          <p className="mt-1.5 max-w-md text-muted">
-            Derslerini bir kez ekle. Ders saatinde HEREBEE sorar, sen tek dokunuşla cevaplarsın.
+          <h2 className="font-display text-[28px] leading-[1.08] font-bold text-ink">
+            Programını kuralım, gerisi bende.
+          </h2>
+          <p className="mt-2 max-w-md text-muted">
+            Derslerini bir kez ekle. Ders saatinde ben sorarım, sen tek dokunuşla cevaplarsın.
           </p>
           <ol className="mt-6 space-y-3">
             {steps.map((s, i) => (
               <li key={s.title} className="flex items-center gap-3">
-                <span
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                    s.done ? "bg-ok text-white" : "border border-line bg-surface text-muted"
-                  }`}
-                >
-                  {s.done ? <Check size={14} strokeWidth={2.5} /> : i + 1}
+                <span className="relative grid h-8 w-8 shrink-0 place-items-center">
+                  <Hex state={s.done ? "attended" : "upcoming"} size={30} className="absolute" />
+                  <span className="relative text-[13px] font-bold text-night">
+                    {s.done ? <Check size={15} strokeWidth={3} /> : i + 1}
+                  </span>
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className={`text-sm font-semibold ${s.done ? "text-muted line-through decoration-black/20" : "text-ink"}`}>
+                  <p className={`text-[14px] font-bold ${s.done ? "text-muted line-through" : "text-ink"}`}>
                     {s.title}
                   </p>
-                  <p className="text-xs text-muted">{s.text}</p>
+                  <p className="text-[13px] text-muted">{s.text}</p>
                 </div>
                 {!s.done && s.href && (
                   <Link href={s.href} className={`btn btn-sm ${i === 2 ? "btn-primary" : "btn-secondary"}`}>
@@ -364,9 +422,8 @@ export function Onboarding({ profileDone }: { profileDone: boolean }) {
             ))}
           </ol>
         </div>
-        <BeeMascot mood="happy" size={170} className="mx-auto hidden sm:block" />
+        <BeeMascot mood="happy" size={180} className="mx-auto" />
       </div>
     </section>
   );
 }
-

@@ -3,12 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Bell, BellOff, BellRing, Send, Settings2, Smartphone } from "lucide-react";
+import BeeMascot from "./BeeMascot";
 import { ICON } from "@/lib/ui";
-import {
-  removePushSubscription,
-  savePushSubscription,
-  sendTestPush,
-} from "@/app/panel/push-actions";
+import { removePushSubscription, savePushSubscription, sendTestPush } from "@/app/panel/push-actions";
 
 type Status = "loading" | "unsupported" | "ios-install" | "denied" | "off" | "on";
 
@@ -77,7 +74,10 @@ export default function PushToggle({ reminders }: { reminders?: { label: string;
         return;
       }
       setStatus("on");
-      setMsg({ ok: true, text: "Bildirimler açık. İstersen bir deneme gönder." });
+      setMsg({
+        ok: true,
+        text: "Bildirimler açık. İstersen bir deneme gönder.",
+      });
     } catch (e) {
       setMsg({ ok: false, text: "Açılamadı: " + (e as Error).message });
     } finally {
@@ -123,18 +123,56 @@ export default function PushToggle({ reminders }: { reminders?: { label: string;
   }
 
   const head = {
-    on: { Icon: BellRing, tone: "bg-ok-soft text-ok", title: "Bildirimler açık", text: "Ders öncesi hatırlatırız, ders başlayınca yoklamanı sorarız." },
-    off: { Icon: Bell, tone: "bg-bee-50 text-bee-700", title: "Bildirimleri aç", text: "Ders saatinde tek dokunuşla “gittim” de. Hatırlatmayı HEREBEE yapsın." },
-    denied: { Icon: BellOff, tone: "bg-miss-soft text-miss", title: "Bildirimler engelli", text: "Tarayıcı ayarlarından bu site için bildirime izin ver, sonra sayfayı yenile." },
-    "ios-install": { Icon: Smartphone, tone: "bg-bee-50 text-bee-700", title: "Önce ana ekrana ekle", text: "iPhone'da bildirim için Safari'de Paylaş > Ana Ekrana Ekle'ye dokun, HEREBEE'yi oradan aç." },
-    unsupported: { Icon: BellOff, tone: "bg-tint/[0.05] text-muted", title: "Bu tarayıcı desteklemiyor", text: "Bildirimler için Chrome, Edge veya Safari kullan." },
+    on: {
+      Icon: BellRing,
+      tone: "bg-ok text-white",
+      title: "Bildirimler açık",
+      text: "Ders öncesi hatırlatırız, ders başlayınca yoklamanı sorarız.",
+    },
+    off: {
+      Icon: Bell,
+      tone: "bg-honey-400 text-[#2a1d05]",
+      title: "Bildirimleri aç",
+      text: "Ders saatinde tek dokunuşla “gittim” de. Hatırlatmayı HEREBEE yapsın.",
+    },
+    denied: {
+      Icon: BellOff,
+      tone: "bg-miss text-white",
+      title: "Bildirimler engelli",
+      text: "Tarayıcı ayarlarından bu site için bildirime izin ver, sonra sayfayı yenile.",
+    },
+    "ios-install": {
+      Icon: Smartphone,
+      tone: "bg-honey-400 text-[#2a1d05]",
+      title: "Önce ana ekrana ekle",
+      text: "iPhone'da bildirim için Safari'de Paylaş > Ana Ekrana Ekle'ye dokun, HEREBEE'yi oradan aç.",
+    },
+    unsupported: {
+      Icon: BellOff,
+      tone: "bg-surface text-muted",
+      title: "Bu tarayıcı desteklemiyor",
+      text: "Bildirimler için Chrome, Edge veya Safari kullan.",
+    },
   }[status];
 
+  const MOOD = {
+    on: "happy",
+    off: "sleepy",
+    denied: "worried",
+    "ios-install": "cool",
+    unsupported: "worried",
+  } as const;
+
   return (
-    <section className="card card-pad">
+    <section className={`card card-pad ${status === "off" || status === "ios-install" ? "card-raised" : ""}`}>
       <div className="flex items-start gap-3">
-        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${head.tone}`}>
-          <head.Icon size={20} {...ICON} />
+        <span className="relative shrink-0">
+          <BeeMascot mood={MOOD[status]} size={56} animated={false} />
+          <span
+            className={`absolute -right-1 -bottom-1 flex h-6 w-6 items-center justify-center rounded-full ring-2 ring-surface ${head.tone}`}
+          >
+            <head.Icon size={12} {...ICON} />
+          </span>
         </span>
         <div className="min-w-0">
           <h2 className="h-card">{head.title}</h2>
@@ -176,9 +214,7 @@ export default function PushToggle({ reminders }: { reminders?: { label: string;
           </>
         )}
       </div>
-      {msg && (
-        <p className={`mt-3 text-sm font-medium ${msg.ok ? "text-ok" : "text-miss"}`}>{msg.text}</p>
-      )}
+      {msg && <p className={`mt-3 text-sm font-medium ${msg.ok ? "text-ok" : "text-miss"}`}>{msg.text}</p>}
     </section>
   );
 }

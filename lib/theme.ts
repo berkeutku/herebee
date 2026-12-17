@@ -4,7 +4,7 @@ export type ThemeChoice = "system" | "light" | "dark";
 const KEY = "hb-theme";
 const EVENT = "hb-theme-change";
 // Durum çubuğu (theme-color) renkleri: sayfa zeminiyle aynı
-const BAR = { light: "#F8F7F4", dark: "#14121A" };
+const BAR = { light: "#5B36D8", dark: "#36208F" };
 
 /** <head> içinde, sayfa çizilmeden önce çalışır: yanlış temanın bir an görünmesini (yanıp sönme) önler. */
 export const THEME_BOOT = `(function(){try{var t=localStorage.getItem("${KEY}");var d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.classList.toggle("dark",d);document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",d?"${BAR.dark}":"${BAR.light}")})}catch(e){}})()`;
@@ -26,7 +26,9 @@ function systemDark() {
 export function applyTheme(choice: ThemeChoice = readChoice()) {
   const dark = choice === "dark" || (choice === "system" && systemDark());
   document.documentElement.classList.toggle("dark", dark);
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", dark ? BAR.dark : BAR.light));
+  document
+    .querySelectorAll('meta[name="theme-color"]')
+    .forEach((m) => m.setAttribute("content", dark ? BAR.dark : BAR.light));
 }
 
 export function setChoice(choice: ThemeChoice) {

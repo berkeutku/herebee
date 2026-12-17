@@ -53,9 +53,12 @@ export default function ImportWizard({
   const fileInput = useRef<HTMLInputElement>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
 
-  useEffect(() => () => {
-    if (preview) URL.revokeObjectURL(preview);
-  }, [preview]);
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview);
+    },
+    [preview],
+  );
 
   function choose(f: File | undefined) {
     if (!f) return;
@@ -176,7 +179,12 @@ export default function ImportWizard({
       )}
 
       {phase === "review" && output?.result.grades && (
-        <GradePicker grades={output.result.grades} selected={output.result.grade ?? null} profileGrade={profileGrade} onPick={pickGrade} />
+        <GradePicker
+          grades={output.result.grades}
+          selected={output.result.grade ?? null}
+          profileGrade={profileGrade}
+          onPick={pickGrade}
+        />
       )}
 
       {phase === "review" && output && (output.result.grade !== null || !output.result.grades) && (
@@ -200,13 +208,19 @@ export default function ImportWizard({
             {ratio === null ? (
               <div className="h-full w-full animate-pulse rounded-full bg-bee-300" />
             ) : (
-              <div className="h-full rounded-full bg-bee-600 transition-all" style={{ width: `${Math.round(ratio * 100)}%` }} />
+              <div
+                className="h-full rounded-full bg-bee-600 transition-all"
+                style={{ width: `${Math.round(ratio * 100)}%` }}
+              />
             )}
           </div>
           <p className="mt-3 text-sm text-muted">
-            {ratio !== null ? `%${Math.round(ratio * 100)} · ` : ""}İşlem cihazında yapılıyor, dosyan hiçbir yere gönderilmiyor.
+            {ratio !== null ? `%${Math.round(ratio * 100)} · ` : ""}İşlem cihazında yapılıyor, dosyan hiçbir yere
+            gönderilmiyor.
           </p>
-          <p className="mt-1 text-xs text-subtle">İlk kullanımda OCR motoru ve Türkçe dil verisi (yaklaşık 6 MB) bir kez indirilir.</p>
+          <p className="mt-1 text-xs text-subtle">
+            İlk kullanımda OCR motoru ve Türkçe dil verisi (yaklaşık 6 MB) bir kez indirilir.
+          </p>
         </section>
       )}
 
@@ -224,8 +238,8 @@ export default function ImportWizard({
                 setDragOver(false);
                 choose(e.dataTransfer.files?.[0]);
               }}
-              className={`flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-10 text-center transition ${
-                dragOver ? "border-bee-500 bg-bee-50" : "border-line bg-background/60"
+              className={`flex flex-col items-center justify-center rounded-[18px] border-2 border-dashed px-6 py-10 text-center transition ${
+                dragOver ? "border-bee-500 bg-bee-50" : "border-line-strong bg-background/60"
               }`}
             >
               {file ? (
@@ -243,8 +257,12 @@ export default function ImportWizard({
                       />
                     </div>
                   ) : (
-                    <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-bee-50 text-bee-700">
-                      {/\.(xlsx|xls|ods|csv)$/i.test(file.name) ? <FileSpreadsheet size={26} {...ICON} /> : <FileText size={26} {...ICON} />}
+                    <span className="flex h-16 w-16 items-center justify-center rounded-[20px] bg-bee-50 text-bee-600 dark:text-bee-700">
+                      {/\.(xlsx|xls|ods|csv)$/i.test(file.name) ? (
+                        <FileSpreadsheet size={26} {...ICON} />
+                      ) : (
+                        <FileText size={26} {...ICON} />
+                      )}
                     </span>
                   )}
                   <p className="mt-4 max-w-full truncate font-semibold text-ink">{file.name}</p>
@@ -303,7 +321,7 @@ export default function ImportWizard({
                 </>
               ) : (
                 <>
-                  <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-bee-50 text-bee-700">
+                  <span className="flex h-16 w-16 items-center justify-center rounded-[20px] bg-bee-50 text-bee-600 dark:text-bee-700">
                     <Upload size={26} {...ICON} />
                   </span>
                   <p className="mt-4 font-display text-lg font-bold text-ink">Ders programını yükle</p>
@@ -330,7 +348,8 @@ export default function ImportWizard({
                 className="sr-only"
                 onChange={(e) => {
                   const f = e.target.files?.[0];
-                  if (f && f.size > 15 * 1024 * 1024) setError("Dosya 15 MB'tan büyük. Daha küçük bir görsel veya PDF dene.");
+                  if (f && f.size > 15 * 1024 * 1024)
+                    setError("Dosya 15 MB'tan büyük. Daha küçük bir görsel veya PDF dene.");
                   else choose(f);
                   e.target.value = "";
                 }}
@@ -357,19 +376,21 @@ export default function ImportWizard({
               </h2>
               <ol className="mt-3 space-y-2.5 text-sm text-muted">
                 <li>
-                  <b className="font-semibold text-ink">1. Okuma:</b> Görseldeki yazılar cihazında OCR ile okunur. PDF&apos;te önce metin
-                  katmanı, Excel&apos;de doğrudan hücreler kullanılır.
+                  <b className="font-semibold text-ink">1. Okuma:</b> Görseldeki yazılar cihazında OCR ile okunur.
+                  PDF&apos;te önce metin katmanı, Excel&apos;de doğrudan hücreler kullanılır.
                 </li>
                 <li>
-                  <b className="font-semibold text-ink">2. Eşleştirme:</b> Gün, saat, ders, derslik ve öğretim elemanı kendi kural tabanlı
-                  algoritmamızla eşleştirilir.
+                  <b className="font-semibold text-ink">2. Eşleştirme:</b> Gün, saat, ders, derslik ve öğretim elemanı
+                  kendi kural tabanlı algoritmamızla eşleştirilir.
                 </li>
                 <li>
-                  <b className="font-semibold text-ink">3. Onay:</b> Sonuçları görür, düzeltir, onaylarsın. Onaylamadan hiçbir şey kaydedilmez.
+                  <b className="font-semibold text-ink">3. Onay:</b> Sonuçları görür, düzeltir, onaylarsın. Onaylamadan
+                  hiçbir şey kaydedilmez.
                 </li>
               </ol>
               <p className="mt-4 rounded-lg bg-tint/[0.03] px-3 py-2 text-xs text-muted">
-                Yapay zekâ kullanılmaz ve dosyan sunucuya yüklenmez. Emin olamadığımız alanları tahmin etmeyiz, sana sorarız.
+                Yapay zekâ kullanılmaz ve dosyan sunucuya yüklenmez. Emin olamadığımız alanları tahmin etmeyiz, sana
+                sorarız.
               </p>
             </section>
             <section className="card card-pad">

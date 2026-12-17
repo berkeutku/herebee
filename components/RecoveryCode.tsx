@@ -17,9 +17,11 @@ export default function RecoveryCode({ code }: { code: string }) {
     }
   }
   return (
-    <div className="rounded-2xl border-2 border-dashed border-bee-300 bg-bee-50 p-5 text-center">
-      <p className="text-xs font-semibold tracking-wide text-bee-700 uppercase">Kurtarma kodun</p>
-      <p className="mt-2 font-mono text-[20px] font-bold tracking-[0.04em] whitespace-nowrap text-ink select-all sm:text-2xl">{code}</p>
+    <div className="rounded-[18px] border-[1.5px] border-dashed border-bee-300 bg-bee-50 p-5 text-center">
+      <p className="text-[14px] font-bold text-muted">Kurtarma kodun</p>
+      <p className="mt-2 font-mono text-[20px] font-bold tracking-[0.04em] whitespace-nowrap text-ink select-all sm:text-2xl">
+        {code}
+      </p>
       <button type="button" onClick={copy} className="btn btn-secondary btn-sm mt-4">
         {copied ? <Check size={16} {...ICON} /> : <Copy size={16} {...ICON} />}
         {copied ? "Kopyalandı" : "Kopyala"}

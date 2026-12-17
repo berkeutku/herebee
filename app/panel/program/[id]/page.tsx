@@ -14,7 +14,9 @@ export default async function EditCoursePage({ params }: PageProps<"/panel/progr
   const { supabase } = await getUser();
   const { data } = await supabase
     .from("hb_courses")
-    .select("id, name, code, color, absence_limit, created_at, hb_slots(id, course_id, weekday, start_time, end_time, room)")
+    .select(
+      "id, name, code, color, absence_limit, created_at, hb_slots(id, course_id, weekday, start_time, end_time, room)",
+    )
     .eq("id", id)
     .maybeSingle();
   if (!data) notFound();
@@ -22,14 +24,16 @@ export default async function EditCoursePage({ params }: PageProps<"/panel/progr
   course.hb_slots.sort((a, b) => a.weekday - b.weekday || a.start_time.localeCompare(b.start_time));
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="space-y-6">
       <PageHeader
         title={course.name}
         description="Ders bilgilerini ve saatlerini düzenle."
         back={{ href: "/panel/program", label: "Program" }}
         actions={<DeleteCourseButton id={course.id} />}
       />
-      <CourseForm course={course} />
+      <div className="mx-auto max-w-3xl">
+        <CourseForm course={course} />
+      </div>
     </div>
   );
 }

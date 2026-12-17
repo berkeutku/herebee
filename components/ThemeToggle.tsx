@@ -17,7 +17,9 @@ export function ThemeSection() {
   return (
     <section className="card card-pad">
       <h2 className="h-card">Görünüm</h2>
-      <p className="mt-1 text-sm text-muted">Gece teması karanlıkta gözünü yormaz. “Telefona göre” seçilirse telefonun ayarını izler.</p>
+      <p className="mt-1 text-sm text-muted">
+        Gece teması karanlıkta gözünü yormaz. “Telefona göre” seçilirse telefonun ayarını izler.
+      </p>
       <div className="mt-4 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Tema">
         {OPTIONS.map(({ value, label, Icon }) => {
           const on = choice === value;
@@ -28,8 +30,10 @@ export function ThemeSection() {
               role="radio"
               aria-checked={on}
               onClick={() => setChoice(value)}
-              className={`flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-[13px] font-semibold transition ${
-                on ? "border-bee-500 bg-bee-50 text-bee-700" : "border-line bg-surface text-muted hover:border-bee-200 hover:text-ink"
+              className={`flex flex-col items-center gap-1.5 rounded-[16px] px-2 py-3 text-[13px] font-semibold transition ${
+                on
+                  ? "bg-bee-50 text-bee-700 ring-2 ring-bee-500"
+                  : "bg-surface-2 text-muted hover:text-ink"
               }`}
             >
               <Icon size={20} {...ICON} />

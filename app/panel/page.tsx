@@ -1,14 +1,10 @@
 import Link from "next/link";
 import { ChevronRight, CircleCheck, KeyRound, Plus, Sparkles, UserRound } from "lucide-react";
 import { ClassProgramCard, GradeCheckCard, NewTermCard } from "@/components/ClassNotices";
-import {
-  AbsenceCard,
-  NextClassCard,
-  Onboarding,
-  TodayCard,
-  WeekGridCard,
-  WeekStatsCard,
-} from "@/components/dashboard";
+import { AbsenceCard, NextClassCard, Onboarding, TodayCard, WeekGridCard, WeekStatsCard } from "@/components/dashboard";
+import HexRing from "@/components/HexRing";
+import PanelHero from "@/components/PanelHero";
+import type { BeeMood } from "@/components/BeeMascot";
 import PushToggle from "@/components/PushToggle";
 import SetupNotice from "@/components/SetupNotice";
 import { greeting } from "@/lib/copy";
@@ -50,8 +46,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/panel">) {
   const next = findNextClass(courses);
   const week = weekSummary(occ, courses);
   const prefs = readPrefs(meta);
-  const nextRecord =
-    next?.kind === "now" ? todays.find((o) => o.slot.id === next.slot.id)?.record : undefined;
+  const nextRecord = next?.kind === "now" ? todays.find((o) => o.slot.id === next.slot.id)?.record : undefined;
 
   // Dönem ve sınıf: yeni dönemde eski program, yeni eğitim yılında sınıf onayı
   const term = termOf(now.date);
@@ -59,37 +54,88 @@ export default async function TodayPage({ searchParams }: PageProps<"/panel">) {
   const staleTerm = programTerms.length > 0 && !programTerms.includes(term.key) ? programTerms[0] : null;
   const grade = String(meta.grade ?? "");
   const joinedBefore = (user?.created_at ?? "") < term.startDate;
-  const askGrade = term.season === "guz" && !!grade && meta.grade_term !== term.key && joinedBefore && !!nextGrade(grade);
+  const askGrade =
+    term.season === "guz" && !!grade && meta.grade_term !== term.key && joinedBefore && !!nextGrade(grade);
   // Hiç dersi yoksa: sınıfından biri programı paylaştı mı?
-  const classProgram = courses.length === 0 && !askGrade ? await findClassProgram(meta, user?.id).catch(() => null) : null;
+  const classProgram =
+    courses.length === 0 && !askGrade ? await findClassProgram(meta, user?.id).catch(() => null) : null;
 
-  // Kişisel özet cümlesi
+  // Arının günlük yorumu: duruma göre ruh hali ve tek cümle
   const upcoming = todays.find((o) => !o.started);
-  const summary =
-    todays.length === 0
-      ? "Bugün dersin yok. Program boş, kafa rahat."
-      : upcoming
-        ? `Bugün ${todays.length} dersin var. Sıradaki ${upcoming.course.name}, ${hhmm(upcoming.slot.start_time)}'da.`
-        : "Bugünkü derslerin bitti. Gün kapandı.";
+  const bee: { mood: BeeMood; say: string } =
+    courses.length === 0
+      ? {
+          mood: "happy",
+          say: "Hoş geldin Bee! Önce programını ekleyelim, gerisini ben hatırlarım.",
+        }
+      : next?.kind === "now"
+        ? {
+            mood: "cool",
+            say: `Şu an ${next.course.name} var. Oradaysan tek dokunuş yeter.`,
+          }
+        : pending.length > 0
+          ? {
+              mood: "worried",
+              say: `${pending.length} ders cevabını bekliyor. Bir dakikanı alır, söz.`,
+            }
+          : upcoming
+            ? {
+                mood: "cool",
+                say: `Sıradaki ${upcoming.course.name}, ${hhmm(upcoming.slot.start_time)}'da. Gözlükler takılı.`,
+              }
+            : todays.length === 0
+              ? {
+                  mood: "sleepy",
+                  say: "Bugün ders yok. Ben de kanatlarımı dinlendiriyorum.",
+                }
+              : {
+                  mood: "party",
+                  say: "Bugünlük dersler bitti. Gerisi tamamen senin.",
+                };
+
+  // Dönem katılımı: gittiğin / (gittiğin + gitmediğin)
+  const went = stats.reduce((n, s) => n + s.attended, 0);
+  const missedAll = stats.reduce((n, s) => n + s.missed, 0);
+  const rate = went + missedAll > 0 ? Math.round((went / (went + missedAll)) * 100) : null;
+  const initial = String(meta.username ?? "B")
+    .charAt(0)
+    .toLocaleUpperCase("tr-TR");
 
   return (
     <div className="space-y-6">
-      {/* Karşılama */}
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-sm font-medium text-muted">{formatDateTr(now.date)}</p>
-          <h1 className="mt-1 font-display text-[28px] leading-tight font-bold text-ink sm:text-[32px]">
-            {greeting(now.minutes)}
-          </h1>
-          <p className="mt-1 text-muted">{courses.length > 0 ? summary : "Kurulum birkaç dakika sürer."}</p>
+      {/* Mor üst alan: selam, dönem katılım halkası ve arının yorumu */}
+      <PanelHero initial={initial}>
+        <div className="flex flex-col items-center gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="w-full min-w-0 lg:max-w-md">
+            <p className="text-[14px] font-semibold text-white/70">{formatDateTr(now.date)}</p>
+            <h1 className="mt-0.5 font-display text-[30px] leading-[1.05] font-bold sm:text-[40px]">
+              {greeting(now.minutes)}
+            </h1>
+            <p className="mt-3 hidden max-w-sm text-[15px] leading-relaxed text-white/80 lg:block">{bee.say}</p>
+            {courses.length > 0 && (
+              <Link href="/panel/program/yeni" className="btn btn-glass btn-sm mt-5 hidden lg:inline-flex">
+                <Plus size={15} {...ICON} />
+                Ders ekle
+              </Link>
+            )}
+          </div>
+          <div className="flex flex-col items-center lg:mr-6">
+            <HexRing
+              rate={rate}
+              mood={bee.mood}
+              size={212}
+              label={rate == null ? "Henüz katılım kaydı yok" : `Bu dönem katılım yüzde ${rate}`}
+            />
+            <p className="mt-3 font-display text-[32px] leading-none font-bold tracking-[-0.02em]">
+              {rate == null ? "Hazır" : `%${rate}`}
+            </p>
+            <p className="mt-1 text-[13px] font-semibold text-white/70">
+              {rate == null ? "ilk yoklamanı bekliyorum" : "bu dönem katılım"}
+            </p>
+            <p className="mt-4 max-w-[300px] text-center text-[14px] leading-snug text-white/85 lg:hidden">{bee.say}</p>
+          </div>
         </div>
-        {courses.length > 0 && (
-          <Link href="/panel/program/yeni" className="btn btn-secondary self-start sm:self-auto">
-            <Plus size={16} {...ICON} />
-            Ders ekle
-          </Link>
-        )}
-      </header>
+      </PanelHero>
 
       {sinif === "eklendi" && (
         <p className="alert alert-ok" role="status">
@@ -108,7 +154,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/panel">) {
       {termSummary && !staleTerm && (
         <Link
           href="/panel/devamsizlik#ozet"
-          className="card flex items-center gap-4 border-bee-200 bg-bee-50 p-4 transition hover:border-bee-300 sm:p-5"
+          className="card flex items-center gap-4 p-4 transition hover:-translate-y-0.5 sm:p-5"
         >
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-bee-600 text-white">
             <Sparkles size={20} {...ICON} />
@@ -134,7 +180,8 @@ export default async function TodayPage({ searchParams }: PageProps<"/panel">) {
         <Link href="/panel/kurtarma" className="alert alert-warn hover:border-honey-400">
           <KeyRound size={18} {...ICON} className="mt-0.5 shrink-0" />
           <span>
-            <b className="font-semibold">Kurtarma kodu oluştur.</b> Şifreni unutursan hesabına sadece bu kodla girebilirsin.
+            <b className="font-semibold">Kurtarma kodu oluştur.</b> Şifreni unutursan hesabına sadece bu kodla
+            girebilirsin.
           </span>
         </Link>
       )}

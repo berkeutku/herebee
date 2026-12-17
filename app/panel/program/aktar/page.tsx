@@ -23,7 +23,11 @@ export default async function ImportPage({ searchParams }: PageProps<"/panel/pro
   const existing = courses.map((c) => ({
     id: c.id,
     name: c.name,
-    slots: c.hb_slots.map((s) => ({ weekday: s.weekday, start: s.start_time.slice(0, 5), end: s.end_time.slice(0, 5) })),
+    slots: c.hb_slots.map((s) => ({
+      weekday: s.weekday,
+      start: s.start_time.slice(0, 5),
+      end: s.end_time.slice(0, 5),
+    })),
   }));
 
   const meta = user?.user_metadata ?? {};
@@ -37,6 +41,10 @@ export default async function ImportPage({ searchParams }: PageProps<"/panel/pro
         title="Programı içe aktar"
         description="Ders programının görselini, PDF'ini veya Excel dosyasını yükle; dersleri senin için çıkaralım."
         back={{ href: "/panel/program", label: "Program" }}
+        bee={{
+          mood: "happy",
+          say: "Fotoğrafı ver, dersleri ben ayıklayayım. Kaydetmeden önce sen kontrol edersin.",
+        }}
       />
       {sinif === "bildirildi" && (
         <p className="alert alert-ok" role="status">

@@ -41,7 +41,7 @@ export default function OfflineSupport() {
   return (
     <div
       role="status"
-      className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+76px)] z-50 mx-auto flex w-fit max-w-[92vw] items-center gap-2 rounded-full bg-night px-4 py-2 text-[13px] font-medium text-white shadow-lg lg:bottom-6"
+      className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+96px)] z-50 mx-auto flex w-fit max-w-[92vw] items-center gap-2 rounded-full bg-night px-4 py-2 text-[13px] font-medium text-white shadow-lg lg:bottom-6"
     >
       <WifiOff size={15} {...ICON} />
       İnternet yok Bee. Son açtığın hali görüyorsun.
