@@ -28,7 +28,23 @@ export type Post = {
   hidden: boolean;
   reviewed: boolean;
   created_at: string;
+  tag: string | null;
+  pinned: boolean;
+  poll: Poll | null;
 };
+
+export type Poll = { options: string[]; counts: number[] };
+
+/** Gönderi etiketleri: akış bunlara göre süzülebilir */
+export const TAGS = [
+  { id: "soru", label: "Soru" },
+  { id: "kayip-esya", label: "Kayıp eşya" },
+  { id: "not", label: "Not paylaşımı" },
+  { id: "etkinlik", label: "Etkinlik" },
+  { id: "ev", label: "Ev / oda" },
+  { id: "al-sat", label: "Al-sat" },
+] as const;
+export const tagLabel = (id: string | null) => TAGS.find((t) => t.id === id)?.label ?? null;
 
 export type Viewer = {
   id: string;
@@ -41,7 +57,7 @@ export type Viewer = {
 };
 
 const COLS =
-  "id,user_id,university,department,username,body,parent_id,like_count,reply_count,report_count,hidden,reviewed,created_at";
+  "id,user_id,university,department,username,body,parent_id,like_count,reply_count,report_count,hidden,reviewed,created_at,tag,pinned,poll";
 
 export const db = () => createAdminClient();
 
@@ -80,8 +96,16 @@ async function likedSet(userId: string, ids: string[]) {
   return new Set((data ?? []).map((r) => r.post_id as string));
 }
 
+/** Kullanıcının ankette seçtiği seçenekler */
+async function voteMap(userId: string, posts: Post[]) {
+  const ids = posts.filter((p) => p.poll).map((p) => p.id);
+  if (ids.length === 0) return new Map<string, number>();
+  const { data } = await db().from("hb_poll_votes").select("post_id,option").eq("user_id", userId).in("post_id", ids);
+  return new Map((data ?? []).map((r) => [r.post_id as string, Number(r.option)]));
+}
+
 /** Üniversite akışı: en yeni ana gönderiler. Gizlenenler yalnızca sahibine ve moderatöre görünür. */
-export async function loadFeed(v: Viewer, opts: { department?: boolean; before?: string }) {
+export async function loadFeed(v: Viewer, opts: { department?: boolean; before?: string; tag?: string }) {
   let q = db()
     .from("hb_posts")
     .select(COLS)
@@ -90,20 +114,71 @@ export async function loadFeed(v: Viewer, opts: { department?: boolean; before?:
     .order("created_at", { ascending: false })
     .limit(PAGE + 1);
   if (opts.department && v.department) q = q.eq("department", v.department);
+  if (opts.tag) q = q.eq("tag", opts.tag);
   if (opts.before) q = q.lt("created_at", opts.before);
-  const { data, error } = await q;
+  const plain = !opts.department && !opts.tag && !opts.before;
+  const [{ data, error }, pinRes] = await Promise.all([
+    q,
+    plain
+      ? db()
+          .from("hb_posts")
+          .select(COLS)
+          .eq("university", v.university)
+          .eq("pinned", true)
+          .is("parent_id", null)
+          .limit(3)
+      : Promise.resolve({ data: [] as Post[], error: null }),
+  ]);
   if (error) throw new Error(tableMissing(error) ? "KAMPUS_SQL" : error.message);
-  const all = ((data ?? []) as Post[]).filter((p) => !p.hidden || p.user_id === v.id || v.isMod);
+  const visible = (p: Post) => !p.hidden || p.user_id === v.id || v.isMod;
+  const pinned = ((pinRes.data ?? []) as Post[]).filter(visible);
+  const pinnedIds = new Set(pinned.map((p) => p.id));
+  const all = ((data ?? []) as Post[]).filter((p) => visible(p) && !pinnedIds.has(p.id));
   const more = (data ?? []).length > PAGE;
   const posts = all.slice(0, PAGE);
+  const shown = [...pinned, ...posts];
+  const [liked, votes] = await Promise.all([
+    likedSet(
+      v.id,
+      shown.map((p) => p.id),
+    ),
+    voteMap(v.id, shown),
+  ]);
   return {
+    pinned,
     posts,
     more,
-    liked: await likedSet(
+    liked,
+    votes,
+    last: (data ?? []).slice(0, PAGE).at(-1)?.created_at as string | undefined,
+  };
+}
+
+/** Bir kullanıcının (aynı üniversitedeki) ana gönderileri */
+export async function loadUserPosts(v: Viewer, username: string) {
+  const { data } = await db()
+    .from("hb_posts")
+    .select(COLS)
+    .eq("university", v.university)
+    .eq("username", username)
+    .is("parent_id", null)
+    .order("created_at", { ascending: false })
+    .limit(50);
+  const posts = ((data ?? []) as Post[]).filter((p) => !p.hidden || p.user_id === v.id || v.isMod);
+  const [liked, votes] = await Promise.all([
+    likedSet(
       v.id,
       posts.map((p) => p.id),
     ),
-  };
+    voteMap(v.id, posts),
+  ]);
+  const { count: replies } = await db()
+    .from("hb_posts")
+    .select("id", { count: "exact", head: true })
+    .eq("university", v.university)
+    .eq("username", username)
+    .not("parent_id", "is", null);
+  return { posts, liked, votes, replies: replies ?? 0, department: posts[0]?.department ?? null };
 }
 
 /** Tek gönderi ve yanıtları (başka üniversitenin gönderisi açılamaz) */
@@ -122,8 +197,8 @@ export async function loadThread(v: Viewer, id: string) {
     .order("created_at", { ascending: true })
     .limit(200);
   const replies = ((rep ?? []) as Post[]).filter((r) => !r.hidden || r.user_id === v.id || v.isMod);
-  const liked = await likedSet(v.id, [p.id, ...replies.map((r) => r.id)]);
-  return { post: p, replies, liked };
+  const [liked, votes] = await Promise.all([likedSet(v.id, [p.id, ...replies.map((r) => r.id)]), voteMap(v.id, [p])]);
+  return { post: p, replies, liked, votes };
 }
 
 /** Moderasyon kuyruğu: şikâyet alıp henüz bakılmamış gönderiler (tüm üniversiteler) */

@@ -30,7 +30,15 @@ export default async function PostPage({ params }: PageProps<"/panel/kampus/[id]
       <PageHeader title="Gönderi" description={t.post.university} back={{ href: "/panel/kampus", label: "Kampüs" }} />
       <div className="mx-auto max-w-2xl space-y-5">
         <section className="card overflow-visible">
-          <PostCard post={t.post} liked={t.liked.has(t.post.id)} viewerId={v.id} isMod={v.isMod} asLink={false} big />
+          <PostCard
+            post={t.post}
+            liked={t.liked.has(t.post.id)}
+            voted={t.votes.get(t.post.id)}
+            viewerId={v.id}
+            isMod={v.isMod}
+            asLink={false}
+            big
+          />
           <div className="border-t border-line px-4 py-4 sm:px-5">
             {muted ? (
               <p className="text-[14px] text-muted">{muted}</p>

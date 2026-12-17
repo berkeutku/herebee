@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { EllipsisVertical, Flag, Heart, MessageCircle, Trash2 } from "lucide-react";
-import { deletePost, reportPost, toggleLike } from "@/app/panel/kampus/actions";
+import { EllipsisVertical, Flag, Heart, MessageCircle, Pin, PinOff, Trash2 } from "lucide-react";
+import { deletePost, modPin, reportPost, toggleLike } from "@/app/panel/kampus/actions";
 import { ICON } from "@/lib/ui";
 import { showToast } from "../Toast";
 
@@ -24,6 +24,8 @@ export default function PostActions({
   replyHref,
   canDelete,
   canReport,
+  pinned = false,
+  canPin = false,
 }: {
   id: string;
   liked: boolean;
@@ -33,6 +35,9 @@ export default function PostActions({
   replyHref?: string;
   canDelete: boolean;
   canReport: boolean;
+  pinned?: boolean;
+  /** Moderatör: akışın üstüne sabitle */
+  canPin?: boolean;
 }) {
   const router = useRouter();
   const [like, setLike] = useState({ on: liked, n: likeCount });
@@ -87,6 +92,17 @@ export default function PostActions({
     });
   };
 
+  const onPin = () =>
+    start(async () => {
+      const r = await modPin(id, !pinned);
+      setMenu("");
+      if (r.error) showToast({ title: r.error, tone: "miss" });
+      else {
+        showToast({ title: pinned ? "Sabitleme kaldırıldı" : "Gönderi akışın üstüne sabitlendi", tone: "ok" });
+        router.refresh();
+      }
+    });
+
   const actionBtn =
     "inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold tabular-nums transition-colors";
 
@@ -119,7 +135,7 @@ export default function PostActions({
         {like.n > 0 && like.n}
       </button>
 
-      {(canDelete || canReport) && (
+      {(canDelete || canReport || canPin) && (
         <div className="relative ml-auto">
           <button
             type="button"
@@ -142,6 +158,21 @@ export default function PostActions({
                     >
                       <Flag size={16} {...ICON} className="text-muted" />
                       Şikâyet et
+                    </button>
+                  )}
+                  {canPin && (
+                    <button
+                      type="button"
+                      onClick={onPin}
+                      disabled={pending}
+                      className="flex w-full items-center gap-2.5 rounded-[12px] px-3 py-2.5 text-left text-[14px] font-semibold text-ink hover:bg-surface-2"
+                    >
+                      {pinned ? (
+                        <PinOff size={16} {...ICON} className="text-muted" />
+                      ) : (
+                        <Pin size={16} {...ICON} className="text-muted" />
+                      )}
+                      {pinned ? "Sabitlemeyi kaldır" : "Akışın üstüne sabitle"}
                     </button>
                   )}
                   {canDelete && (

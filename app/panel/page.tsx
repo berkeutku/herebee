@@ -10,6 +10,8 @@ import SetupNotice from "@/components/SetupNotice";
 import { greeting } from "@/lib/copy";
 import { findNextClass, weekSummary } from "@/lib/dashboard";
 import { courseStats, loadAttendance, loadCourses, occurrences } from "@/lib/data";
+import { loadUpcoming } from "@/lib/events";
+import UpcomingCard from "@/components/takvim/UpcomingCard";
 import { PREF_LABELS, readPrefs } from "@/lib/notify-prefs";
 import { recoveryMeta } from "@/lib/recovery";
 import { findClassProgram } from "@/lib/shared-program";
@@ -34,6 +36,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/panel">) {
   }
   const { user } = await userP;
   const meta = user?.user_metadata ?? {};
+  const upcomingEvents = user ? await loadUpcoming(user.id).catch(() => []) : [];
   const profileDone = Boolean(meta.department && meta.grade);
 
   const now = istanbulParts();
@@ -200,7 +203,10 @@ export default async function TodayPage({ searchParams }: PageProps<"/panel">) {
           <div className="min-w-0 lg:col-span-2">
             <Onboarding profileDone={profileDone} />
           </div>
-          <PushToggle />
+          <div className="space-y-6">
+            {upcomingEvents.length > 0 && <UpcomingCard events={upcomingEvents} today={now.date} />}
+            <PushToggle />
+          </div>
         </div>
       ) : (
         <>
@@ -208,7 +214,10 @@ export default async function TodayPage({ searchParams }: PageProps<"/panel">) {
             <div className="min-w-0 lg:col-span-2">
               <NextClassCard next={next} record={nextRecord} />
             </div>
-            <WeekStatsCard {...week} />
+            <div className="space-y-6">
+              <WeekStatsCard {...week} />
+              <UpcomingCard events={upcomingEvents} today={now.date} />
+            </div>
           </div>
 
           <div className="grid items-start gap-6 lg:grid-cols-3">
@@ -227,6 +236,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/panel">) {
                 { label: PREF_LABELS.pre.title, on: prefs.pre },
                 { label: PREF_LABELS.morning.title, on: prefs.morning },
                 { label: PREF_LABELS.weekly.title, on: prefs.weekly },
+                { label: PREF_LABELS.events.title, on: prefs.events },
               ]}
             />
           </div>

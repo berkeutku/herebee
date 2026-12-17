@@ -1,9 +1,18 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { CircleX } from "lucide-react";
+import { ChartBar, CircleX, Plus, X } from "lucide-react";
 import { createPost, type ComposeState } from "@/app/panel/kampus/actions";
 import { ICON, stripEmoji } from "@/lib/ui";
+
+const TAGS = [
+  { id: "soru", label: "Soru" },
+  { id: "kayip-esya", label: "Kayıp eşya" },
+  { id: "not", label: "Not paylaşımı" },
+  { id: "etkinlik", label: "Etkinlik" },
+  { id: "ev", label: "Ev / oda" },
+  { id: "al-sat", label: "Al-sat" },
+];
 
 const MAX = 280;
 
@@ -22,6 +31,8 @@ export default function Composer({
 }) {
   const [state, action, pending] = useActionState<ComposeState, FormData>(createPost, {});
   const [text, setText] = useState("");
+  const [tag, setTag] = useState("");
+  const [poll, setPoll] = useState<string[] | null>(null);
   const area = useRef<HTMLTextAreaElement>(null);
   const len = [...text].length;
   const left = MAX - len;
@@ -31,6 +42,8 @@ export default function Composer({
   if (state.ok && state.ok !== lastOk) {
     setLastOk(state.ok);
     setText("");
+    setTag("");
+    setPoll(null);
   }
   // Yazdıkça kutu uzar
   useEffect(() => {
@@ -77,7 +90,17 @@ export default function Composer({
             placeholder={placeholder}
             className="block w-full resize-none bg-transparent pt-2 text-[16px] leading-relaxed text-ink outline-none placeholder:text-subtle"
           />
-          <div className="mt-2 flex items-center justify-end gap-3 border-t border-line pt-3">
+          <div className="mt-3 flex items-center justify-end gap-3 border-t border-line pt-3">
+            {!parentId && !poll && (
+              <button
+                type="button"
+                onClick={() => setPoll(["", ""])}
+                className="mr-auto inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold text-bee-600 hover:bg-bee-50 dark:text-bee-700"
+              >
+                <ChartBar size={17} {...ICON} />
+                Anket
+              </button>
+            )}
             {len > 0 && (
               <span className="flex items-center gap-2 text-[13px] font-semibold tabular-nums">
                 <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" className="-rotate-90">
@@ -102,6 +125,63 @@ export default function Composer({
               {pending ? "Gönderiliyor..." : parentId ? "Yanıtla" : "Paylaş"}
             </button>
           </div>
+          {poll && (
+            <div className="mt-3 space-y-2">
+              <input type="hidden" name="poll" value="on" />
+              {poll.map((o, i) => (
+                <div key={i} className="flex items-center gap-2">
+                  <input
+                    name="poll_option"
+                    value={o}
+                    maxLength={40}
+                    onChange={(e) => setPoll(poll.map((x, j) => (j === i ? e.target.value : x)))}
+                    placeholder={`${i + 1}. seçenek`}
+                    aria-label={`${i + 1}. seçenek`}
+                    className="input h-10 text-[15px]"
+                  />
+                  {poll.length > 2 && (
+                    <button
+                      type="button"
+                      onClick={() => setPoll(poll.filter((_, j) => j !== i))}
+                      aria-label={`${i + 1}. seçeneği sil`}
+                      className="btn btn-ghost btn-sm w-9 shrink-0 px-0"
+                    >
+                      <X size={16} {...ICON} />
+                    </button>
+                  )}
+                </div>
+              ))}
+              <div className="flex gap-2">
+                {poll.length < 4 && (
+                  <button type="button" onClick={() => setPoll([...poll, ""])} className="btn btn-secondary btn-sm">
+                    <Plus size={15} {...ICON} />
+                    Seçenek ekle
+                  </button>
+                )}
+                <button type="button" onClick={() => setPoll(null)} className="btn btn-ghost btn-sm">
+                  Anketi kaldır
+                </button>
+              </div>
+            </div>
+          )}
+          {!parentId && (
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              <input type="hidden" name="tag" value={tag} />
+              {TAGS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTag(tag === t.id ? "" : t.id)}
+                  aria-pressed={tag === t.id}
+                  className={`h-7 rounded-full px-2.5 text-[12px] font-semibold transition-colors ${
+                    tag === t.id ? "bg-bee-600 text-white" : "bg-surface-2 text-muted hover:text-ink"
+                  }`}
+                >
+                  #{t.label}
+                </button>
+              ))}
+            </div>
+          )}
           {state.error && (
             <p className="alert alert-miss mt-3" role="alert">
               <CircleX size={16} {...ICON} className="mt-0.5 shrink-0" />

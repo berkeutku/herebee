@@ -38,6 +38,21 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
   const startY = useRef<number | null>(null);
   const pullRef = useRef(0);
 
+  // Aktiflik sinyali: uygulama ekrandayken dakikada bir "buradayım" (yalnızca istatistik için)
+  useEffect(() => {
+    const ping = () => {
+      if (document.visibilityState !== "visible") return;
+      fetch("/api/buradayim", { method: "POST", keepalive: true }).catch(() => {});
+    };
+    ping();
+    const t = window.setInterval(ping, 60_000);
+    document.addEventListener("visibilitychange", ping);
+    return () => {
+      window.clearInterval(t);
+      document.removeEventListener("visibilitychange", ping);
+    };
+  }, []);
+
   useEffect(() => {
     const standalone =
       matchMedia("(display-mode: standalone)").matches ||

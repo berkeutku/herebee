@@ -4,6 +4,7 @@ import { createAnswerToken } from "@/lib/answer-token";
 import { missingColumn } from "@/lib/data";
 import { holidayOn, isHolidayClass } from "@/lib/holidays";
 import { pickIndex, messageAt, type NotifyKind } from "@/lib/messages";
+import { kindLabel } from "@/lib/events";
 import { recordHeartbeat } from "@/lib/heartbeat";
 import { claimMessage, sendToUser } from "@/lib/notify";
 import { inExamMode, readPrefs } from "@/lib/notify-prefs";
@@ -17,6 +18,7 @@ const DELAY_MIN = Number(process.env.NOTIFY_DELAY_MIN ?? 10);
 const MORNING = [7 * 60 + 30, 9 * 60 + 30]; // 07:30 - 09:30
 const NUDGE = [18 * 60, 21 * 60]; // 18:00 - 21:00 (uzun süredir yok)
 const WEEKLY = [19 * 60, 22 * 60]; // Pazar 19:00 - 22:00
+const EVENT_EVE = [19 * 60, 22 * 60]; // Sınavdan bir gün önce 19:00 - 22:00
 
 type SlotRow = {
   id: string;
@@ -68,7 +70,10 @@ export async function GET(request: NextRequest) {
   }
 
   const cols = "id, user_id, course_id, weekday, start_time, end_time, room";
-  const first = await db.from("hb_slots").select(`${cols}, hb_courses(name, created_at, archived)`).in("user_id", userIds);
+  const first = await db
+    .from("hb_slots")
+    .select(`${cols}, hb_courses(name, created_at, archived)`)
+    .in("user_id", userIds);
   let allSlots: unknown = first.data;
   let error = first.error;
   if (missingColumn(error)) {
@@ -82,7 +87,9 @@ export async function GET(request: NextRequest) {
   // Resmi tatile denk gelen dersler için hatırlatma ve "Derse gittin mi?" gitmez
   const holiday = holidayOn(now.date);
   if (holiday) result.holiday = holiday.name;
-  const todays = slots.filter((s) => s.weekday === now.weekday && !isHolidayClass(now.date, timeToMinutes(s.start_time)));
+  const todays = slots.filter(
+    (s) => s.weekday === now.weekday && !isHolidayClass(now.date, timeToMinutes(s.start_time)),
+  );
 
   // Kullanıcı tercihleri (bildirim ayarları, sınav modu)
   const metas = new Map<string, Record<string, unknown>>();
@@ -93,15 +100,30 @@ export async function GET(request: NextRequest) {
     }),
   );
 
+  // Sınav ve ödev kayıtları: bugün ve yarın (tablo yoksa boş)
+  const tomorrow = shiftDate(now.date, 1).date;
+  const { data: evRows } = await db
+    .from("hb_events")
+    .select("id, user_id, course_name, kind, on_date, at_time, place")
+    .in("user_id", userIds)
+    .in("on_date", [now.date, tomorrow]);
+  const events = (evRows ?? []) as {
+    id: string;
+    user_id: string;
+    course_name: string;
+    kind: string;
+    on_date: string;
+    at_time: string | null;
+    place: string | null;
+  }[];
+
   // ---- 3. Ders başladığında: "Derse gittin mi?" (mevcut mekanizma) ----
   await askAttendance(db, todays, now, count);
 
   for (const userId of userIds) {
     const meta = metas.get(userId) ?? {};
     const prefs = readPrefs(meta);
-    const mine = todays
-      .filter((s) => s.user_id === userId)
-      .sort((a, b) => a.start_time.localeCompare(b.start_time));
+    const mine = todays.filter((s) => s.user_id === userId).sort((a, b) => a.start_time.localeCompare(b.start_time));
 
     // ---- 1, 2, 8. Ders öncesi: 15 dk, 5 dk ve günün son dersi ----
     if (prefs.pre) {
@@ -120,7 +142,10 @@ export async function GET(request: NextRequest) {
         if (!kind) continue;
         const title = await claimMessage(db, { userId, kind, ref: s.id, date: now.date });
         if (!title) continue;
-        count(kind, await sendToUser(db, userId, { title, body: `${info(s)} · ${when}`, tag: `${kind}-${s.id}`, url: "/panel" }));
+        count(
+          kind,
+          await sendToUser(db, userId, { title, body: `${info(s)} · ${when}`, tag: `${kind}-${s.id}`, url: "/panel" }),
+        );
       }
     }
 
@@ -143,6 +168,35 @@ export async function GET(request: NextRequest) {
       }
     }
 
+    // ---- 13, 14. Sınav ve ödev: bir gün önce akşam, o gün sabah ----
+    if (prefs.events) {
+      for (const e of events.filter((x) => x.user_id === userId)) {
+        const detail = [e.at_time ? hm(e.at_time) : null, e.place].filter(Boolean).join(" · ");
+        const what = `${kindLabel(e.kind)}: ${e.course_name}`;
+        if (e.on_date === tomorrow && inRange(now.minutes, EVENT_EVE)) {
+          const title = await claimMessage(db, { userId, kind: "eventTomorrow", ref: e.id, date: now.date });
+          if (title) {
+            const body = `Yarın ${what}${detail ? ` · ${detail}` : ""}`;
+            count(
+              "eventTomorrow",
+              await sendToUser(db, userId, { title, body, tag: `ev-${e.id}`, url: "/panel/program/takvim" }),
+            );
+          }
+        }
+        const notPassed = !e.at_time || timeToMinutes(e.at_time) > now.minutes;
+        if (e.on_date === now.date && inRange(now.minutes, MORNING) && notPassed) {
+          const title = await claimMessage(db, { userId, kind: "eventToday", ref: e.id, date: now.date });
+          if (title) {
+            const body = `Bugün ${what}${detail ? ` · ${detail}` : ""}`;
+            count(
+              "eventToday",
+              await sendToUser(db, userId, { title, body, tag: `ev-${e.id}`, url: "/panel/program/takvim" }),
+            );
+          }
+        }
+      }
+    }
+
     const all = slots.filter((s) => s.user_id === userId);
     if (all.length === 0) continue;
 
@@ -153,7 +207,10 @@ export async function GET(request: NextRequest) {
         const title = await claimMessage(db, { userId, kind: "weekly", ref: "hafta", date: now.date });
         if (title) {
           const body = `Bu hafta: ✓ ${stats.attended} gittin · ✗ ${stats.missed} kaçırdın${stats.unanswered ? ` · ${stats.unanswered} cevapsız` : ""}`;
-          count("weekly", await sendToUser(db, userId, { title, body, tag: "herebee-hafta", url: "/panel/devamsizlik" }));
+          count(
+            "weekly",
+            await sendToUser(db, userId, { title, body, tag: "herebee-hafta", url: "/panel/devamsizlik" }),
+          );
         }
       }
     }
@@ -173,12 +230,15 @@ export async function GET(request: NextRequest) {
         if (!recent?.length) {
           const title = await claimMessage(db, { userId, kind: "longAbsent", ref: "gun", date: now.date });
           if (title) {
-            count("longAbsent", await sendToUser(db, userId, {
-              title,
-              body: "Son 7 günde hiç “gittim” demedin. Programına bir göz at.",
-              tag: "herebee-kayip",
-              url: "/panel",
-            }));
+            count(
+              "longAbsent",
+              await sendToUser(db, userId, {
+                title,
+                body: "Son 7 günde hiç “gittim” demedin. Programına bir göz at.",
+                tag: "herebee-kayip",
+                url: "/panel",
+              }),
+            );
           }
         }
       }
@@ -224,23 +284,21 @@ async function askAttendance(
       (await claimMessage(db, { userId: s.user_id, kind: "start", ref: s.id, date: now.date })) ??
       messageAt("start", pickIndex("start"));
     const token = createAnswerToken({ u: s.user_id, s: s.id, c: s.course_id, d: now.date });
-    count("start", await sendToUser(db, s.user_id, {
-      title,
-      body: `${info(s)} · Derse gittin mi?`,
-      tag: `${s.id}-${now.date}`,
-      url: "/panel",
-      token,
-    }));
+    count(
+      "start",
+      await sendToUser(db, s.user_id, {
+        title,
+        body: `${info(s)} · Derse gittin mi?`,
+        tag: `${s.id}-${now.date}`,
+        url: "/panel",
+        token,
+      }),
+    );
   }
 }
 
 /** Son 7 günün (bugün dahil, bitmiş dersler) katılım özeti. */
-async function weekStats(
-  db: SupabaseClient,
-  userId: string,
-  slots: SlotRow[],
-  now: ReturnType<typeof istanbulParts>,
-) {
+async function weekStats(db: SupabaseClient, userId: string, slots: SlotRow[], now: ReturnType<typeof istanbulParts>) {
   const today = now.date;
   const from = shiftDate(today, -6).date;
   const { data: recs } = await db

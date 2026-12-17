@@ -16,7 +16,9 @@ export type NotifyKind =
   | "friday" // 9b. Cuma
   | "exam" // 10. Sınav haftası
   | "weekly" // 11. Haftalık değerlendirme
-  | "success"; // 12. Akademik başarı
+  | "success" // 12. Akademik başarı
+  | "eventTomorrow" // 13. Sınav / ödev yarın
+  | "eventToday"; // 14. Sınav / ödev bugün
 
 export const MESSAGES: Record<NotifyKind, readonly string[]> = {
   pre15: [
@@ -240,6 +242,21 @@ export const MESSAGES: Record<NotifyKind, readonly string[]> = {
     "Bee, yoklama listesi seni ezbere biliyor.",
     "Bee, sen bu işi çözdün. 🧠",
     "Bee, durdurulamaz modda ilerliyorsun. 🚀",
+  ],
+  eventTomorrow: [
+    "Bee, yarın büyük gün. Bu akşam bir tekrar yeter.",
+    "Bee, yarın sınav var. Erken yat, kahveyi abartma.",
+    "Bee, takvim yarını işaretledi. Hazırlık zamanı.",
+    "Bee, yarın kendini göstereceksin. Notlar masaya.",
+    "Bee, son tekrar gecesi. Dizi bekleyebilir.",
+    "Bee, yarın için hatırlatma: sen hazırsın, biraz daha hazır ol.",
+  ],
+  eventToday: [
+    "Bee, bugün o gün. Derin nefes, sakin kafa.",
+    "Bee, bugün sınav günü. Kalemi unutma.",
+    "Bee, bugün teslim var. Son kontrol senden.",
+    "Bee, hazırsın. Git ve kovanı gururlandır.",
+    "Bee, bugün işaretli gün. Başarılar şimdiden.",
   ],
 };
 

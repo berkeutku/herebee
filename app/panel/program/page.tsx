@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, Clock, MapPin, Plus, ScanLine } from "lucide-react";
+import { CalendarClock, ChevronRight, Clock, MapPin, Plus, ScanLine } from "lucide-react";
 import BeeMascot from "@/components/BeeMascot";
 import { CourseTile } from "@/components/dashboard";
 import PageHeader from "@/components/PageHeader";
@@ -45,6 +45,10 @@ export default async function ProgramPage() {
   );
   const heroButtons = (
     <>
+      <Link href="/panel/program/takvim" className="btn btn-glass">
+        <CalendarClock size={16} {...ICON} />
+        Sınavlar
+      </Link>
       <Link href="/panel/program/aktar" className="btn btn-glass">
         <ScanLine size={16} {...ICON} />
         İçe aktar

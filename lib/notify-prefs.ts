@@ -7,15 +7,26 @@ export type NotifyPrefs = {
   morning: boolean; // sabah karşılama (pazartesi, cuma, sınav haftası dahil)
   weekly: boolean; // pazar akşamı haftalık değerlendirme
   nudge: boolean; // uzun süredir derse gitmeyenlere dürtme
+  events: boolean; // sınav ve ödev hatırlatması (bir gün önce ve sabahında)
+  kampus: boolean; // Kampüs: gönderine yanıt ve beğeni
 };
 
-export const DEFAULT_PREFS: NotifyPrefs = { pre: true, morning: true, weekly: true, nudge: true };
+export const DEFAULT_PREFS: NotifyPrefs = {
+  pre: true,
+  morning: true,
+  weekly: true,
+  nudge: true,
+  events: true,
+  kampus: true,
+};
 
 export const PREF_LABELS: Record<keyof NotifyPrefs, { title: string; hint: string }> = {
   pre: { title: "Ders öncesi hatırlatma", hint: "15 ve 5 dakika kala dürtme" },
   morning: { title: "Sabah mesajı", hint: "Dersli günlerde günaydın" },
   weekly: { title: "Haftalık değerlendirme", hint: "Pazar akşamı haftanın özeti" },
   nudge: { title: "Kayıp ilanı", hint: "Uzun süre derse gitmezsen seni ararız" },
+  events: { title: "Sınav ve ödev hatırlatması", hint: "Bir gün önce ve o sabah" },
+  kampus: { title: "Kampüs", hint: "Gönderine yanıt ya da beğeni gelince" },
 };
 
 export function readPrefs(meta: Record<string, unknown> | undefined | null): NotifyPrefs {
@@ -25,6 +36,8 @@ export function readPrefs(meta: Record<string, unknown> | undefined | null): Not
     morning: raw.morning !== false,
     weekly: raw.weekly !== false,
     nudge: raw.nudge !== false,
+    events: raw.events !== false,
+    kampus: raw.kampus !== false,
   };
 }
 

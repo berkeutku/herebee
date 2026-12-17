@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { EyeOff } from "lucide-react";
-import { ago, type Post } from "@/lib/kampus";
+import { EyeOff, Pin } from "lucide-react";
+import { ago, tagLabel, type Post } from "@/lib/kampus";
 import { ICON } from "@/lib/ui";
+import PollBlock from "./PollBlock";
 import PostActions from "./PostActions";
 
 // Kullanıcı adına göre sabit avatar rengi
@@ -23,6 +24,7 @@ export function deptShort(d: string | null) {
 export default function PostCard({
   post,
   liked,
+  voted,
   viewerId,
   isMod,
   asLink = true,
@@ -30,6 +32,8 @@ export default function PostCard({
 }: {
   post: Post;
   liked: boolean;
+  /** Ankette kullanıcının seçtiği seçenek */
+  voted?: number;
   viewerId: string;
   isMod: boolean;
   /** Akışta gönderinin metni, gönderi sayfasına götürür */
@@ -57,12 +61,23 @@ export default function PostCard({
       </span>
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-baseline gap-x-1.5 text-[14px] leading-tight">
-          <span className="font-bold text-ink">@{post.username}</span>
+          <Link
+            href={`/panel/kampus/u/${encodeURIComponent(post.username)}`}
+            className="font-bold text-ink hover:underline"
+          >
+            @{post.username}
+          </Link>
           {dept && (
             <span className="rounded-full bg-surface-2 px-1.5 py-px text-[11px] font-semibold text-muted">{dept}</span>
           )}
           <span className="text-subtle">· {ago(post.created_at)}</span>
         </p>
+        {post.pinned && !post.parent_id && (
+          <p className="mb-1 -mt-0.5 inline-flex items-center gap-1 text-[12px] font-semibold text-bee-600 dark:text-bee-700">
+            <Pin size={13} {...ICON} />
+            Sabitlendi
+          </p>
+        )}
         {post.hidden && (
           <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-honey-100 px-2.5 py-0.5 text-[12px] font-semibold text-honey-700">
             <EyeOff size={13} {...ICON} />
@@ -79,8 +94,19 @@ export default function PostCard({
         ) : (
           text
         )}
+        {post.tag && !post.parent_id && (
+          <Link
+            href={`/panel/kampus?etiket=${post.tag}`}
+            className="mt-2 inline-flex h-6 items-center rounded-full bg-bee-50 px-2.5 text-[12px] font-semibold text-bee-700"
+          >
+            #{tagLabel(post.tag)}
+          </Link>
+        )}
+        {post.poll && <PollBlock postId={post.id} poll={post.poll} voted={voted} own={own} />}
         <div className="mt-1.5">
           <PostActions
+            pinned={post.pinned}
+            canPin={isMod && !post.parent_id}
             id={post.id}
             liked={liked}
             likeCount={post.like_count}
