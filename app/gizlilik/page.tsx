@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Logo from "@/components/Logo";
+import { SUPPORT_EMAIL } from "@/lib/site";
 
 export const metadata = { title: "Gizlilik ve Aydınlatma Metni" };
 
@@ -33,8 +34,8 @@ export default function PrivacyPage() {
         <H>Veri sorumlusu</H>
         <p className="mt-3">
           HEREBEE, <b>Berke Utku</b> tarafından geliştirilen bağımsız bir öğrenci projesidir. Sorularını ve taleplerini{" "}
-          <a href="mailto:destek.eventra@gmail.com" className="font-semibold text-bee-700 underline underline-offset-2">
-            destek.eventra@gmail.com
+          <a href={`mailto:${SUPPORT_EMAIL}`} className="font-semibold text-bee-700 underline underline-offset-2">
+            {SUPPORT_EMAIL}
           </a>{" "}
           adresine e-posta ile iletebilirsin.
         </p>
@@ -73,6 +74,11 @@ export default function PrivacyPage() {
             birlikte, profilinde aynı üniversiteyi seçmiş öğrencilere gösterilir. Beğenilerin ve şikâyetlerin de
             kaydedilir (şikâyet edenin kim olduğu gönderi sahibine gösterilmez). Gönderilerini istediğin an
             silebilirsin; hesabını silersen hepsi silinir.
+          </li>
+          <li>
+            <b>Davet:</b> bir arkadaşının davet bağlantısıyla kayıt olursan hesabına onun kullanıcı adı yazılır. Davet
+            edenin hesabında yalnızca kaç kişinin geldiği sayılır; gelenlerin kim olduğu ona gösterilmez. Kendi davet
+            bağlantını paylaşırsan, bağlantıyı açan kişi kullanıcı adını, üniversiteni ve bölümünü görür.
           </li>
           <li>
             <b>Öneri ve hata bildirimleri:</b> Profil sayfasından gönderdiğin mesaj, mesajın türü, hangi sayfadan

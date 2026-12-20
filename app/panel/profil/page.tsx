@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { ChevronRight, FileText, KeyRound, LogOut } from "lucide-react";
 import { HexAvatar } from "@/components/Hex";
+import InviteCard from "@/components/InviteCard";
 import PageHeader from "@/components/PageHeader";
 import { DeleteAccountForm, FeedbackForm, NotifyForm, PasswordForm, SchoolForm } from "@/components/ProfileForms";
+import { inviteQrSvg, inviteUrl } from "@/lib/invite";
 import { recoveryMeta } from "@/lib/recovery";
 import { ThemeSection } from "@/components/ThemeToggle";
 import { inExamMode, readPrefs } from "@/lib/notify-prefs";
@@ -18,6 +20,9 @@ export default async function ProfilePage() {
   const meta = user?.user_metadata ?? {};
   const username = String(meta.username ?? user?.email ?? "");
   const initial = username.charAt(0).toLocaleUpperCase("tr-TR") || "B";
+  const invite = meta.username ? inviteUrl(String(meta.username)) : null;
+  const qrSvg = invite ? await inviteQrSvg(invite) : "";
+  const invites = Number(user?.app_metadata?.hb_invites ?? 0) || 0;
 
   return (
     <div className="space-y-6">
@@ -46,6 +51,8 @@ export default async function ProfilePage() {
             </button>
           </form>
         </section>
+
+        {invite && <InviteCard url={invite} qrSvg={qrSvg} count={invites} />}
 
         <SchoolForm
           university={String(meta.university ?? "")}

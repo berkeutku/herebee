@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
-import { BellRing, ChartColumn, CircleCheck, CircleX, ShieldCheck } from "lucide-react";
+import { BellRing, ChartColumn, CircleCheck, CircleX, ShieldCheck, UserPlus } from "lucide-react";
 import { signIn, signUp, type AuthState } from "@/app/auth-actions";
 import { ICON, stripEmoji } from "@/lib/ui";
 import { USERNAME_RULES } from "@/lib/username";
@@ -18,7 +18,17 @@ const POINTS = [
   { Icon: ShieldCheck, text: "E-posta yok. Sadece kullanıcı adı ve şifre" },
 ];
 
-export default function AuthForm({ mode, notice }: { mode: "giris" | "kayit"; notice?: string }) {
+export type InviteInfo = { username: string; university: string; department: string };
+
+export default function AuthForm({
+  mode,
+  notice,
+  invite,
+}: {
+  mode: "giris" | "kayit";
+  notice?: string;
+  invite?: InviteInfo | null;
+}) {
   const isSignUp = mode === "kayit";
   const [state, action, pending] = useActionState<AuthState, FormData>(isSignUp ? signUp : signIn, {});
   // Sahte hesap koruması: formun açıldığı an (sunucu çok hızlı gönderimleri reddeder)
@@ -65,6 +75,15 @@ export default function AuthForm({ mode, notice }: { mode: "giris" | "kayit"; no
             {isSignUp ? "Bir dakika sürer. E-posta istemiyoruz." : "Kullanıcı adın ve şifrenle giriş yap."}
           </p>
 
+          {isSignUp && invite && (
+            <p className="alert alert-ok mt-6" role="status">
+              <UserPlus size={16} {...ICON} className="mt-0.5 shrink-0" />
+              <span>
+                <b>@{invite.username}</b> seni çağırdı. Üniversite ve bölümünü ondan aldım; farklıysa değiştir.
+              </span>
+            </p>
+          )}
+
           {notice && (
             <p className="alert alert-ok mt-6" role="status">
               <CircleCheck size={16} {...ICON} className="mt-0.5 shrink-0" />
@@ -76,6 +95,7 @@ export default function AuthForm({ mode, notice }: { mode: "giris" | "kayit"; no
             {isSignUp && (
               <>
                 <input ref={started} type="hidden" name="started" defaultValue="" />
+                <input type="hidden" name="ref" defaultValue={state.ref ?? invite?.username ?? ""} />
                 {/* Botlar için tuzak: insanlar bu alanı görmez */}
                 <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
                   <label>
@@ -104,8 +124,8 @@ export default function AuthForm({ mode, notice }: { mode: "giris" | "kayit"; no
 
             {isSignUp && (
               <ProfileFields
-                university={state.university}
-                department={state.department}
+                university={state.university ?? invite?.university}
+                department={state.department ?? invite?.department}
                 grade={state.grade}
                 inputClassName={input}
               />

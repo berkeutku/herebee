@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, CircleCheck, KeyRound, Plus, Sparkles, UserRound } from "lucide-react";
+import { ChevronRight, CircleCheck, KeyRound, Plus, Sparkles, UserPlus, UserRound } from "lucide-react";
 import { ClassProgramCard, GradeCheckCard, NewTermCard } from "@/components/ClassNotices";
 import { AbsenceCard, NextClassCard, Onboarding, TodayCard, WeekGridCard, WeekStatsCard } from "@/components/dashboard";
 import HexRing from "@/components/HexRing";
@@ -240,6 +240,23 @@ export default async function TodayPage({ searchParams }: PageProps<"/panel">) {
               ]}
             />
           </div>
+
+          {/* Davet: profildeki "Bölüm arkadaşını çağır" kartına götürür */}
+          <Link
+            href="/panel/profil#davet"
+            className="card flex items-center gap-4 p-4 transition hover:-translate-y-0.5 sm:p-5"
+          >
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-honey-100 text-honey-700">
+              <UserPlus size={20} {...ICON} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-display font-bold text-ink">Bölüm arkadaşını çağır</span>
+              <span className="block text-sm text-muted">
+                Bağlantını paylaş ya da karekodu okut; bölümü hazır gelsin.
+              </span>
+            </span>
+            <ChevronRight size={18} {...ICON} className="shrink-0 text-muted" />
+          </Link>
         </>
       )}
     </div>

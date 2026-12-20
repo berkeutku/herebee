@@ -78,7 +78,7 @@ export default async function StatsPage() {
         <Stat label="Bildirimi açık" value={s.pushUsers} hint="en az bir cihazda" />
         <Stat label="Kampüs gönderisi" value={s.postsAll} hint={`bugün ${fmt(s.postsToday)}`} />
         <Stat label="Takvim kaydı" value={s.events} hint="sınav ve ödev" />
-        <Stat label="Bugün kayıt" value={s.today} />
+        <Stat label="Davetle gelen" value={s.invited} hint={`bu hafta ${fmt(s.invitedWeek)}`} />
       </div>
 
       <section className="card card-pad">
@@ -100,6 +100,7 @@ export default async function StatsPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Ranking title="Üniversiteler" rows={s.universities} total={s.total} />
         <Ranking title="Bölümler" rows={s.departments} total={s.total} />
+        <Ranking title="En çok davet getirenler" rows={s.topInviters} total={Math.max(1, s.invited)} />
       </div>
 
       <section className="card overflow-hidden">

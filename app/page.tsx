@@ -283,6 +283,11 @@ export default function Home() {
               </Link>
             </li>
             <li>
+              <Link href="/hakkinda" className="hover:text-ink">
+                Hakkında
+              </Link>
+            </li>
+            <li>
               <Link href="/gizlilik" className="hover:text-ink">
                 Gizlilik
               </Link>

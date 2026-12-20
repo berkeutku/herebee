@@ -1,5 +1,7 @@
 "use client";
 
+import { SUPPORT_EMAIL } from "@/lib/site";
+
 // Kök düzen (layout) bile çöktüğünde gösterilir. Stil dosyaları yüklenmemiş olabileceği için kendi stilini taşır.
 export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
@@ -24,7 +26,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
         <img src="/icon-192.png" alt="" width={72} height={72} style={{ borderRadius: 18 }} />
         <h1 style={{ fontSize: 24, margin: "8px 0 0" }}>Bee, bir şeyler ters gitti.</h1>
         <p style={{ margin: 0, color: "#6B6577", maxWidth: 340 }}>
-          HEREBEE şu an açılamadı. Birazdan tekrar dene; düzelmezse destek.eventra@gmail.com adresine yaz.
+          HEREBEE şu an açılamadı. Birazdan tekrar dene; düzelmezse {SUPPORT_EMAIL} adresine yaz.
         </p>
         <button
           onClick={reset}

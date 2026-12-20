@@ -20,11 +20,13 @@ import { istanbulParts } from "@/lib/time";
 import { readProfile } from "@/lib/profile";
 import { botCheck, recordSignup, signupBlocked } from "@/lib/signup-guard";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { creditInvite, findInviter } from "@/lib/invite";
 import { createClient } from "@/lib/supabase/server";
 import { loginEmail, normalizeUsername, USERNAME_DOMAIN, usernameError } from "@/lib/username";
 
 export type AuthState = {
   error?: string;
+  ref?: string;
   username?: string;
   university?: string;
   department?: string;
@@ -60,7 +62,8 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   const password = String(formData.get("password") ?? "");
   const password2 = String(formData.get("password2") ?? "");
   const profile = readProfile(formData);
-  const back = { username, ...profile.value };
+  const ref = normalizeUsername(String(formData.get("ref") ?? ""));
+  const back = { username, ref: ref || undefined, ...profile.value };
 
   const uErr = usernameError(username);
   if (uErr) return { error: uErr, ...back };
@@ -78,15 +81,23 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   // Şifre kurtarma kodu da şimdi üretilir; veritabanına yalnızca özeti yazılır.
   const code = newRecoveryCode();
   const admin = createAdminClient();
+  // Davet bağlantısıyla geldiyse: davet eden gerçek bir hesap mı (ve kendisi değil mi)?
+  const inviter = ref && ref !== username ? await findInviter(admin, ref) : null;
   const { error: createErr } = await admin.auth.admin.createUser({
     email: `${username}@${USERNAME_DOMAIN}`,
     password,
     email_confirm: true,
-    user_metadata: { username, ...profile.value, grade_term: termOf(istanbulParts().date).key },
+    user_metadata: {
+      username,
+      ...profile.value,
+      grade_term: termOf(istanbulParts().date).key,
+      ...(inviter ? { invited_by: inviter.username } : {}),
+    },
     app_metadata: { hb_recovery: hashRecoveryCode(code), hb_recovery_at: new Date().toISOString() },
   });
   if (createErr) return { error: trError(createErr.message), ...back };
   await recordSignup();
+  if (inviter) await creditInvite(admin, inviter);
 
   // Hemen giriş yap
   const supabase = await createClient();
@@ -149,7 +160,10 @@ export async function resetPassword(_prev: ResetState, formData: FormData): Prom
   const locked = lockedMinutes(meta);
   if (locked) return { error: `Çok fazla yanlış deneme. ${locked} dakika sonra tekrar dene.`, ...back };
   if (!meta.hb_recovery) {
-    return { error: "Bu hesap için kurtarma kodu oluşturulmamış. Şifreni hatırlıyorsan giriş yapıp Profil'den kod oluştur.", ...back };
+    return {
+      error: "Bu hesap için kurtarma kodu oluşturulmamış. Şifreni hatırlıyorsan giriş yapıp Profil'den kod oluştur.",
+      ...back,
+    };
   }
   if (!verifyRecoveryCode(code, meta.hb_recovery)) {
     await admin.auth.admin.updateUserById(user.id, { app_metadata: { hb_reset_fail: nextFail(meta) } });
@@ -170,7 +184,9 @@ export type DeleteState = { error?: string };
 /** Hesabı ve tüm verileri kalıcı olarak siler (ders, saat, yoklama, bildirim kayıtları). */
 export async function deleteAccount(_prev: DeleteState, formData: FormData): Promise<DeleteState> {
   const password = String(formData.get("password") ?? "");
-  const confirm = String(formData.get("confirm") ?? "").trim().toLocaleUpperCase("tr-TR");
+  const confirm = String(formData.get("confirm") ?? "")
+    .trim()
+    .toLocaleUpperCase("tr-TR");
   if (confirm !== "SİL") return { error: "Onay için kutuya SİL yaz." };
   if (!password) return { error: "Şifreni yaz." };
 
@@ -181,7 +197,9 @@ export async function deleteAccount(_prev: DeleteState, formData: FormData): Pro
   if (!user?.email) redirect("/giris");
 
   // Şifreyi, mevcut oturuma dokunmayan ayrı bir istemciyle doğrula
-  const check = createPlainClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  const check = createPlainClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
   const { error: pwErr } = await check.auth.signInWithPassword({ email: user.email, password });
   if (pwErr) return { error: "Şifre hatalı." };
 
