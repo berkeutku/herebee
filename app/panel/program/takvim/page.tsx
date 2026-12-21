@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ChevronRight, FileUp } from "lucide-react";
 import BeeMascot from "@/components/BeeMascot";
 import PageHeader from "@/components/PageHeader";
 import SetupNotice from "@/components/SetupNotice";
@@ -8,6 +10,7 @@ import { loadCourses } from "@/lib/data";
 import { classKey, countdown, isExam, loadClassSuggestions, loadMyEvents } from "@/lib/events";
 import { getUser } from "@/lib/supabase/server";
 import { istanbulParts } from "@/lib/time";
+import { ICON } from "@/lib/ui";
 
 export const metadata = { title: "Sınav ve ödevler" };
 
@@ -107,6 +110,23 @@ export default async function TakvimPage() {
         </div>
 
         <div className="space-y-6">
+          {courses.length > 0 && (
+            <Link
+              href="/panel/program/takvim/aktar"
+              className="card flex items-center gap-4 p-4 transition hover:-translate-y-0.5 sm:p-5"
+            >
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-bee-600 text-white">
+                <FileUp size={20} {...ICON} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-display font-bold text-ink">Sınav programını yükle</span>
+                <span className="block text-sm text-muted">
+                  Fotoğraf, PDF ya da Excel. Derslerinin sınavlarını bulup takvime eklerim.
+                </span>
+              </span>
+              <ChevronRight size={18} {...ICON} className="shrink-0 text-muted" />
+            </Link>
+          )}
           <EventForm courses={[...new Set(courses.map((c) => c.name))]} today={today} canShare={!!classKey(meta)} />
           {past.length > 0 && (
             <details className="card group overflow-hidden">

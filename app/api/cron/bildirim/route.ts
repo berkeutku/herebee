@@ -8,6 +8,7 @@ import { kindLabel } from "@/lib/events";
 import { recordHeartbeat } from "@/lib/heartbeat";
 import { claimMessage, sendToUser } from "@/lib/notify";
 import { inExamMode, readPrefs } from "@/lib/notify-prefs";
+import { isPausedOn, readPauses, type Pause } from "@/lib/pause";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { istanbulParts, shiftDate, timeToMinutes } from "@/lib/time";
 
@@ -117,13 +118,19 @@ export async function GET(request: NextRequest) {
     place: string | null;
   }[];
 
+  // Derslere ara verenler: ara süresince ders bildirimleri gitmez (sınav hatırlatmaları gider)
+  const pausesOf = new Map<string, Pause[]>(userIds.map((id) => [id, readPauses(metas.get(id))]));
+  const pausedToday = new Set(userIds.filter((id) => isPausedOn(pausesOf.get(id) ?? [], now.date)));
+  if (pausedToday.size) result.paused = pausedToday.size;
+  const active = todays.filter((s) => !pausedToday.has(s.user_id));
+
   // ---- 3. Ders başladığında: "Derse gittin mi?" (mevcut mekanizma) ----
-  await askAttendance(db, todays, now, count);
+  await askAttendance(db, active, now, count);
 
   for (const userId of userIds) {
     const meta = metas.get(userId) ?? {};
     const prefs = readPrefs(meta);
-    const mine = todays.filter((s) => s.user_id === userId).sort((a, b) => a.start_time.localeCompare(b.start_time));
+    const mine = active.filter((s) => s.user_id === userId).sort((a, b) => a.start_time.localeCompare(b.start_time));
 
     // ---- 1, 2, 8. Ders öncesi: 15 dk, 5 dk ve günün son dersi ----
     if (prefs.pre) {
@@ -202,7 +209,7 @@ export async function GET(request: NextRequest) {
 
     // ---- 11. Haftalık değerlendirme: pazar akşamı ----
     if (prefs.weekly && now.weekday === 7 && inRange(now.minutes, WEEKLY)) {
-      const stats = await weekStats(db, userId, all, now);
+      const stats = await weekStats(db, userId, all, now, pausesOf.get(userId) ?? []);
       if (stats.total > 0) {
         const title = await claimMessage(db, { userId, kind: "weekly", ref: "hafta", date: now.date });
         if (title) {
@@ -216,8 +223,8 @@ export async function GET(request: NextRequest) {
     }
 
     // ---- 7. Uzun süredir derse katılmayan: 7 gündür hiç "gittim" yoksa, en fazla 4 günde bir ----
-    if (prefs.nudge && inRange(now.minutes, NUDGE)) {
-      const stats = await weekStats(db, userId, all, now);
+    if (prefs.nudge && !pausedToday.has(userId) && inRange(now.minutes, NUDGE)) {
+      const stats = await weekStats(db, userId, all, now, pausesOf.get(userId) ?? []);
       if (stats.total >= 2 && stats.attended === 0) {
         const since = new Date(Date.now() - 4 * 864e5).toISOString();
         const { data: recent } = await db
@@ -298,7 +305,13 @@ async function askAttendance(
 }
 
 /** Son 7 günün (bugün dahil, bitmiş dersler) katılım özeti. */
-async function weekStats(db: SupabaseClient, userId: string, slots: SlotRow[], now: ReturnType<typeof istanbulParts>) {
+async function weekStats(
+  db: SupabaseClient,
+  userId: string,
+  slots: SlotRow[],
+  now: ReturnType<typeof istanbulParts>,
+  pauses: Pause[] = [],
+) {
   const today = now.date;
   const from = shiftDate(today, -6).date;
   const { data: recs } = await db
@@ -317,6 +330,7 @@ async function weekStats(db: SupabaseClient, userId: string, slots: SlotRow[], n
   const nowMin = now.minutes;
   for (let back = 6; back >= 0; back--) {
     const day = shiftDate(today, -back);
+    if (isPausedOn(pauses, day.date)) continue;
     for (const s of slots) {
       if (s.weekday !== day.weekday) continue;
       const created = istanbulParts(new Date(s.hb_courses!.created_at)).date;

@@ -29,9 +29,7 @@ export async function loadCourses(supabase: SupabaseClient) {
   }
   if (error) throw new Error(error.message);
   const courses = (data ?? []) as Course[];
-  courses.forEach((c) =>
-    c.hb_slots.sort((a, b) => a.weekday - b.weekday || a.start_time.localeCompare(b.start_time)),
-  );
+  courses.forEach((c) => c.hb_slots.sort((a, b) => a.weekday - b.weekday || a.start_time.localeCompare(b.start_time)));
   return courses;
 }
 
@@ -56,13 +54,20 @@ export type Occurrence = {
  * Son `daysBack` gün + bugün içindeki ders oturumlarını çıkarır.
  * Ders eklenmeden önceki günler sayılmaz.
  */
-export function occurrences(courses: Course[], attendance: Attendance[], daysBack: number) {
+export function occurrences(
+  courses: Course[],
+  attendance: Attendance[],
+  daysBack: number,
+  /** Ara verilen günler: o günlerin dersleri hiç yapılmamış sayılır */
+  skipDay: (date: string) => boolean = () => false,
+) {
   const now = istanbulParts();
   const recordMap = new Map(attendance.map((a) => [`${a.slot_id}|${a.class_date}`, a]));
   const result: Occurrence[] = [];
 
   for (let back = daysBack; back >= 0; back--) {
     const day = shiftDate(now.date, -back);
+    if (skipDay(day.date)) continue;
     for (const course of courses) {
       const createdDate = istanbulParts(new Date(course.created_at)).date;
       if (day.date < createdDate) continue;
@@ -81,9 +86,7 @@ export function occurrences(courses: Course[], attendance: Attendance[], daysBac
       }
     }
   }
-  return result.sort(
-    (a, b) => a.date.localeCompare(b.date) || a.slot.start_time.localeCompare(b.slot.start_time),
-  );
+  return result.sort((a, b) => a.date.localeCompare(b.date) || a.slot.start_time.localeCompare(b.slot.start_time));
 }
 
 export type CourseStats = {

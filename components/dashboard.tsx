@@ -28,13 +28,24 @@ function CardHead({ title, href, link }: { title: string; href?: string; link?: 
 }
 
 /* ---------------- Sıradaki / şu anki ders ---------------- */
-export function NextClassCard({ next, record }: { next: NextClass; record?: Occurrence["record"] }) {
+export function NextClassCard({
+  next,
+  record,
+  pausedUntil,
+}: {
+  next: NextClass;
+  record?: Occurrence["record"];
+  /** Derslere ara verildiyse bitiş günü ("15 Şubat") */
+  pausedUntil?: string | null;
+}) {
   if (!next) {
     return (
       <section className="card card-pad flex items-center gap-4">
         <BeeMascot mood="sleepy" size={72} animated={false} className="shrink-0" />
         <p className="text-[15px] text-muted">
-          Önümüzdeki 7 günde ders yok. Yeni dönem başladıysa programını ekle, ben uyurken bile hatırlarım.
+          {pausedUntil
+            ? `Derslere ara verdin: ${pausedUntil} sonuna kadar ders sorusu yok. Sınavlarında bol şans, Bee.`
+            : "Önümüzdeki 7 günde ders yok. Yeni dönem başladıysa programını ekle, ben uyurken bile hatırlarım."}
         </p>
       </section>
     );

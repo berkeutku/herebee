@@ -5,6 +5,7 @@ import { AbsenceCard, NextClassCard, Onboarding, TodayCard, WeekGridCard, WeekSt
 import HexRing from "@/components/HexRing";
 import PanelHero from "@/components/PanelHero";
 import type { BeeMood } from "@/components/BeeMascot";
+import PauseCard from "@/components/PauseCard";
 import PushToggle from "@/components/PushToggle";
 import SetupNotice from "@/components/SetupNotice";
 import { greeting } from "@/lib/copy";
@@ -13,6 +14,8 @@ import { courseStats, loadAttendance, loadCourses, occurrences } from "@/lib/dat
 import { loadUpcoming } from "@/lib/events";
 import UpcomingCard from "@/components/takvim/UpcomingCard";
 import { PREF_LABELS, readPrefs } from "@/lib/notify-prefs";
+import { activePause, inBreakSeason, isPausedOn, readPauses, trDate } from "@/lib/pause";
+import { pauseProps } from "@/lib/pause-view";
 import { recoveryMeta } from "@/lib/recovery";
 import { findClassProgram } from "@/lib/shared-program";
 import { nextGrade, termLabel, termOf } from "@/lib/term";
@@ -40,13 +43,16 @@ export default async function TodayPage({ searchParams }: PageProps<"/panel">) {
   const profileDone = Boolean(meta.department && meta.grade);
 
   const now = istanbulParts();
-  const occ = occurrences(courses, attendance, 7);
+  // Derslere ara verildiyse o günler hesaptan ve listeden düşer
+  const pauses = readPauses(meta);
+  const paused = activePause(pauses, now.date);
+  const occ = occurrences(courses, attendance, 7, (d) => isPausedOn(pauses, d));
   const todays = occ.filter((o) => o.date === now.date);
   const pending = occ.filter((o) => o.date !== now.date && !o.record).reverse();
   const stats = courseStats(courses, attendance);
   // Dönem sonu (Ocak / Haziran): paylaşılabilir özet panelde öne çıkar
   const termSummary = isTermEnd(now.date) ? buildTermSummary(stats, now.date) : null;
-  const next = findNextClass(courses);
+  const next = paused ? null : findNextClass(courses);
   const week = weekSummary(occ, courses);
   const prefs = readPrefs(meta);
   const nextRecord = next?.kind === "now" ? todays.find((o) => o.slot.id === next.slot.id)?.record : undefined;
@@ -71,30 +77,35 @@ export default async function TodayPage({ searchParams }: PageProps<"/panel">) {
           mood: "happy",
           say: "Hoş geldin Bee! Önce programını ekleyelim, gerisini ben hatırlarım.",
         }
-      : next?.kind === "now"
+      : paused
         ? {
-            mood: "cool",
-            say: `Şu an ${next.course.name} var. Oradaysan tek dokunuş yeter.`,
+            mood: "sleepy",
+            say: `Aradayız. ${trDate(paused.until)} sonuna kadar ders sorusu yok; sınavları ben hatırlatırım.`,
           }
-        : pending.length > 0
+        : next?.kind === "now"
           ? {
-              mood: "worried",
-              say: `${pending.length} ders cevabını bekliyor. Bir dakikanı alır, söz.`,
+              mood: "cool",
+              say: `Şu an ${next.course.name} var. Oradaysan tek dokunuş yeter.`,
             }
-          : upcoming
+          : pending.length > 0
             ? {
-                mood: "cool",
-                say: `Sıradaki ${upcoming.course.name}, ${hhmm(upcoming.slot.start_time)}'da. Gözlükler takılı.`,
+                mood: "worried",
+                say: `${pending.length} ders cevabını bekliyor. Bir dakikanı alır, söz.`,
               }
-            : todays.length === 0
+            : upcoming
               ? {
-                  mood: "sleepy",
-                  say: "Bugün ders yok. Ben de kanatlarımı dinlendiriyorum.",
+                  mood: "cool",
+                  say: `Sıradaki ${upcoming.course.name}, ${hhmm(upcoming.slot.start_time)}'da. Gözlükler takılı.`,
                 }
-              : {
-                  mood: "party",
-                  say: "Bugünlük dersler bitti. Gerisi tamamen senin.",
-                };
+              : todays.length === 0
+                ? {
+                    mood: "sleepy",
+                    say: "Bugün ders yok. Ben de kanatlarımı dinlendiriyorum.",
+                  }
+                : {
+                    mood: "party",
+                    say: "Bugünlük dersler bitti. Gerisi tamamen senin.",
+                  };
 
   // Dönem katılımı: gittiğin / (gittiğin + gitmediğin)
   const went = stats.reduce((n, s) => n + s.attended, 0);
@@ -178,6 +189,11 @@ export default async function TodayPage({ searchParams }: PageProps<"/panel">) {
         />
       )}
 
+      {/* Final ve dönem arası: derslere ara ver (ara sürerken her zaman görünür) */}
+      {courses.length > 0 && (paused || inBreakSeason(now.date)) && (
+        <PauseCard {...pauseProps(meta)} suggest={!paused} />
+      )}
+
       {/* Eski hesaplar: kayıt sırasında kurtarma kodu almamış olanlar */}
       {!recoveryMeta(user).hb_recovery && (
         <Link href="/panel/kurtarma" className="alert alert-warn hover:border-honey-400">
@@ -212,7 +228,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/panel">) {
         <>
           <div className="grid items-start gap-6 lg:grid-cols-3">
             <div className="min-w-0 lg:col-span-2">
-              <NextClassCard next={next} record={nextRecord} />
+              <NextClassCard next={next} record={nextRecord} pausedUntil={paused ? trDate(paused.until) : null} />
             </div>
             <div className="space-y-6">
               <WeekStatsCard {...week} />

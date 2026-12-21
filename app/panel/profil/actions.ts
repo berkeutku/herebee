@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { DEFAULT_PREFS, type NotifyPrefs } from "@/lib/notify-prefs";
+import { daysBetween, endPause, MAX_PAUSE_DAYS, nextTermEve, readPauses, trDate, withPause } from "@/lib/pause";
 import { readProfile } from "@/lib/profile";
 import { termOf } from "@/lib/term";
 import { istanbulParts, shiftDate } from "@/lib/time";
@@ -21,7 +22,9 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   if (error) return { error };
 
   // Sınıf bu dönem için onaylanmış sayılır (yeni dönem hatırlatması tekrar sorulmaz)
-  const { error: upErr } = await supabase.auth.updateUser({ data: { ...value, grade_term: termOf(istanbulParts().date).key } });
+  const { error: upErr } = await supabase.auth.updateUser({
+    data: { ...value, grade_term: termOf(istanbulParts().date).key },
+  });
   if (upErr) return { error: "Kaydedemedik Bee: " + upErr.message };
 
   revalidatePath("/panel", "layout");
@@ -78,4 +81,45 @@ export async function updateNotifyPrefs(_prev: ProfileState, formData: FormData)
   if (error) return { error: "Kaydedemedik Bee: " + error.message };
   revalidatePath("/panel", "layout");
   return { ok: exam ? "Kaydedildi. Sınav modu açık, kolay gelsin Bee." : "Bildirim ayarların kaydedildi." };
+}
+
+/** Derslere ara ver: final haftası ya da dönem arası */
+export async function setPause(_prev: ProfileState, formData: FormData): Promise<ProfileState> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/giris");
+
+  const today = istanbulParts().date;
+  const mode = String(formData.get("mode") ?? "");
+  let until = "";
+  if (mode === "2w") until = shiftDate(today, 13).date;
+  else if (mode === "term") until = nextTermEve(today);
+  else until = String(formData.get("until") ?? "");
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(until)) return { error: "Bir bitiş tarihi seç, Bee." };
+  if (until < today) return { error: "Bitiş tarihi bugünden önce olamaz." };
+  if (daysBetween(today, until) > MAX_PAUSE_DAYS) return { error: "En fazla 5 aylık ara verebilirsin." };
+
+  const pauses = withPause(readPauses(user.user_metadata), today, until);
+  const { error } = await supabase.auth.updateUser({ data: { pauses } });
+  if (error) return { error: "Kaydedemedik Bee: " + error.message };
+  revalidatePath("/panel", "layout");
+  return { ok: `Ara verildi. ${trDate(until)} sonuna kadar ders bildirimi yok, sınav hatırlatmaları devam.` };
+}
+
+/** Arayı erken bitir: bugünden itibaren dersler yeniden sayılır */
+export async function stopPause(): Promise<ProfileState> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/giris");
+
+  const pauses = endPause(readPauses(user.user_metadata), istanbulParts().date);
+  const { error } = await supabase.auth.updateUser({ data: { pauses } });
+  if (error) return { error: "Kaydedemedik Bee: " + error.message };
+  revalidatePath("/panel", "layout");
+  return { ok: "Ara bitti. Dersler ve bildirimler yeniden açık, hoş geldin Bee." };
 }

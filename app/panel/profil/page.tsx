@@ -2,9 +2,11 @@ import Link from "next/link";
 import { ChevronRight, FileText, KeyRound, LogOut } from "lucide-react";
 import { HexAvatar } from "@/components/Hex";
 import InviteCard from "@/components/InviteCard";
+import PauseCard from "@/components/PauseCard";
 import PageHeader from "@/components/PageHeader";
 import { DeleteAccountForm, FeedbackForm, NotifyForm, PasswordForm, SchoolForm } from "@/components/ProfileForms";
 import { inviteQrSvg, inviteUrl } from "@/lib/invite";
+import { pauseProps } from "@/lib/pause-view";
 import { recoveryMeta } from "@/lib/recovery";
 import { ThemeSection } from "@/components/ThemeToggle";
 import { inExamMode, readPrefs } from "@/lib/notify-prefs";
@@ -59,6 +61,8 @@ export default async function ProfilePage() {
           department={String(meta.department ?? "")}
           grade={String(meta.grade ?? "")}
         />
+
+        <PauseCard {...pauseProps(meta)} />
 
         <NotifyForm
           prefs={readPrefs(meta)}

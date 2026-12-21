@@ -44,18 +44,41 @@ export async function addEvent(_prev: EventState, formData: FormData): Promise<E
   const { count } = await d.from("hb_events").select("id", { count: "exact", head: true }).eq("user_id", user.id);
   if ((count ?? 0) >= 300) return { error: "Takvimin dolu. Eski kayıtları sil." };
 
+  const err = await insertEvent(d, user, { course, kind, date, time: time || null, place, note, share });
+  if (err) return { error: err };
+  refresh();
+  return { ok: Date.now() };
+}
+
+type Db = ReturnType<typeof db>;
+type EventUser = { id: string; user_metadata: Record<string, unknown> | null | undefined };
+
+/** Tek kayıt ekler; "Sınıfımla paylaş" açıksa sınıf listesine de yazar. Hata metni ya da null döner. */
+async function insertEvent(
+  d: Db,
+  user: EventUser,
+  e: {
+    course: string;
+    kind: string;
+    date: string;
+    time: string | null;
+    place: string | null;
+    note: string | null;
+    share: boolean;
+  },
+): Promise<string | null> {
   // Sınıfla paylaş: aynı ders + tür + tarih zaten varsa onu kullan
   let classId: string | null = null;
-  const key = share ? classKey(user.user_metadata) : null;
+  const key = e.share ? classKey(user.user_metadata) : null;
   if (key) {
     const row = {
       ...key,
-      course_name: course,
-      course_key: courseKey(course),
-      kind,
-      on_date: date,
-      at_time: time || null,
-      place,
+      course_name: e.course,
+      course_key: courseKey(e.course),
+      kind: e.kind,
+      on_date: e.date,
+      at_time: e.time,
+      place: e.place,
       created_by: user.id,
     };
     const ins = await d.from("hb_class_events").insert(row).select("id").maybeSingle();
@@ -69,8 +92,8 @@ export async function addEvent(_prev: EventState, formData: FormData): Promise<E
         .eq("grade", key.grade)
         .eq("term", key.term)
         .eq("course_key", row.course_key)
-        .eq("kind", kind)
-        .eq("on_date", date)
+        .eq("kind", e.kind)
+        .eq("on_date", e.date)
         .maybeSingle();
       classId = (ex?.id as string) ?? null;
     }
@@ -78,23 +101,81 @@ export async function addEvent(_prev: EventState, formData: FormData): Promise<E
 
   const { error } = await d.from("hb_events").insert({
     user_id: user.id,
-    course_name: course,
-    kind,
-    on_date: date,
-    at_time: time || null,
-    place,
-    note,
+    course_name: e.course,
+    kind: e.kind,
+    on_date: e.date,
+    at_time: e.time,
+    place: e.place,
+    note: e.note,
     class_event_id: classId,
   });
   if (error) {
+    return tableMissing(error)
+      ? "Takvim tabloları henüz kurulmamış (supabase/10 dosyası)."
+      : "Kaydedilemedi. Biraz sonra tekrar dene.";
+  }
+  return null;
+}
+
+export type ImportedExam = { course: string; date: string; time: string | null; place: string | null };
+export type ExamImportResult = { error?: string; ok?: { added: number; skipped: number } };
+
+/** Sınav programından seçilen sınavları topluca ekler. Aynı ders + tür + tarih zaten varsa atlanır. */
+export async function saveImportedExams(
+  items: ImportedExam[],
+  opts: { kind: string; share: boolean },
+): Promise<ExamImportResult> {
+  const { user } = await getUser();
+  if (!user) return { error: "Oturumun kapanmış. Tekrar giriş yap." };
+  if (!Array.isArray(items) || items.length === 0) return { error: "Eklenecek sınav seçmedin." };
+  if (items.length > 40) return { error: "Tek seferde en fazla 40 sınav eklenebilir." };
+  if (!["vize", "final", "butunleme", "quiz"].includes(opts.kind)) return { error: "Sınav türünü seç." };
+
+  const today = istanbulParts().date;
+  const maxDate = `${Number(today.slice(0, 4)) + 1}${today.slice(4)}`;
+  const list: ImportedExam[] = [];
+  for (const it of items) {
+    const course = clean(it?.course, 120);
+    const date = String(it?.date ?? "");
+    const time = it?.time ? String(it.time) : null;
+    if (!course) return { error: "Ders adı boş olamaz." };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: `${course}: tarihi seç.` };
+    if (date < today) return { error: `${course}: geçmiş bir tarih eklenemez.` };
+    if (date > maxDate) return { error: `${course}: bir yıldan uzak bir tarih eklenemez.` };
+    if (time && !/^\d{2}:\d{2}$/.test(time)) return { error: `${course}: saat geçersiz.` };
+    list.push({ course, date, time, place: clean(it?.place ?? null, 120) || null });
+  }
+
+  const d = db();
+  const { data: mine, error: readErr } = await d
+    .from("hb_events")
+    .select("course_name,kind,on_date")
+    .eq("user_id", user.id);
+  if (readErr) {
     return {
-      error: tableMissing(error)
+      error: tableMissing(readErr)
         ? "Takvim tabloları henüz kurulmamış (supabase/10 dosyası)."
-        : "Kaydedilemedi. Biraz sonra tekrar dene.",
+        : "Takvimin okunamadı. Biraz sonra tekrar dene.",
     };
   }
+  const have = new Set((mine ?? []).map((e) => `${courseKey(e.course_name)}|${e.kind}|${e.on_date}`));
+  if (have.size + list.length > 300) return { error: "Takvimin dolu. Eski kayıtları sil." };
+
+  let added = 0;
+  let skipped = 0;
+  for (const e of list) {
+    const k = `${courseKey(e.course)}|${opts.kind}|${e.date}`;
+    if (have.has(k)) {
+      skipped++;
+      continue;
+    }
+    const err = await insertEvent(d, user, { ...e, kind: opts.kind, note: null, share: opts.share });
+    if (err) return { error: added ? `${added} sınav eklendi, sonrası kaydedilemedi. ${err}` : err };
+    have.add(k);
+    added++;
+  }
   refresh();
-  return { ok: Date.now() };
+  return { ok: { added, skipped } };
 }
 
 /** Kendi kaydını sil */
