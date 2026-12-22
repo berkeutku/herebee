@@ -216,13 +216,19 @@ const overlap = (a: { x0: number; x1: number }, b: { x0: number; x1: number }) =
   Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 0;
 
 const ROOM_WORD = /\b((?:amfi|derslik|salon|lab(?:oratuvar[ıi]?)?|s[ıi]n[ıi]f|blok)\s*[-.:]?\s*[A-Z0-9][\w-]{0,5})/i;
-const ROOM_CODE = /(?<![\wÇĞİÖŞÜçğıöşü])([A-ZÇĞİÖŞÜ]{1,2}\s?-?\s?\d{1,3}[A-Z]?)(?![\wçğıöşü])/;
+// "B302", "B-202", "B-302/B307" (boşluklu "YB 328" ders kodudur, derslik sayılmaz)
+const ROOM_ONE = "[A-ZÇĞİÖŞÜ]{1,2}-?\\d{2,3}[A-Z]?";
+const ROOM_CODE = new RegExp(`(?<![\\wÇĞİÖŞÜçğıöşü-])(${ROOM_ONE}(?:\\s*/\\s*${ROOM_ONE})*)(?![\\wçğıöşü])`);
 
-function roomIn(text: string, codes: Set<string>): string | null {
-  const w = text.match(ROOM_WORD);
+function roomIn(text: string, codes: Set<string>, today: string): string | null {
+  // Tarih ve saatler derslik sanılmasın ("GS 03.04.2026", "10.00")
+  let t = text;
+  for (const d of findDates(text, today)) t = t.slice(0, d.start) + " ".repeat(d.end - d.start) + t.slice(d.end);
+  t = t.replace(/\b\d{1,2}[:.]\d{2}\b/g, " ");
+  const w = t.match(ROOM_WORD);
   if (w) return clean(w[1].replace(/^derslik\s*[-.:]?\s*/i, "")) || null;
-  const m = text.match(ROOM_CODE);
-  if (m && !codes.has(keyOf(m[1]))) return clean(m[1]);
+  const m = t.match(ROOM_CODE);
+  if (m && !codes.has(keyOf(m[1]))) return clean(m[1].replace(/\s*\/\s*/g, " / "));
   return null;
 }
 
@@ -235,6 +241,7 @@ function roomIn(text: string, codes: Set<string>): string | null {
 export function parseExams(pages: Token[][], courses: ExamCourse[], today: string): ExamParse {
   const codes = new Set(courses.map((c) => (c.code ? keyOf(c.code) : "")).filter(Boolean));
   const candidates: ExamCandidate[] = [];
+  const scores = new Map<ExamCandidate, number>();
   let allText = "";
   let datesFound = 0;
 
@@ -251,7 +258,7 @@ export function parseExams(pages: Token[][], courses: ExamCourse[], today: strin
 
     lines.forEach((line, li) => {
       // Bu satırdaki ders geçişleri: her parça için en iyi ders
-      const mentions: { course: ExamCourse; seg: Seg; si: number; extra: Seg[] }[] = [];
+      const mentions: { course: ExamCourse; seg: Seg; si: number; extra: Seg[]; score: number }[] = [];
       line.segs.forEach((seg, si) => {
         let best: { c: ExamCourse; sc: number } | null = null;
         for (const c of courses) {
@@ -261,8 +268,10 @@ export function parseExams(pages: Token[][], courses: ExamCourse[], today: strin
         if (!best) return;
         // Aynı ders satırda iki parçada geçebilir (kod + ad): ilk parça konum, birleşik metin derslik için
         const same = mentions.find((x) => x.course === best!.c);
-        if (same) same.extra.push(seg);
-        else mentions.push({ course: best.c, seg, si, extra: [] });
+        if (same) {
+          same.extra.push(seg);
+          same.score = Math.max(same.score, best.sc);
+        } else mentions.push({ course: best.c, seg, si, extra: [], score: best.sc });
       });
       if (!mentions.length) return;
 
@@ -348,7 +357,7 @@ export function parseExams(pages: Token[][], courses: ExamCourse[], today: strin
           .filter((l) => l.y - line.y <= h * 1.8)
           .flatMap((l) => l.segs.filter((sg) => overlap(sg, m.seg)));
         const mine = [m.seg, ...m.extra, ...below.filter((s) => !courses.some((c) => courseScore(s.text, c) >= 0.6))];
-        const own = roomIn(mine.map((s) => s.text).join("  "), codes);
+        const own = roomIn(mine.map((s) => s.text).join("  "), codes, today);
         const place =
           own ??
           (mentions.length === 1
@@ -358,25 +367,34 @@ export function parseExams(pages: Token[][], courses: ExamCourse[], today: strin
                   .map((s) => s.text)
                   .join("  "),
                 codes,
+                today,
               )
             : null);
 
-        candidates.push({
+        const cand: ExamCandidate = {
           course: m.course.name,
           date,
           time,
           place: place && place.length <= 40 ? place : null,
           source: line.text.slice(0, 160),
           how,
-        });
+        };
+        candidates.push(cand);
+        scores.set(cand, m.score);
       }
     });
   }
 
+  // Bir ders bir yerde tam adı ya da koduyla geçiyorsa, benzer adlı başka satırlar elenir
+  // ("Business Process Management" varken "E-Business Management" satırı alınmaz)
+  const bestScore = new Map<string, number>();
+  for (const c of candidates) bestScore.set(c.course, Math.max(bestScore.get(c.course) ?? 0, scores.get(c) ?? 0));
+  const strong = candidates.filter((c) => (scores.get(c) ?? 0) >= (bestScore.get(c.course) ?? 0) - 0.001);
+
   // Aynı ders + tarih tekrarlarını birleştir (en dolu olan kalır)
   const fill = (c: ExamCandidate) => (c.date ? 4 : 0) + (c.time ? 2 : 0) + (c.place ? 1 : 0);
   const byKey = new Map<string, ExamCandidate>();
-  for (const c of candidates) {
+  for (const c of strong) {
     const k = `${c.course}|${c.date ?? "?"}`;
     const prev = byKey.get(k);
     if (!prev || fill(c) > fill(prev)) byKey.set(k, c);
