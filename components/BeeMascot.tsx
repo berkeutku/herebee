@@ -5,6 +5,8 @@ type BeeMascotProps = {
   className?: string;
   animated?: boolean;
   mood?: BeeMood;
+  /** Yanındaki yazı zaten anlatıyorsa ekran okuyucuya okunmaz */
+  decorative?: boolean;
 };
 
 const K = "#211D2B"; // çizgi
@@ -57,8 +59,22 @@ function Face({ mood }: { mood: BeeMood }) {
           <path d="M62 104 Q72 111 82 104" fill="none" stroke={K} strokeWidth="5" strokeLinecap="round" />
           <path d="M118 104 Q128 111 138 104" fill="none" stroke={K} strokeWidth="5" strokeLinecap="round" />
           <ellipse cx="100" cy="132" rx="7" ry="8" fill={K} />
-          <path d="M150 44 h12 l-12 14 h12" fill="none" stroke={K} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M170 26 h8 l-8 9 h8" fill="none" stroke={K} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="M150 44 h12 l-12 14 h12"
+            fill="none"
+            stroke={K}
+            strokeWidth="4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M170 26 h8 l-8 9 h8"
+            fill="none"
+            stroke={K}
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </g>
       );
     case "worried":
@@ -69,7 +85,13 @@ function Face({ mood }: { mood: BeeMood }) {
           <path d="M140 94 L120 99" stroke={K} strokeWidth="4.5" strokeLinecap="round" />
           <circle cx="71" cy="108" r="6" fill={K} />
           <circle cx="129" cy="108" r="6" fill={K} />
-          <path d="M82 134 Q91 127 100 134 Q109 141 118 134" fill="none" stroke={K} strokeWidth="5" strokeLinecap="round" />
+          <path
+            d="M82 134 Q91 127 100 134 Q109 141 118 134"
+            fill="none"
+            stroke={K}
+            strokeWidth="5"
+            strokeLinecap="round"
+          />
           <path d="M158 92 Q164 102 158 106 Q152 102 158 92 Z" fill="#9FC7FF" stroke={K} strokeWidth="2.5" />
         </g>
       );
@@ -79,8 +101,20 @@ function Face({ mood }: { mood: BeeMood }) {
           <GlassesOn />
           <path d="M74 122 Q100 128 126 120 Q124 152 100 153 Q78 152 74 122 Z" fill={K} />
           <path d="M84 143 Q100 135 116 143 Q110 153 100 153 Q90 153 84 143 Z" fill={P} />
-          <path d="M22 40 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 z" fill={Y} stroke={K} strokeWidth="2.5" strokeLinejoin="round" />
-          <path d="M176 60 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5 z" fill="#B69FF0" stroke={K} strokeWidth="2.5" strokeLinejoin="round" />
+          <path
+            d="M22 40 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 z"
+            fill={Y}
+            stroke={K}
+            strokeWidth="2.5"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M176 60 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5 z"
+            fill="#B69FF0"
+            stroke={K}
+            strokeWidth="2.5"
+            strokeLinejoin="round"
+          />
           <circle cx="36" cy="70" r="3.5" fill="#B69FF0" />
           <circle cx="168" cy="34" r="3.5" fill={Y} stroke={K} strokeWidth="2" />
         </g>
@@ -139,6 +173,7 @@ export default function BeeMascot({
   className = "",
   animated = true,
   mood = "cool",
+  decorative = false,
 }: BeeMascotProps) {
   const wing = animated ? "animate-wing" : undefined;
   return (
@@ -146,8 +181,7 @@ export default function BeeMascot({
       width={size}
       height={size}
       viewBox="0 0 200 200"
-      role="img"
-      aria-label="HEREBEE arı maskotu"
+      {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": "HEREBEE arı maskotu" })}
       className={`${animated ? "animate-bee-float" : ""} ${className}`}
     >
       <defs>

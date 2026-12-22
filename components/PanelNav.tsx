@@ -3,16 +3,35 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { CalendarDays, ChartColumn, House, MessagesSquare, User } from "lucide-react";
+import { CalendarDays, ChartColumn, House, User } from "lucide-react";
 import { ICON } from "@/lib/ui";
+import BeeIcon from "./icons/BeeIcon";
 
-const items = [
+type Item = { href: string; label: string; Icon: typeof House | "bee" };
+
+const items: Item[] = [
   { href: "/panel", label: "Bugün", Icon: House },
   { href: "/panel/program", label: "Program", Icon: CalendarDays },
-  { href: "/panel/kampus", label: "Kampüs", Icon: MessagesSquare },
+  // Kampüs: kovanın sesi, arı simgesiyle
+  { href: "/panel/kampus", label: "Kampüs", Icon: "bee" },
   { href: "/panel/devamsizlik", label: "Devamsızlık", Icon: ChartColumn },
   { href: "/panel/profil", label: "Profil", Icon: User },
 ];
+
+function NavIcon({
+  Icon,
+  size,
+  strokeWidth,
+  active,
+}: {
+  Icon: Item["Icon"];
+  size: number;
+  strokeWidth: number;
+  active: boolean;
+}) {
+  if (Icon === "bee") return <BeeIcon size={size} strokeWidth={strokeWidth} filled={active} />;
+  return <Icon size={size} strokeWidth={strokeWidth} />;
+}
 
 export default function PanelNav({ mobile = false }: { mobile?: boolean }) {
   const path = usePathname();
@@ -46,7 +65,7 @@ export default function PanelNav({ mobile = false }: { mobile?: boolean }) {
                 <span
                   className={`grid h-8 w-12 place-items-center rounded-full transition-colors ${active ? "bg-bee-50" : ""}`}
                 >
-                  <Icon size={21} {...ICON} strokeWidth={active ? 2.4 : 2} />
+                  <NavIcon Icon={Icon} size={21} strokeWidth={active ? 2.4 : 2} active={active} />
                 </span>
                 {label}
               </Link>
@@ -72,7 +91,7 @@ export default function PanelNav({ mobile = false }: { mobile?: boolean }) {
               active ? "bg-bee-50 text-bee-700" : "text-muted hover:bg-tint/[0.05] hover:text-ink"
             }`}
           >
-            <Icon size={18} {...ICON} />
+            <NavIcon Icon={Icon} size={18} strokeWidth={ICON.strokeWidth} active={active} />
             {label}
           </Link>
         );

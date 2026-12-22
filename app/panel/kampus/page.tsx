@@ -279,6 +279,13 @@ export default async function KampusPage({ searchParams }: PageProps<"/panel/kam
           </section>
         )}
 
+        {!feed.more && feed.posts.length > 0 && (
+          <p className="flex items-center justify-center gap-2 text-[13px] font-semibold text-subtle">
+            <BeeMascot size={34} mood="sleepy" animated={false} decorative />
+            Kovanda hepsi bu kadar, Bee.
+          </p>
+        )}
+
         {(feed.more || before) && (
           <div className="flex justify-center gap-2">
             {before && (

@@ -1,3 +1,4 @@
+import BeeMascot from "./BeeMascot";
 import PanelHero from "./PanelHero";
 
 // Sayfa şeklinde yükleme iskeletleri: dokunur dokunmaz görünür, içerik gelince yerine oturur.
@@ -6,9 +7,13 @@ import PanelHero from "./PanelHero";
 function Header({ wide = 56 }: { wide?: number }) {
   return (
     <PanelHero>
-      <div className="space-y-2.5 pb-2">
-        <div className="h-8 rounded-lg bg-white/15" style={{ width: `${wide * 4}px`, maxWidth: "80%" }} />
-        <div className="h-4 w-64 max-w-full rounded-md bg-white/10" />
+      <div className="flex items-end justify-between gap-4 pb-2">
+        <div className="min-w-0 flex-1 space-y-2.5">
+          <div className="h-8 rounded-lg bg-white/15" style={{ width: `${wide * 4}px`, maxWidth: "80%" }} />
+          <div className="h-4 w-64 max-w-full rounded-md bg-white/10" />
+        </div>
+        {/* Sayfa gelirken arı kanat çırpar */}
+        <BeeMascot size={64} mood="cool" decorative className="-mb-1 shrink-0" />
       </div>
     </PanelHero>
   );
