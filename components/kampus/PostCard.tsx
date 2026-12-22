@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { EyeOff, Pin } from "lucide-react";
-import { ago, tagLabel, type Post } from "@/lib/kampus";
+import { ago, photoUrl, tagLabel, type Post } from "@/lib/kampus";
 import { ICON } from "@/lib/ui";
+import PhotoView from "./PhotoView";
 import PollBlock from "./PollBlock";
 import PostActions from "./PostActions";
 
@@ -93,6 +94,15 @@ export default function PostCard({
           </Link>
         ) : (
           text
+        )}
+        {post.image_path && (
+          <PhotoView
+            thumb={photoUrl(post.thumb_path ?? post.image_path)}
+            full={photoUrl(post.image_path)}
+            w={post.image_w}
+            h={post.image_h}
+            owner={post.username}
+          />
         )}
         {post.tag && !post.parent_id && (
           <Link

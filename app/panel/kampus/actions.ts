@@ -7,9 +7,13 @@ import {
   DAILY_LIMIT,
   HIDE_AT,
   MAX_LEN,
+  PHOTO_BUCKET,
+  PHOTO_DAILY,
   contentProblem,
   db,
   getViewer,
+  photoReady,
+  removePhotos,
   TAGS,
   type Post,
   type Viewer,
@@ -29,14 +33,17 @@ async function ownPostAccess(v: Viewer, id: string) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const { data } = await db()
     .from("hb_posts")
-    .select("id,user_id,university,parent_id,hidden,reviewed,report_count,body,poll")
+    .select(
+      `id,user_id,university,parent_id,hidden,reviewed,report_count,body,poll${(await photoReady()) ? ",image_path,thumb_path" : ""}`,
+    )
     .eq("id", id)
     .maybeSingle();
   if (!data) return null;
-  const p = data as Pick<
+  const p = data as unknown as Pick<
     Post,
     "id" | "user_id" | "university" | "parent_id" | "hidden" | "reviewed" | "report_count" | "body" | "poll"
-  >;
+  > &
+    Partial<Pick<Post, "image_path" | "thumb_path">>;
   if (p.university !== v.university && !v.isMod) return null;
   return p;
 }
@@ -59,6 +66,37 @@ export async function acceptRules() {
   const { supabase } = await getUser();
   await supabase.auth.updateUser({ data: { kampus_kurallar: new Date().toISOString().slice(0, 10) } });
   refresh();
+}
+
+const MAX_PHOTO = 700 * 1024;
+const MAX_THUMB = 200 * 1024;
+
+/** Dosyanın gerçekten WebP ya da JPEG olduğunu ilk baytlarından anla (uzantıya güvenme) */
+function imageType(b: Uint8Array): "image/webp" | "image/jpeg" | null {
+  const ascii = (i: number, n: number) => String.fromCharCode(...b.slice(i, i + n));
+  if (b.length > 12 && ascii(0, 4) === "RIFF" && ascii(8, 4) === "WEBP") return "image/webp";
+  if (b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  return null;
+}
+
+type PhotoIn = { full: Uint8Array; thumb: Uint8Array; type: "image/webp" | "image/jpeg"; w: number; h: number };
+
+/** Formdaki fotoğrafı doğrula. Fotoğraf yoksa null, sorun varsa hata metni. */
+async function readPhoto(formData: FormData): Promise<PhotoIn | null | string> {
+  const full = formData.get("photo");
+  const thumb = formData.get("thumb");
+  if (!(full instanceof Blob) || full.size === 0) return null;
+  if (!(thumb instanceof Blob) || thumb.size === 0) return "Fotoğraf hazırlanamadı. Tekrar seç.";
+  if (full.size > MAX_PHOTO || thumb.size > MAX_THUMB) return "Fotoğraf çok büyük. Başka bir fotoğraf dene.";
+  const a = new Uint8Array(await full.arrayBuffer());
+  const b = new Uint8Array(await thumb.arrayBuffer());
+  const type = imageType(a);
+  if (!type || imageType(b) !== type) return "Sadece fotoğraf yükleyebilirsin.";
+  const w = Number(formData.get("photo_w"));
+  const h = Number(formData.get("photo_h"));
+  if (!Number.isInteger(w) || !Number.isInteger(h) || w < 1 || h < 1 || w > 4000 || h > 4000)
+    return "Fotoğraf hazırlanamadı. Tekrar seç.";
+  return { full: a, thumb: b, type, w, h };
 }
 
 /** Yeni gönderi ya da yanıt */
@@ -98,6 +136,16 @@ export async function createPost(_prev: ComposeState, formData: FormData): Promi
   const problem = contentProblem(wantsPoll ? `${body}\n${options.join("\n")}` : body);
   if (problem) return { error: problem };
 
+  const photo = await readPhoto(formData);
+  if (typeof photo === "string") return { error: photo };
+  if (photo) {
+    if (parentId) return { error: "Yanıtlara fotoğraf eklenemez." };
+    if (wantsPoll) return { error: "Ankete fotoğraf eklenemez. İkisinden birini seç." };
+    if (!v.canPhoto) return { error: v.photoNote ?? "Fotoğraf paylaşamazsın." };
+    if (!(await photoReady()))
+      return { error: "Fotoğraf paylaşımı henüz açılmadı. Yazını fotoğrafsız paylaşabilirsin." };
+  }
+
   const d = db();
   // Hız sınırı: art arda gönderi ve günlük toplam
   const dayAgo = new Date(Date.now() - 86400_000).toISOString();
@@ -122,7 +170,34 @@ export async function createPost(_prev: ComposeState, formData: FormData): Promi
       return { error: "Sadece kendi üniversitendeki gönderilere yanıt verebilirsin." };
   }
 
+  let image: { image_path: string; thumb_path: string; image_w: number; image_h: number } | null = null;
+  if (photo) {
+    const { count } = await d
+      .from("hb_posts")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", v.id)
+      .gte("created_at", dayAgo)
+      .not("image_path", "is", null);
+    if ((count ?? 0) >= PHOTO_DAILY) return { error: `Bir günde en fazla ${PHOTO_DAILY} fotoğraf paylaşabilirsin.` };
+    const id = crypto.randomUUID();
+    const ext = photo.type === "image/webp" ? "webp" : "jpg";
+    const paths = { full: `${v.id}/${id}.${ext}`, thumb: `${v.id}/${id}-k.${ext}` };
+    const bucket = d.storage.from(PHOTO_BUCKET);
+    const opts = { contentType: photo.type, cacheControl: "31536000", upsert: false };
+    const [a, b] = await Promise.all([
+      bucket.upload(paths.full, photo.full, opts),
+      bucket.upload(paths.thumb, photo.thumb, opts),
+    ]);
+    if (a.error || b.error) {
+      await removePhotos([a.error ? null : paths.full, b.error ? null : paths.thumb]);
+      console.error("[kampus] fotoğraf yüklenemedi:", (a.error ?? b.error)?.message);
+      return { error: "Fotoğraf yüklenemedi. Biraz sonra tekrar dene." };
+    }
+    image = { image_path: paths.full, thumb_path: paths.thumb, image_w: photo.w, image_h: photo.h };
+  }
+
   const { error } = await d.from("hb_posts").insert({
+    ...(image ?? {}),
     user_id: v.id,
     university: v.university,
     department: v.department,
@@ -132,7 +207,10 @@ export async function createPost(_prev: ComposeState, formData: FormData): Promi
     ...(parentId ? {} : { tag }),
     ...(wantsPoll ? { poll: { options, counts: options.map(() => 0) } } : {}),
   });
-  if (error) return { error: "Gönderi paylaşılamadı. Biraz sonra tekrar dene." };
+  if (error) {
+    if (image) await removePhotos([image.image_path, image.thumb_path]);
+    return { error: "Gönderi paylaşılamadı. Biraz sonra tekrar dene." };
+  }
   if (parentId) await recountReplies(parentId);
   // Yanıt geldiğini gönderi sahibine haber ver (yanıt ekranda göründükten sonra)
   if (parent && parent.user_id !== v.id) {
@@ -164,7 +242,12 @@ export async function toggleLike(postId: string): Promise<{ liked: boolean; coun
     .eq("user_id", v.id)
     .maybeSingle();
   if (ex) await d.from("hb_post_likes").delete().eq("post_id", postId).eq("user_id", v.id);
-  else await d.from("hb_post_likes").insert({ post_id: postId, user_id: v.id });
+  else {
+    // Kullanıcı adı "Bildirimler" listesinde "@x gönderini beğendi" demek için tutulur (supabase/11)
+    const ins = await d.from("hb_post_likes").insert({ post_id: postId, user_id: v.id, username: v.username });
+    if (ins.error && ins.error.code !== "23505")
+      await d.from("hb_post_likes").insert({ post_id: postId, user_id: v.id });
+  }
   const { count } = await d
     .from("hb_post_likes")
     .select("post_id", { count: "exact", head: true })
@@ -225,6 +308,7 @@ export async function deletePost(postId: string): Promise<{ ok?: boolean; error?
   const d = db();
   await d.from("hb_posts").delete().eq("parent_id", postId);
   await d.from("hb_posts").delete().eq("id", postId);
+  await removePhotos([p.image_path, p.thumb_path]);
   if (p.parent_id) await recountReplies(p.parent_id);
   refresh(p.parent_id);
   return { ok: true };
@@ -318,4 +402,12 @@ export async function modPin(postId: string, pin: boolean): Promise<{ error?: st
   await d.from("hb_posts").update({ pinned: pin }).eq("id", postId);
   refresh(postId);
   return {};
+}
+
+/** Kampüs bildirimlerine bakıldı: rozet sıfırlanır */
+export async function markKampusSeen() {
+  const { supabase, user } = await getUser();
+  if (!user) return;
+  await supabase.auth.updateUser({ data: { kampus_seen: new Date().toISOString() } });
+  revalidatePath("/panel/kampus");
 }

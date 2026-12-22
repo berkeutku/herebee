@@ -1,4 +1,4 @@
-import { Ban, EyeOff, Flag, ShieldCheck } from "lucide-react";
+import { Ban, Camera, EyeOff, Flag, ShieldCheck } from "lucide-react";
 import { acceptRules } from "@/app/panel/kampus/actions";
 import { ICON } from "@/lib/ui";
 import BeeMascot from "../BeeMascot";
@@ -7,6 +7,10 @@ const RULES = [
   { Icon: ShieldCheck, text: "Kimseye hakaret etme, kimseyi hedef gösterme. Hocalar da buna dahil." },
   { Icon: EyeOff, text: "Kişisel bilgi yok: telefon, adres, başkasının fotoğrafı ya da özel hayatı." },
   { Icon: Ban, text: "Küfür, nefret söylemi, spam ve reklam paylaşma." },
+  {
+    Icon: Camera,
+    text: "Fotoğrafta izni olmayan kimse görünmesin; uygunsuz, şiddet içeren ya da başkasına ait görüntü paylaşma.",
+  },
   {
     Icon: Flag,
     text: "Kurallara aykırı bir gönderi görürsen şikâyet et. Üç şikâyet alan gönderi incelenene kadar gizlenir.",

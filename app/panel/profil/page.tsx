@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, FileText, KeyRound, LogOut } from "lucide-react";
+import { ChevronRight, Download, FileText, KeyRound, LogOut } from "lucide-react";
 import { HexAvatar } from "@/components/Hex";
 import InviteCard from "@/components/InviteCard";
 import PauseCard from "@/components/PauseCard";
@@ -87,6 +87,20 @@ export default async function ProfilePage() {
             {!recoveryMeta(user).hb_recovery && <span className="badge badge-warn">Oluştur</span>}
             <ChevronRight size={18} {...ICON} className="shrink-0 text-subtle" />
           </Link>
+          <a
+            href="/panel/profil/verilerim"
+            download
+            className="flex items-center gap-3 p-4 hover:bg-tint/[0.03] sm:px-6"
+          >
+            <Download size={18} {...ICON} className="shrink-0 text-bee-600" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold text-ink">Verilerimi indir</span>
+              <span className="block text-xs text-muted">
+                Dersler, yoklamalar, takvim ve Kampüs gönderilerin tek dosyada
+              </span>
+            </span>
+            <ChevronRight size={18} {...ICON} className="shrink-0 text-subtle" />
+          </a>
           <Link href="/gizlilik" className="flex items-center gap-3 p-4 hover:bg-tint/[0.03] sm:px-6">
             <FileText size={18} {...ICON} className="shrink-0 text-bee-600" />
             <span className="min-w-0 flex-1">

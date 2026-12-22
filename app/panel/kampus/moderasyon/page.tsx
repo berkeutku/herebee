@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
 import PageHeader from "@/components/PageHeader";
 import ModActions from "@/components/kampus/ModActions";
+import PhotoView from "@/components/kampus/PhotoView";
 import { deptShort } from "@/components/kampus/PostCard";
-import { ago, getViewer, loadReported } from "@/lib/kampus";
+import { ago, getViewer, loadReported, photoUrl } from "@/lib/kampus";
 
 export const metadata = { title: "Moderasyon" };
 
@@ -46,6 +47,15 @@ export default async function ModPage() {
                 {mutedIds.has(p.user_id) && <span className="badge badge-miss">susturulmuş</span>}
               </div>
               <p className="mt-2 break-words whitespace-pre-wrap text-[15px] text-ink">{p.body}</p>
+              {p.image_path && (
+                <PhotoView
+                  thumb={photoUrl(p.thumb_path ?? p.image_path)}
+                  full={photoUrl(p.image_path)}
+                  w={p.image_w}
+                  h={p.image_h}
+                  owner={p.username}
+                />
+              )}
               <p className="mt-3 text-[13px] font-semibold text-miss">
                 {p.report_count} şikâyet:{" "}
                 {Object.entries(r)

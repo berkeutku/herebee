@@ -76,6 +76,11 @@ export default function PrivacyPage() {
             silebilirsin; hesabını silersen hepsi silinir.
           </li>
           <li>
+            <b>Kampüs fotoğrafları:</b> bir gönderiye fotoğraf eklersen fotoğraf önce telefonunda küçültülür ve içindeki
+            konum, cihaz ve tarih bilgileri silinir; sonra gönderiyle birlikte saklanır ve gönderiyi görebilen herkes
+            görebilir. Gönderiyi ya da hesabını silince fotoğraf da silinir.
+          </li>
+          <li>
             <b>Davet:</b> bir arkadaşının davet bağlantısıyla kayıt olursan hesabına onun kullanıcı adı yazılır. Davet
             edenin hesabında yalnızca kaç kişinin geldiği sayılır; gelenlerin kim olduğu ona gösterilmez. Kendi davet
             bağlantını paylaşırsan, bağlantıyı açan kişi kullanıcı adını, üniversiteni ve bölümünü görür.
@@ -149,7 +154,8 @@ export default function PrivacyPage() {
           <li>İşlemeye itiraz etmek ve kanuna aykırı işleme nedeniyle zararının giderilmesini talep etmek.</li>
         </ul>
         <p className="mt-3">
-          Bilgilerinin çoğunu uygulama içinden kendin görebilir, düzeltebilir ve silebilirsin. Diğer talepler için
+          Bilgilerinin çoğunu uygulama içinden kendin görebilir, düzeltebilir ve silebilirsin. Profil sayfasındaki{" "}
+          <b>Verilerimi indir</b> ile hakkında tutulan her şeyi tek dosya olarak alabilirsin. Diğer talepler için
           yukarıdaki e-posta adresine yazabilirsin.
         </p>
 

@@ -19,6 +19,7 @@ import { termOf } from "@/lib/term";
 import { istanbulParts } from "@/lib/time";
 import { readProfile } from "@/lib/profile";
 import { botCheck, recordSignup, signupBlocked } from "@/lib/signup-guard";
+import { removePhotos } from "@/lib/kampus";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { creditInvite, findInviter } from "@/lib/invite";
 import { createClient } from "@/lib/supabase/server";
@@ -203,8 +204,17 @@ export async function deleteAccount(_prev: DeleteState, formData: FormData): Pro
   const { error: pwErr } = await check.auth.signInWithPassword({ email: user.email, password });
   if (pwErr) return { error: "Şifre hatalı." };
 
+  // Kampüs fotoğrafları tablo değil dosya olduğu için ayrıca silinir
+  const admin = createAdminClient();
+  const { data: pics } = await admin
+    .from("hb_posts")
+    .select("image_path,thumb_path")
+    .eq("user_id", user.id)
+    .not("image_path", "is", null);
+  await removePhotos((pics ?? []).flatMap((r) => [r.image_path as string, r.thumb_path as string]));
+
   // Kullanıcı silinince bağlı tüm tablolar (on delete cascade) kendiliğinden temizlenir
-  const { error } = await createAdminClient().auth.admin.deleteUser(user.id);
+  const { error } = await admin.auth.admin.deleteUser(user.id);
   if (error) return { error: "Hesap silinemedi: " + error.message };
   await supabase.auth.signOut().catch(() => {});
   redirect("/giris?silindi=1");
