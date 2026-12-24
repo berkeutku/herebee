@@ -61,6 +61,9 @@ export async function GET(request: NextRequest) {
     result.sent = Number(result.sent) + n;
   };
 
+  // BOŞLUK: biten masaların sohbetini sil (supabase/12 çalışmadıysa hata sessizce geçilir)
+  if (!at) await db.rpc("hb_gap_cleanup");
+
   // Sadece bildirim açmış kullanıcılarla ilgilen
   const { data: subRows, error: subErr } = await db.from("hb_push_subscriptions").select("user_id");
   if (subErr) return NextResponse.json({ error: subErr.message }, { status: 500 });

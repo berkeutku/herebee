@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronRight, CircleCheck, KeyRound, Plus, Sparkles, UserPlus, UserRound } from "lucide-react";
 import { ClassProgramCard, GradeCheckCard, NewTermCard } from "@/components/ClassNotices";
 import { AbsenceCard, NextClassCard, Onboarding, TodayCard, WeekGridCard, WeekStatsCard } from "@/components/dashboard";
+import GapCard from "@/components/bosluk/GapCard";
 import HexRing from "@/components/HexRing";
 import PanelHero from "@/components/PanelHero";
 import type { BeeMood } from "@/components/BeeMascot";
@@ -9,9 +10,11 @@ import PauseCard from "@/components/PauseCard";
 import PushToggle from "@/components/PushToggle";
 import SetupNotice from "@/components/SetupNotice";
 import { greeting } from "@/lib/copy";
+import { loadGapCard } from "@/lib/bosluk";
 import { findNextClass, weekSummary } from "@/lib/dashboard";
 import { courseStats, loadAttendance, loadCourses, occurrences } from "@/lib/data";
 import { loadUpcoming } from "@/lib/events";
+import { todayGaps } from "@/lib/gaps";
 import UpcomingCard from "@/components/takvim/UpcomingCard";
 import { PREF_LABELS, readPrefs } from "@/lib/notify-prefs";
 import { activePause, inBreakSeason, isPausedOn, readPauses, trDate } from "@/lib/pause";
@@ -55,6 +58,17 @@ export default async function TodayPage({ searchParams }: PageProps<"/panel">) {
   const next = paused ? null : findNextClass(courses);
   const week = weekSummary(occ, courses);
   const prefs = readPrefs(meta);
+  // BOŞLUK: iki ders arasındaki boş zaman (tablolar kurulmadıysa kart görünmez)
+  const cancelled = new Set(
+    attendance.filter((a) => a.class_date === now.date && a.status === "cancelled").map((a) => a.slot_id ?? ""),
+  );
+  const gapCard = user
+    ? await loadGapCard(
+        user.id,
+        String(meta.university ?? "").trim(),
+        paused ? [] : todayGaps(courses, now, cancelled),
+      ).catch(() => null)
+    : null;
   const nextRecord = next?.kind === "now" ? todays.find((o) => o.slot.id === next.slot.id)?.record : undefined;
 
   // Dönem ve sınıf: yeni dönemde eski program, yeni eğitim yılında sınıf onayı
@@ -188,6 +202,9 @@ export default async function TodayPage({ searchParams }: PageProps<"/panel">) {
           classLabel={[meta.department, meta.grade].filter(Boolean).join(" · ")}
         />
       )}
+
+      {/* BOŞLUK: sıradaki ders arası ya da oturduğun masa */}
+      {gapCard && <GapCard data={gapCard} />}
 
       {/* Final ve dönem arası: derslere ara ver (ara sürerken her zaman görünür) */}
       {courses.length > 0 && (paused || inBreakSeason(now.date)) && (

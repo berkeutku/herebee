@@ -31,6 +31,11 @@ Canlı: [herebee.vercel.app](https://herebee.vercel.app) · Web + PWA (iPhone ve
 - Ders bazında devamsızlık sayacı, sınıra yaklaşınca uyarı, geçmiş
 - Paylaşılabilir dönem özeti kartı ("Bu dönem derslerin %92'sine gittin" + dönem unvanı)
 
+**Boşluk**
+- İki ders arasındaki boş saatleri kendisi bulur; aynı okuldan kaç kişinin boş olduğunu yalnızca sayı olarak gösterir
+- 2-4 kişilik geçici masalar (kahve, ders, yemek, oyun); buluşma yeri yalnızca hazır listeden
+- Adlar ancak aynı masada görünür; masa ve sohbet boşluk bitince kapanır; engelleme ve şikâyet
+
 **Uygulama**
 - Gece / gündüz teması
 - İnternet yokken son açılan panel sayfaları; çevrimdışı ve hata sayfaları
@@ -82,6 +87,10 @@ scripts/                OCR dosyalarını hazırlama, yerel zamanlayıcı
    | `06_paylasim_donem_geribildirim.sql` | Sınıf programı paylaşımı, dönem, geri bildirim |
    | `07_zamanlayici_kontrol.sql` | Zamanlayıcı "son çalışma" kaydı |
    | `08_koruma_ve_bildirim.sql` | Kayıt sınırı, "Bu program yanlış" bildirimi |
+   | `09_kampus.sql` | Kampüs |
+   | `10_istatistik_takvim_kampus.sql` | İstatistik, takvim, Kampüs ekleri |
+   | `11_kampus_foto_bildirim.sql` | Kampüs fotoğrafları ve bildirimleri |
+   | `12_bosluk.sql` | Boşluk masaları, sohbet, engelleme, şikâyet |
 4. Geliştirme: `npm run dev`. Bildirimleri yerelde denemek için başka bir terminalde `npm run zamanlayici`.
 
 ## Yayın

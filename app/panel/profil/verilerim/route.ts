@@ -21,7 +21,7 @@ export async function GET() {
   // Güvenlik bilgileri dosyaya yazılmaz
   for (const k of Object.keys(meta)) if (/recovery|hash|secret|token/i.test(k)) delete meta[k];
 
-  const [courses, attendance, events, posts, likes, votes, subs] = await Promise.all([
+  const [courses, attendance, events, posts, likes, votes, subs, seats, gapMessages, blocks] = await Promise.all([
     mine("hb_courses", "*, hb_slots(*)"),
     mine("hb_attendance"),
     mine("hb_events"),
@@ -29,6 +29,9 @@ export async function GET() {
     mine("hb_post_likes", "post_id,created_at"),
     mine("hb_poll_votes", "post_id,option,created_at"),
     mine("hb_push_subscriptions", "user_agent,created_at"),
+    mine("hb_gap_members", "joined_at,left_at,hb_gap_tables(activity,place,starts_at,ends_at)"),
+    mine("hb_gap_messages", "body,created_at"),
+    mine("hb_blocks", "blocked_username,created_at"),
   ]);
 
   const out = {
@@ -47,6 +50,9 @@ export async function GET() {
     kampus_gonderileri: posts,
     kampus_begenilerin: likes,
     kampus_anket_oylarin: votes,
+    bosluk_masalarin: seats,
+    bosluk_mesajlarin: gapMessages,
+    engellediklerin: blocks,
     bildirim_cihazlari: subs,
   };
 

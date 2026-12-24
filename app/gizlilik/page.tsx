@@ -4,7 +4,7 @@ import { SUPPORT_EMAIL } from "@/lib/site";
 
 export const metadata = { title: "Gizlilik ve Aydınlatma Metni" };
 
-const UPDATED = "9 Aralık 2026";
+const UPDATED = "24 Aralık 2026";
 
 function H({ children }: { children: React.ReactNode }) {
   return <h2 className="mt-10 font-display text-lg font-bold text-ink">{children}</h2>;
@@ -79,6 +79,14 @@ export default function PrivacyPage() {
             <b>Kampüs fotoğrafları:</b> bir gönderiye fotoğraf eklersen fotoğraf önce telefonunda küçültülür ve içindeki
             konum, cihaz ve tarih bilgileri silinir; sonra gönderiyle birlikte saklanır ve gönderiyi görebilen herkes
             görebilir. Gönderiyi ya da hesabını silince fotoğraf da silinir.
+          </li>
+          <li>
+            <b>Boşluk:</b> ders programındaki boş saatler, aynı üniversitedeki kaç kişinin o saatte boş olduğunu saymak
+            için kullanılır. Kimin boş olduğu kimseye gösterilmez, yalnızca sayı görünür. Bir masa açarsan ya da masaya
+            oturursan kullanıcı adını yalnızca o masadakiler görür. Masa sohbeti boşluk bitince silinir; kimlerin aynı
+            masada oturduğu, buluşma sonrası şikâyet edilebilsin diye 24 saat daha tutulur. Birini şikâyet edersen
+            masadaki son mesajların bir kopyası, moderatör şikâyeti kapatana kadar saklanır. Engellediğin kişiler, sen
+            engeli kaldırana kadar kaydedilir.
           </li>
           <li>
             <b>Davet:</b> bir arkadaşının davet bağlantısıyla kayıt olursan hesabına onun kullanıcı adı yazılır. Davet

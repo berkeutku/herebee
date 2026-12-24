@@ -9,6 +9,7 @@ export type NotifyPrefs = {
   nudge: boolean; // uzun süredir derse gitmeyenlere dürtme
   events: boolean; // sınav ve ödev hatırlatması (bir gün önce ve sabahında)
   kampus: boolean; // Kampüs: gönderine yanıt ve beğeni
+  bosluk: boolean; // BOŞLUK: masana oturan ve masadaki mesajlar
 };
 
 export const DEFAULT_PREFS: NotifyPrefs = {
@@ -18,6 +19,7 @@ export const DEFAULT_PREFS: NotifyPrefs = {
   nudge: true,
   events: true,
   kampus: true,
+  bosluk: true,
 };
 
 export const PREF_LABELS: Record<keyof NotifyPrefs, { title: string; hint: string }> = {
@@ -27,6 +29,7 @@ export const PREF_LABELS: Record<keyof NotifyPrefs, { title: string; hint: strin
   nudge: { title: "Kayıp ilanı", hint: "Uzun süre derse gitmezsen seni ararız" },
   events: { title: "Sınav ve ödev hatırlatması", hint: "Bir gün önce ve o sabah" },
   kampus: { title: "Kampüs", hint: "Gönderine yanıt ya da beğeni gelince" },
+  bosluk: { title: "Boşluk", hint: "Masana biri oturunca ya da yazınca" },
 };
 
 export function readPrefs(meta: Record<string, unknown> | undefined | null): NotifyPrefs {
@@ -38,6 +41,7 @@ export function readPrefs(meta: Record<string, unknown> | undefined | null): Not
     nudge: raw.nudge !== false,
     events: raw.events !== false,
     kampus: raw.kampus !== false,
+    bosluk: raw.bosluk !== false,
   };
 }
 

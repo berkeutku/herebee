@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, ChartColumn, Search, ShieldAlert, X } from "lucide-react";
+import { Bell, ChartColumn, Hourglass, Search, ShieldAlert, X } from "lucide-react";
 import BeeMascot from "@/components/BeeMascot";
 import PageHeader from "@/components/PageHeader";
 import SetupNotice from "@/components/SetupNotice";
@@ -42,19 +42,25 @@ export default async function KampusPage({ searchParams }: PageProps<"/panel/kam
   const activity = v.rulesAccepted ? await loadActivity(v, v.seenAt).catch(() => null) : null;
   const unread = activity?.unread ?? 0;
   const bell = (
-    <Link
-      href="/panel/kampus/bildirimler"
-      className="btn btn-glass btn-sm relative"
-      aria-label={unread ? `Bildirimler, ${unread} yeni` : "Bildirimler"}
-    >
-      <Bell size={15} {...ICON} />
-      Bildirimler
-      {unread > 0 && (
-        <span className="absolute -top-1.5 -right-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-honey-300 px-1 text-[11px] font-bold text-ink">
-          {unread > 99 ? "99+" : unread}
-        </span>
-      )}
-    </Link>
+    <>
+      <Link
+        href="/panel/kampus/bildirimler"
+        className="btn btn-glass btn-sm relative"
+        aria-label={unread ? `Bildirimler, ${unread} yeni` : "Bildirimler"}
+      >
+        <Bell size={15} {...ICON} />
+        Bildirimler
+        {unread > 0 && (
+          <span className="absolute -top-1.5 -right-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-honey-300 px-1 text-[11px] font-bold text-ink">
+            {unread > 99 ? "99+" : unread}
+          </span>
+        )}
+      </Link>
+      <Link href="/panel/bosluk" className="btn btn-glass btn-sm">
+        <Hourglass size={15} {...ICON} />
+        Boşluk
+      </Link>
+    </>
   );
 
   const header = (

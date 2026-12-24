@@ -66,6 +66,7 @@ export async function acceptRules() {
   const { supabase } = await getUser();
   await supabase.auth.updateUser({ data: { kampus_kurallar: new Date().toISOString().slice(0, 10) } });
   refresh();
+  revalidatePath("/panel/bosluk"); // BOŞLUK aynı kuralları kullanır
 }
 
 const MAX_PHOTO = 700 * 1024;
